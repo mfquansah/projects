@@ -13,6 +13,7 @@ the small additions listed at the bottom.
 
 ## Left out of the public copy
 - `docs/blog-notes.md`, `docs/blog-draft.md` (personal, and the blog is yours to publish your way)
+- `docs/decisions.md` (user decided 2026-11-30 not to publish it: it quotes them verbatim)
 - `docs/progress/` (progress reports mention real recordings)
 - `docs/.build-trail-state`, `tools/render_trail.py`, `tools/trail_template.html` (the page renderer for the private trail)
 - this file

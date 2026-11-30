@@ -21,7 +21,7 @@ OUT = ROOT / "public-release"
 # Left out of the public copy entirely.
 EXCLUDE = (
     "docs/blog-notes.md", "docs/blog-draft.md", "docs/blog-post.md", "docs/blog-journey.svg", "docs/progress/", "docs/.build-trail-state",
-    "docs/public-release-review.md", "tools/render_trail.py", "tools/trail_template.html", "tools/make_public.py",
+    "docs/public-release-review.md", "docs/decisions.md", "tools/render_trail.py", "tools/trail_template.html", "tools/make_public.py",
     "public-release/",
 )
 
@@ -29,10 +29,6 @@ EXCLUDE = (
 REWRITES: list[tuple[str, str, str]] = [
     ("docs/brief.md", "in use on the user's real library; bulk import under way) | Link: voice-library/ in mfquansah/projects",
      "in use on the author's own library; bulk import under way)"),
-    ("docs/decisions.md", "Python pipeline in `voice-library/` in mfquansah/projects, matching ghana-resource-monitor conventions.",
-     "Python pipeline in `voice-library/`, matching the conventions of the author's other Python project."),
-    ("docs/decisions.md", "we can add Good evening, Michael .. like my name.", "we can add Good evening, <name> .. like my name."),
-    ("docs/decisions.md", "the one note the user could check (Weija Gbawe) matched.", "the one note the author could check by hand matched."),
     ("docs/revisit.md", "(HR coaching notes appeared for \"baby making cute sounds\")", "(unrelated work notes appeared for \"baby making cute sounds\")"),
     ("docs/revisit.md", "only \"Weija Gbawe\" was checked by hand. The note `5:16:25, 2:50 PM.m4a` is dated 2020-01-14, which doesn't fit its name.",
      "only one recording was checked by hand. One note is dated 2020, which doesn't fit its name."),
