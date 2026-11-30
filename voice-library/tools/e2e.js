@@ -253,6 +253,46 @@ fs.writeFileSync(path.join(tmp, 'taxes.m4a'), 'a quick reminder about taxes and 
   log('delete confirmation can be cancelled', (await page.$$('[role=alertdialog]')).length === 0);
   await page.click('.bulkbar >> text=Done');
   await sane('all recordings');
+
+  // Insights: numbers, charts, and every bar opens the list filtered to exactly that bar
+  await page.click('.nav a:has-text("Insights")');
+  await page.waitForSelector('.stats');
+  await sane('insights');
+  log('insights tiles', await page.$$eval('.stat', e => e.map(x => x.textContent.trim()).join(' | ')));
+  log('insights charts', await page.$$eval('.icard h2', e => e.map(x => x.textContent).join(' | ')));
+  const libCount = Number((await page.textContent('.stat .sv')).trim());
+  const bars = await page.$$eval('a.bar', e => e.map(x => x.title));
+  log('bars with recordings', bars.length);
+  // a month bar: the list it opens has exactly the bar's count
+  const monthTitle = await page.$eval('.icard:has(h2:has-text("by month")) a.bar', e => e.title);
+  const monthN = Number(monthTitle.match(/: (\d+)/)[1]);
+  await page.click('.icard:has(h2:has-text("by month")) a.bar >> nth=0');
+  await page.waitForSelector('.lrow');
+  const subtitle = await page.textContent('.subtitle');
+  log('month bar opens a filtered list', `${monthTitle} -> "${subtitle}"`);
+  if (!subtitle.startsWith(String(monthN) + ' ') && !subtitle.startsWith(String(monthN) + ' of')) errors.push('month bar count does not match the list');
+  log('list shows a back link to Insights', await page.textContent('.back'));
+  log('custom range is filled in', await page.$$eval('.customrange input', e => e.map(x => x.value).join(' to ')));
+  await page.click('.back');
+  await page.waitForSelector('.stats');
+  // a sound bar: shows a removable pill, and removing it restores the full list
+  await page.click('.srow >> nth=0');
+  await page.waitForSelector('.lrow');
+  const pill = await page.textContent('.chips .pill');
+  log('sound bar opens a filtered list', `pill "${pill.trim()}", ${await page.textContent('.subtitle')}`);
+  await page.click('.chips .pill');
+  await page.waitForTimeout(500);
+  log('removing the pill restores the list', (await page.textContent('.subtitle')).startsWith(String(libCount)));
+  // an hour bar and a length bar
+  await page.goto('http://127.0.0.1:8798/#/insights'); await page.waitForSelector('.stats');
+  await page.click('.icard:has(h2:has-text("Time of day")) a.bar >> nth=0');
+  await page.waitForSelector('.lrow');
+  log('hour bar opens a filtered list', `${await page.textContent('.chips .pill')} -> ${await page.textContent('.subtitle')}`);
+  await page.goto('http://127.0.0.1:8798/#/insights'); await page.waitForSelector('.stats');
+  await page.click('.icard:has(h2:has-text("How long")) a.bar >> nth=0');
+  await page.waitForSelector('.lrow');
+  log('length bar sets the Length chip', (await page.$$eval('.chips .chip', e => e.map(x => x.textContent.trim()))).find(t => t.startsWith('Length')));
+  await sane('insights list');
   await page.goto('http://127.0.0.1:8798/#/search?q=baby');
   await page.waitForTimeout(1000);
   log('search has no select mode', (await page.$$('button:has-text("Select")')).length === 0);

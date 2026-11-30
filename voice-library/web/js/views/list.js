@@ -1,6 +1,6 @@
 // A list of recordings you can sort, filter and select from. Used by "All recordings" and by every collection.
 // (Search results are a different screen on purpose: there is no select or bulk delete there.)
-import { h, api, plural, toast, fmtDate } from "../util.js";
+import { h, api, plural, toast, fmtDate, soundWord } from "../util.js";
 import { state, go, refreshHome } from "../core.js";
 import { playButton, lengthText } from "./common.js";
 
@@ -15,13 +15,23 @@ const LEN_RANGE = { u1: [null, 60], "1to10": [60, 600], "10to45": [600, 2700], o
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
 
-export async function allRecordings({ main }) {
-  return recordingList({ main, title: "All recordings", colId: null });
+// The page can be opened already filtered, e.g. from a bar on Insights: #/all?from=2026-03-01&to=2026-03-31 (also len, hour, sound).
+export async function allRecordings({ main, query }) {
+  const q = query || new URLSearchParams();
+  const init = {};
+  if (q.get("from") || q.get("to")) Object.assign(init, { date: "custom", from: q.get("from") || "", to: q.get("to") || "" });
+  if (LEN_RANGE[q.get("len")]) init.len = q.get("len");
+  if (/^\d{1,2}$/.test(q.get("hour") || "") && Number(q.get("hour")) <= 23) init.hour = String(Number(q.get("hour")));
+  if (q.get("sound")) init.sound = q.get("sound").slice(0, 64);
+  const back = q.get("src") === "insights" ? { href: "#/insights", text: "← Insights" } : undefined;
+  return recordingList({ main, title: "All recordings", colId: null, back, init });
 }
 
+const HOUR_WORDS = (n) => (n === 0 ? "12 am" : n < 12 ? `${n} am` : n === 12 ? "12 pm" : `${n - 12} pm`);
+
 // colId: null = every recording (with a collection filter), "none" = uncategorized, otherwise a collection id.
-export function recordingList({ main, title, colId, back }) {
-  const f = { cat: "", date: "any", from: "", to: "", len: "any", tag: "" };
+export function recordingList({ main, title, colId, back, init }) {
+  const f = { cat: "", date: "any", from: "", to: "", len: "any", tag: "", hour: "", sound: "", ...(init || {}) };
   let hits = [], total = 0, selecting = false, seq = 0, modal = null, offset = 0;
   const sel = new Set();
 
@@ -94,12 +104,22 @@ export function recordingList({ main, title, colId, back }) {
   const dateChip = chip({ label: "", options: () => DATES, get: () => f.date, set: (v) => { f.date = v; customBox.hidden = v !== "custom"; load(true); }, dflt: "any" });
   const lenChip = chip({ label: "Length", options: () => LENGTHS, get: () => f.len, set: (v) => { f.len = v; load(true); }, dflt: "any" });
   const tagChip = chip({ label: "Tag", options: () => tagOpts, get: () => f.tag, set: (v) => { f.tag = v; load(true); }, dflt: "" });
-  const fromEl = h("input", { type: "date", "aria-label": "From date", onchange: (e) => { f.from = e.target.value; load(true); } });
-  const toEl = h("input", { type: "date", "aria-label": "To date", onchange: (e) => { f.to = e.target.value; load(true); } });
-  const customBox = h("div", { class: "customrange", hidden: true }, h("span", {}, "Between"), fromEl, h("span", {}, "and"), toEl);
+  const fromEl = h("input", { type: "date", "aria-label": "From date", value: f.from, onchange: (e) => { f.from = e.target.value; load(true); } });
+  const toEl = h("input", { type: "date", "aria-label": "To date", value: f.to, onchange: (e) => { f.to = e.target.value; load(true); } });
+  const customBox = h("div", { class: "customrange", hidden: f.date !== "custom" }, h("span", {}, "Between"), fromEl, h("span", {}, "and"), toEl);
+  // Filters that only come from Insights (hour of day, a sound heard): shown as removable pills.
+  const extraBox = h("span", { class: "extras" });
+  function drawExtras() {
+    const pills = [];
+    if (f.hour !== "") pills.push(["hour", `Recorded around ${HOUR_WORDS(Number(f.hour))}`]);
+    if (f.sound) pills.push(["sound", `Heard: ${soundWord(f.sound)}`]);
+    extraBox.replaceChildren(...pills.map(([k, t]) => h("button", { type: "button", class: "chip active pill", "aria-label": `Remove filter: ${t}`,
+      onclick: () => { f[k] = ""; drawExtras(); load(true); } }, h("span", {}, t), SVG('<path d="M7 7l10 10M17 7 7 17"/>', 14))));
+  }
+  drawExtras();
   const clearBtn = h("button", { type: "button", class: "linkbtn", hidden: true, onclick: () => {
-    Object.assign(f, { cat: "", date: "any", from: "", to: "", len: "any", tag: "" });
-    fromEl.value = ""; toEl.value = ""; customBox.hidden = true;
+    Object.assign(f, { cat: "", date: "any", from: "", to: "", len: "any", tag: "", hour: "", sound: "" });
+    fromEl.value = ""; toEl.value = ""; customBox.hidden = true; drawExtras();
     [catChip, dateChip, lenChip, tagChip].forEach((c) => c && c.sync());
     load(true);
   } }, "Clear filters");
@@ -110,7 +130,7 @@ export function recordingList({ main, title, colId, back }) {
   const moreBtn = h("button", { type: "button", class: "ghost", hidden: true, onclick: () => load(false) });
   const bar = h("div", { class: "bulkbar", role: "region", "aria-label": "Selected recordings", hidden: true });
 
-  const controls = h("div", { class: "chips" }, catChip, dateChip, lenChip, tagChip, clearBtn, sortChip);
+  const controls = h("div", { class: "chips" }, catChip, dateChip, lenChip, tagChip, extraBox, clearBtn, sortChip);
 
   const root = h("div", { class: "col listpage" },
     back ? h("a", { class: "back", href: back.href }, back.text) : null,
@@ -132,9 +152,11 @@ export function recordingList({ main, title, colId, back }) {
     else if (f.date === "custom") { if (f.from) p.set("since", f.from); if (f.to) p.set("until", f.to); }
     if (f.len !== "any") { const [lo, hi] = LEN_RANGE[f.len]; if (lo !== null) p.set("min_length", String(lo)); if (hi !== null) p.set("max_length", String(hi)); }
     if (f.tag) p.set("tag", f.tag);
+    if (f.hour !== "") p.set("hour", f.hour);
+    if (f.sound) p.set("sound", f.sound);
     return p.toString();
   }
-  const filtered = () => f.cat !== "" || f.date !== "any" || f.len !== "any" || f.tag !== "";
+  const filtered = () => f.cat !== "" || f.date !== "any" || f.len !== "any" || f.tag !== "" || f.hour !== "" || f.sound !== "";
 
   async function load(reset) {
     const my = ++seq;

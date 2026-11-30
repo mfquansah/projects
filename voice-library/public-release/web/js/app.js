@@ -6,12 +6,14 @@ import { allRecordings } from "./views/list.js";
 import { search } from "./views/search.js";
 import { note } from "./views/note.js";
 import { importView } from "./views/import.js";
+import { insights } from "./views/insights.js";
 import { attention } from "./views/attention.js";
 
 const routes = [
   [/^#\/?$/, "library", library],
   [/^#\/all$/, "all", allRecordings],
   [/^#\/collection\/(\w+)$/, "library", collection],
+  [/^#\/insights$/, "insights", insights],
   [/^#\/search$/, "search", search],
   [/^#\/note\/(\d+)$/, "library", note],
   [/^#\/import$/, "import", importView],
@@ -83,6 +85,7 @@ function renderSide() {
     h("div", { class: "nav" },
       h("a", { href: "#/", ...(current.name === "library" && current.colId === null ? { "aria-current": "page" } : {}) }, h("span", { class: "ico" }, icons.grid(18)), "Library"),
       h("a", { href: "#/all", ...(current.name === "all" ? { "aria-current": "page" } : {}) }, h("span", { class: "ico" }, icons.rows(18)), "All recordings"),
+      h("a", { href: "#/insights", ...(current.name === "insights" ? { "aria-current": "page" } : {}) }, h("span", { class: "ico" }, icons.chart(18)), "Insights"),
       h("a", { href: "#/search", ...(current.name === "search" ? { "aria-current": "page" } : {}) }, h("span", { class: "ico" }, icons.search(18)), "Search"),
       h("a", { href: "#/import", ...(current.name === "import" ? { "aria-current": "page" } : {}) }, h("span", { class: "ico" }, icons.upload(18)), "Import")),
     collectionsNav(home),

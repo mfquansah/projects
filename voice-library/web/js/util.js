@@ -46,6 +46,7 @@ export const icons = {
   search: (n = 24) => svg(["M11 18a7 7 0 100-14 7 7 0 000 14z", "M20 20l-3.5-3.5"], { size: n }),
   back: (n = 14) => svg("M15 5l-7 7 7 7", { size: n }),
   check: (n = 16) => svg("M5 12.5l4.5 4.5L19 7.5", { size: n, stroke: 2.2 }),
+  chart: (n = 18) => svg(["M5 20V11", "M12 20V4", "M19 20v-6"], { size: n, stroke: 2 }),
   grid: (n = 18) => svg(["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"], { size: n, stroke: 1.8 }),
   rows: (n = 18) => svg(["M8 6h12", "M8 12h12", "M8 18h12", "M4 6h.01", "M4 12h.01", "M4 18h.01"], { size: n, stroke: 1.8 }),
   bulb: (n = 18) => svg(["M9 18h6", "M10 21h4", "M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"], { size: n, stroke: 1.8 }),

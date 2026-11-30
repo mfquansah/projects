@@ -19,6 +19,9 @@ from vl.index.embeddings import cosine_scores, from_blob
 from vl.index.search import Hit, effective_duration, make_hit
 
 
+HEARD = 0.30   # a sound at this confidence or above counts as "heard" (weaker ones are only "possibly")
+
+
 def _archived(s: Session) -> set[int]:
     return {r[0] for r in s.query(NoteFlag.note_id).filter_by(flag="archived")}
 
@@ -244,11 +247,13 @@ def _like_escape(text: str) -> str:
 
 def browse_notes(s: Session, category_id: int | None = None, uncategorized: bool = False, sort: str = "newest",
                  since: str | None = None, until: str | None = None, min_s: float | None = None, max_s: float | None = None,
-                 tag: str | None = None, limit: int = 50, offset: int = 0) -> tuple[list[Hit], int]:
+                 tag: str | None = None, limit: int = 50, offset: int = 0,
+                 hour: int | None = None, sound: str | None = None) -> tuple[list[Hit], int]:
     """A page of notes plus how many match in all, for the All recordings page and collection lists.
 
     Filters: collection, recorded date range (inclusive, 'YYYY-MM-DD'), length range in seconds (notes whose length isn't
-    known are left out of a length filter), and one tag. Sorting puts notes with an unknown length last. Archived notes
+    known are left out of a length filter), one tag, the hour of day it was recorded (0 to 23), and a sound heard in it
+    (confidence 0.30 or more, the same bar the recording page uses for "heard"). Sorting puts notes with an unknown length last. Archived notes
     are never listed. Raises ValueError for an unknown sort or a bad date.
     """
     if sort not in SORTS:
@@ -276,6 +281,12 @@ def browse_notes(s: Session, category_id: int | None = None, uncategorized: bool
         q = q.filter(Note.duration_s <= max_s)
     if tag:
         q = q.filter(Enrichment.tags_json.like(f'%"{_like_escape(tag.strip().lower())}"%', escape="\\"))
+    if hour is not None:
+        if not 0 <= hour <= 23:
+            raise ValueError("Hour must be between 0 and 23.")
+        q = q.filter(func.strftime("%H", Note.recorded_at) == f"{hour:02d}")
+    if sound:
+        q = q.filter(Note.id.in_(s.query(SoundEvent.note_id).filter(SoundEvent.label == sound, SoundEvent.confidence >= HEARD)))
     total = q.count()
     newest = (Note.recorded_at.is_(None), Note.recorded_at.desc(), Note.id.desc())
     order = {

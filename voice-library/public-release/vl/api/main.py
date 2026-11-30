@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 
-from vl import library as lib
+from vl import insights, library as lib
 from vl.ask import ask
 from vl.db import Enrichment, Note, Transcript
 from vl.enrich.query import LocalParser
@@ -184,11 +184,19 @@ def create_app(session_factory, embedder=None, parser=None, reranker=None, audio
     def browse(category_id: int | None = None, uncategorized: bool = False, limit: int = 30, offset: int = 0,
                sort: str = "newest", since: str | None = None, until: str | None = None,
                min_length: float | None = Query(default=None, ge=0), max_length: float | None = Query(default=None, ge=0),
-               tag: str | None = None):
-        """A page of notes (newest first by default) with the total that match. Filters: collection, date range, length (seconds), tag."""
+               tag: str | None = None, hour: int | None = Query(default=None, ge=0, le=23), sound: str | None = Query(default=None, max_length=64)):
+        """A page of notes (newest first by default) with the total that match.
+        Filters: collection, date range, length (seconds), tag, hour of day recorded, a sound heard."""
         with sess() as s:
-            hits, total = guarded(lambda: lib.browse_notes(s, category_id, uncategorized, sort, since, until, min_length, max_length, tag, limit, offset))
+            hits, total = guarded(lambda: lib.browse_notes(s, category_id, uncategorized, sort, since, until, min_length, max_length, tag, limit, offset, hour, sound))
             return {"hits": decorate(s, hits, []), "total": total}
+
+    @app.get("/api/insights")
+    def library_insights():
+        """Counts for the Insights page (by month, hour of day, length, sounds heard). Numbers only, no titles or text."""
+        with sess() as s:
+            analyzed, total = sounds_coverage(s)
+            return {**insights.compute(s), "sounds_checked": analyzed, "sounds_total": total}
 
     @app.get("/api/tags")
     def tags(limit: int = 60):

@@ -390,3 +390,10 @@
 - Decision: the welcome line is now Maakye (morning, 5am to noon), Maaha (afternoon, noon to 5pm) or Maadwo (evening and late night), followed by the name if one is set. The English greetings and the "Still up?" line are gone. The three words sit in one small list at the top of `web/js/views/library.js`.
 - Why: user: "take out the English and make it Twi to match the time of the day"; no Twi prompts elsewhere.
 - Revisit: the Twi was written by me, not checked by a speaker; the user asked to compare and may correct spelling. Maadwo is also used for "good night", so it covers late night.
+
+## 2026-11-30 - An Insights page, with every bar linking to a filtered list
+- Decision: a new Insights page in the sidebar (after All recordings). Headline tiles (recordings, time recorded, average and longest length), then bar charts: recordings by month (empty months shown, so gaps are visible), time of day (24 hours), length (the same four cut-offs as the Length filter), and sounds heard (a sound at 0.30 confidence or more counts as heard, the same bar the recording page uses; each recording counted once). Every bar is a link to All recordings already filtered to that bar: a month sets the custom date range, a length sets the Length chip, and an hour of day or a sound shows as a removable pill. The list also gets a "back to Insights" link. Only counts and lengths are shown: no titles or text.
+- Why: user asked for a page of data about the recordings beyond length, and for click-through to filtered lists.
+- Shelved for later (in the menu I gave them, not built): day of week, calendar heatmap, streaks, tags, purposes, words and speaking pace, most common words (privacy risk), collections over time.
+- Notes: archived recordings are not counted. Times of day use the recorded time as stored (the same one the recording page shows). A recording of exactly 1 minute counts in "1 to 10 min" in the chart but also appears under "Under 1 min" in the filtered list, because the list's cut-offs include the edge (negligible).
+- Not yet seen on the real library (about 500 recordings): chart shapes, speed, and whether the time-of-day chart looks right.

@@ -123,3 +123,5 @@ Status: `open` unless noted. Tick items off (and add a decision-log entry) when 
 - [ ] **Filters and the selection are not remembered** when you leave the page (only the sort is, until the app restarts).
 - [ ] **Bulk delete uses the same permanent delete as a single one** (no undo); archive is the reversible choice. Up to 200 recordings per action.
 - [ ] No sound filter ("has a baby laugh") and no "needs review" filter yet; both are easy to add.
+
+- [ ] **Insights page verified on the demo library only (2026-11-30).** Check on the real library: it loads quickly with ~500 recordings; time of day looks right (recorded times may be in UTC rather than local time for some files, which would shift the chart); the sounds bars match what you expect. The long recordings the 45-minute limit skips are not in the library, so the length chart has nothing in "Over 45 min"; `tools/duration_chart.py` covers those.

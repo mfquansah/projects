@@ -346,3 +346,13 @@ def test_manual_page_is_served_and_not_cached(tmp_path):
     assert r.status_code == 200 and "pocket manual" in r.text.lower()
     assert r.headers["cache-control"] == "no-cache"
     assert "--max-minutes" in r.text            # the length limit is documented
+
+
+def test_insights_endpoint_and_the_new_browse_filters(env):
+    c = client(env)
+    d = c.get("/api/insights").json()
+    assert d["total"] == 2 and len(d["hours_of_day"]) == 24 and d["months"][0]["month"] == "2024-11" and d["months"][-1]["month"] == "2026-08"
+    assert "sounds_checked" in d and "title" not in json.dumps(d).lower()          # counts only: no titles or text
+    assert c.get("/api/browse", params={"hour": 10}).json()["total"] == 1          # the 2024 recording was made at 10:15
+    assert c.get("/api/browse", params={"hour": 24}).status_code == 422
+    assert c.get("/api/browse", params={"sound": "baby_laugh"}).json()["total"] == 0
