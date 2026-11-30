@@ -90,6 +90,20 @@ It's slowly becoming the kind of audio library I wish I'd had all along.
 
 [Insert demo screenshot of a recording page]
 
+## Seeing the shape of my own habits
+
+I'm a naturally analytical person, and I love data. So once the library held a few hundred recordings, I wanted to see what it looked like as a whole.
+
+That's why I added an Insights page. At the top are a few headline numbers: how many recordings I have, how much time they add up to, and their average and longest length. Below those are simple charts: recordings by month, the time of day I tend to record, how long they are, and which sounds the app has heard.
+
+What makes it more than a dashboard is that every bar is a doorway. Click a month and the library opens with exactly those recordings. Click the bar for 2 am and you get everything I recorded in the small hours. Click "baby laughing" and I'm back at the sounds I most want to hear again.
+
+[What did it show you? Add one or two real observations: when you record most, how the pattern changed over the years, something you didn't expect.]
+
+The page only ever shows counts and lengths, never titles or transcripts, so it's safe to screenshot. Honestly, it's become one of my favourite pages in the app.
+
+[Insert demo screenshot of the Insights page]
+
 ## Building it with AI
 
 Part of what made this project particularly enjoyable was the opportunity to bring together my product management experience, my technical background and AI.
