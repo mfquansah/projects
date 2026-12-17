@@ -26,6 +26,9 @@ export const TRIP_PREP_ASSUMED_VALUE_USD = 40;
 /** 1.0 when the window is 30+ days away, rising to 2.0 on the last day. */
 export const urgencyWeight = (daysLeft: number) => 1 + Math.max(0, 30 - Math.max(0, daysLeft)) / 30;
 
+const niceDate = (iso: string) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
 const usd = (n: number) => `$${n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)}`;
 
 /** Score = estimated value x urgency weight. Deterministic so it can be tested and explained. */
@@ -57,7 +60,7 @@ export function rankOpportunities(ds: Dataset, memberId: string): Opportunity[] 
       summary: `Your charge rose from ${usd(p.oldAmount)} to ${usd(p.newAmount)} (${p.pct}%). That is ${usd(p.annualImpact)} more per year.`,
       valueUsd: p.annualImpact, urgencyDays: days,
       score: p.annualImpact * urgencyWeight(days),
-      why: [`Last two ${p.merchant} charges: ${usd(p.oldAmount)}, then ${usd(p.newAmount)} on ${p.changedOn}.`, `Next charge is expected ${p.nextChargeOn}.`],
+      why: [`Last two ${p.merchant} charges: ${usd(p.oldAmount)}, then ${usd(p.newAmount)} on ${niceDate(p.changedOn)}.`, `Next charge is expected ${niceDate(p.nextChargeOn)}.`],
       evidence: p.evidence, cta: "Review subscription",
     });
   }
@@ -67,10 +70,10 @@ export function rankOpportunities(ds: Dataset, memberId: string): Opportunity[] 
     opps.push({
       id: `trip:${t.fare.id}`, type: "trip_prep",
       title: `Your trip to ${t.destination}`,
-      summary: `${t.applicable.length} benefits apply to your ${t.departDate} departure.`,
+      summary: `${t.applicable.length} benefits apply to your ${niceDate(t.departDate)} departure.`,
       valueUsd: TRIP_PREP_ASSUMED_VALUE_USD, urgencyDays: t.daysUntil,
       score: TRIP_PREP_ASSUMED_VALUE_USD * urgencyWeight(t.daysUntil),
-      why: [`Flight to ${t.destination} bought ${t.fare.date} for ${usd(t.fare.amount)} on your card.`, `Departure in ${t.daysUntil} days.`],
+      why: [`Flight to ${t.destination} bought ${niceDate(t.fare.date)} for ${usd(t.fare.amount)} on your card.`, `Departure in ${t.daysUntil} days.`],
       evidence: [t.fare.id], cta: "Review travel benefits",
     });
   }

@@ -40,6 +40,8 @@ export interface Member {
   name: string;
   persona: string;
   cardName: string;
+  memberSince: number;
+  last4: string;
   benefitIds: string[];
   redemptions: Redemption[];
 }

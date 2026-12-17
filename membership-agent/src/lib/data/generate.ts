@@ -105,7 +105,7 @@ export function buildDataset(): Dataset {
 
   const members: Member[] = [
     {
-      id: mi, name: "Michael", persona: "Frequent diner, two trips a year", cardName: "Meridian Platinum",
+      id: mi, name: "Michael", persona: "Frequent diner, two trips a year", cardName: "Meridian Platinum", memberSince: 2021, last4: "4021",
       benefitIds: ["dining_credit", "streaming_credit", "lounge_access", "trip_delay", "baggage_protection", "no_fx_fees"],
       redemptions: [
         ...redeem("dining_credit", [3, 6, 9], 50),
@@ -113,7 +113,7 @@ export function buildDataset(): Dataset {
       ],
     },
     {
-      id: pr, name: "Priya", persona: "Road warrior, three-plus flights a month", cardName: "Meridian Platinum",
+      id: pr, name: "Priya", persona: "Road warrior, three-plus flights a month", cardName: "Meridian Platinum", memberSince: 2019, last4: "7716",
       benefitIds: ["dining_credit", "hotel_credit", "lounge_access", "trip_delay", "baggage_protection", "no_fx_fees"],
       redemptions: [
         ...redeem("dining_credit", allMonths.slice(0, 11), 50),
@@ -121,7 +121,7 @@ export function buildDataset(): Dataset {
       ],
     },
     {
-      id: da, name: "Dana", persona: "Household optimizer, no travel", cardName: "Meridian Platinum",
+      id: da, name: "Dana", persona: "Household optimizer, no travel", cardName: "Meridian Platinum", memberSince: 2023, last4: "3058",
       benefitIds: ["dining_credit", "streaming_credit"],
       redemptions: [
         ...redeem("dining_credit", allMonths, 50),
