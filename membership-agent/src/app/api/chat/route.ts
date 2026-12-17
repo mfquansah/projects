@@ -22,5 +22,17 @@ export async function POST(request: Request) {
   const { messages } = await request.json();
   const model = scripted ? (await import("@/lib/agent/dev-model")).devScriptedModel() : undefined;
   const agent = createMembershipAgent({ ds: buildDataset(), memberId, model });
-  return createAgentUIStreamResponse({ agent, uiMessages: messages, abortSignal: request.signal });
+  return createAgentUIStreamResponse({
+    agent,
+    uiMessages: messages,
+    abortSignal: request.signal,
+    // Without this the client only sees "An error occurred." Return a safe, useful message instead of raw provider details.
+    onError: (error) => {
+      console.error("agent error", error);
+      const text = JSON.stringify(error, Object.getOwnPropertyNames(error as object));
+      if (/customer_verification_required/.test(text)) return "The model provider needs billing set up on the Vercel account before the assistant can answer.";
+      if (/401|403|unauthor/i.test(text)) return "The assistant's model key was rejected. Check the AI Gateway key.";
+      return "The assistant couldn't reach the model. Please try again.";
+    },
+  });
 }
