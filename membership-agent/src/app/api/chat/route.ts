@@ -29,9 +29,9 @@ export async function POST(request: Request) {
     // Without this the client only sees "An error occurred." Return a safe, useful message instead of raw provider details.
     onError: (error) => {
       console.error("agent error", error);
+      // The SDK does not pass the gateway's explanation through (e.g. billing), so the full error is only in the server log.
       const text = JSON.stringify(error, Object.getOwnPropertyNames(error as object));
-      if (/customer_verification_required/.test(text)) return "The model provider needs billing set up on the Vercel account before the assistant can answer.";
-      if (/401|403|unauthor/i.test(text)) return "The assistant's model key was rejected. Check the AI Gateway key.";
+      if (/"statusCode":\s*40[13]|unauthor/i.test(text)) return "The assistant's model key was rejected. Check the AI Gateway key.";
       return "The assistant couldn't reach the model. Please try again.";
     },
   });
