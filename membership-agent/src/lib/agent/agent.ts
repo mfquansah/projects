@@ -4,8 +4,8 @@ import { getMember } from "../tools/query";
 import { decideApproval } from "./policy";
 import { buildTools } from "./tools";
 
-/** Gateway model id. Override with AGENT_MODEL. Verify against the gateway's model list before deploying. */
-export const DEFAULT_MODEL = "anthropic/claude-sonnet-5-5";
+/** Gateway model id. Override with AGENT_MODEL. Verified against the gateway model list on 2026-12-17. */
+export const DEFAULT_MODEL = "anthropic/claude-sonnet-5.5";
 
 export const MAX_STEPS = 8;
 
