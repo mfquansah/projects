@@ -84,7 +84,10 @@ export function Chat({ member, initialQuestion }: { member: string; initialQuest
                 const out = p.output as { summary?: string } | undefined;
                 return <p key={p.toolCallId} className="rounded-2xl bg-white px-4 py-3 text-sm"><span className="font-semibold text-good">Done (simulated).</span> {out?.summary}</p>;
               }
-              if (p.state === "output-denied") return <p key={p.toolCallId} className="px-2 text-sm text-muted">Not approved. Nothing was changed.</p>;
+              if (p.state === "output-denied") {
+                const byPolicy = p.approval?.isAutomatic;
+                return <p key={p.toolCallId} className="px-2 text-sm text-muted">{byPolicy ? `I can't do that: ${p.approval?.reason ?? "it isn't allowed."}` : "Not approved. Nothing was changed."}</p>;
+              }
               if (p.state === "output-error") return <p key={p.toolCallId} className="px-2 text-sm text-bad">That didn&apos;t work: {p.errorText}</p>;
               return null;
             })}

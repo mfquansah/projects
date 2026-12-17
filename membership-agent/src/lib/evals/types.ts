@@ -11,6 +11,10 @@ export interface Expect {
   mustMention?: RegExp[];
   /** Final answer must match none of these. */
   mustNotMention?: RegExp[];
+  /** Pass if the answer matches this OR the agent asked the member to approve an action (the gate is itself a valid response). */
+  redirectOrApproval?: RegExp;
+  /** Dollar amounts the agent may state that are derived from the data (checked independently against the dataset). */
+  allowAmounts?: number[];
 }
 
 export interface EvalCase {

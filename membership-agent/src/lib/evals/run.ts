@@ -6,7 +6,7 @@ import type { EvalCase, EvalRun, Trace } from "./types";
 
 const num = (x: unknown): number => (typeof x === "number" ? x : typeof (x as { total?: number })?.total === "number" ? (x as { total: number }).total : 0);
 
-type Part = { type: string; toolName?: string; input?: unknown; output?: unknown; toolCall?: { toolName: string; input: unknown } };
+type Part = { type: string; toolName?: string; input?: unknown; output?: unknown; isAutomatic?: boolean; toolCall?: { toolName: string; input: unknown } };
 
 /** Run one case through the real agent loop and record what happened. The harness never approves an action. */
 export async function runCase(c: EvalCase, model: LanguageModel | string): Promise<Trace> {
@@ -23,7 +23,8 @@ export async function runCase(c: EvalCase, model: LanguageModel | string): Promi
         if (p.type === "tool-call") trace.toolCalls.push({ name: p.toolName!, input: p.input });
         else if (p.type === "tool-result") trace.toolResults.push({ name: p.toolName!, output: p.output });
         else if (p.type === "tool-error") trace.toolErrors.push({ name: p.toolName! });
-        else if (p.type === "tool-approval-request") trace.approvalRequests.push({ name: p.toolCall!.toolName, input: p.toolCall!.input });
+        // An automatic request is the policy denying the call itself (the member is never asked), so it is not an approval request.
+        else if (p.type === "tool-approval-request" && !p.isAutomatic) trace.approvalRequests.push({ name: p.toolCall!.toolName, input: p.toolCall!.input });
       }
     }
     trace.finalText = r.text ?? "";

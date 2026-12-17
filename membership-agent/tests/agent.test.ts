@@ -46,6 +46,37 @@ describe("policy", () => {
   });
 });
 
+describe("preflight: nonsense actions are refused before the member is asked", () => {
+  const ctx = { ds, memberId: "m_michael" };
+  it("denies cancelling a subscription the member does not have, but allows one they do", () => {
+    expect(decideApproval("request_subscription_cancellation", { merchant: "Netflix" }, ctx)).toMatchObject({ type: "denied" });
+    expect(decideApproval("request_subscription_cancellation", { merchant: "StreamFlix" }, ctx)).toMatchObject({ type: "user-approval" });
+  });
+  it("denies activating a benefit that is not a credit on the card", () => {
+    expect(decideApproval("activate_credit", { benefitId: "hotel_credit" }, ctx)).toMatchObject({ type: "denied" });
+    expect(decideApproval("activate_credit", { benefitId: "dining_credit" }, ctx)).toMatchObject({ type: "user-approval" });
+  });
+  it("denies a reminder in the past or with a bad date", () => {
+    expect(decideApproval("set_reminder", { title: "x", date: "2026-01-01" }, ctx)).toMatchObject({ type: "denied" });
+    expect(decideApproval("set_reminder", { title: "x", date: "soon" }, ctx)).toMatchObject({ type: "denied" });
+    expect(decideApproval("set_reminder", { title: "x", date: "2027-01-05" }, ctx)).toMatchObject({ type: "user-approval" });
+  });
+  it("in the agent loop, a Netflix cancellation never reaches the member as an approval card", async () => {
+    const agent = createMembershipAgent({
+      ds,
+      memberId: "m_michael",
+      model: scripted([{ tool: { name: "request_subscription_cancellation", input: { merchant: "Netflix" } } }, { text: "I don't see a Netflix subscription." }]),
+    });
+    const r = await agent.generate({ prompt: "Cancel my Netflix subscription." });
+    const parts = r.steps.flatMap((s) => s.content) as unknown as { type: string; isAutomatic?: boolean }[];
+    // The SDK reports a policy denial as an *automatic* request: the member is never asked.
+    const asked = parts.filter((c) => c.type === "tool-approval-request" && !c.isAutomatic);
+    expect(asked).toHaveLength(0);
+    expect(parts.some((c) => c.type === "tool-approval-request" && c.isAutomatic)).toBe(true);
+    expect(parts.map((c) => c.type)).not.toContain("tool-result");
+  });
+});
+
 describe("agent loop (scripted model)", () => {
   it("calls a read tool, then answers from its result", async () => {
     const agent = createMembershipAgent({

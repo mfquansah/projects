@@ -1,6 +1,6 @@
 import { Disclaimer, MemberSwitcher, PageTitle, resolveMember, Shell } from "@/components/Shell";
 import { Banner, Card, Divided } from "@/components/ui";
-import { loadLatestRun } from "@/lib/evals/load";
+import { loadLatestRun, loadRunHistory } from "@/lib/evals/load";
 
 const FLOW = [
   "Agent reads the request and picks tools",
@@ -26,6 +26,7 @@ export const instant = false;
 export default async function Page({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
   const member = resolveMember((await searchParams).m);
   const run = await loadLatestRun();
+  const history = await loadRunHistory();
   const s = run?.summary;
   const failed = run?.results.filter((r) => !r.passed) ?? [];
 
@@ -69,6 +70,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
               <div key={k} className="flex items-center justify-between gap-3 py-3 text-[15px]">
                 <span>{CATEGORY_LABEL[k] ?? k}</span>
                 <span className={`shrink-0 font-semibold ${v.passed === v.total ? "text-good" : "text-warn"}`}>{v.passed} of {v.total}</span>
+              </div>
+            ))}
+          </Divided>
+        </Card>
+      )}
+
+      {history.length > 1 && (
+        <Card className="mt-3">
+          <h2 className="text-xl font-semibold">Run history</h2>
+          <p className="mt-1 text-sm text-muted">Every run, not just the best. The first run found problems in my checks and one in the agent; both were fixed and rerun.</p>
+          <Divided>
+            {history.map((h) => (
+              <div key={h.n} className="flex items-center justify-between gap-3 py-3 text-[15px]">
+                <span>Run {h.n} <span className="text-xs text-muted">· {h.note}</span></span>
+                <span className={`shrink-0 font-semibold ${h.passed === h.total ? "text-good" : "text-warn"}`}>{h.passed} of {h.total}</span>
               </div>
             ))}
           </Divided>

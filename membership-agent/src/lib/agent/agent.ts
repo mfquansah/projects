@@ -28,7 +28,7 @@ export function createMembershipAgent(opts: { ds: Dataset; memberId: string; mod
     model: opts.model ?? process.env.AGENT_MODEL ?? DEFAULT_MODEL,
     instructions: instructionsFor(ds, memberId),
     tools: buildTools(ds, memberId),
-    toolApproval: ({ toolCall }) => decideApproval(toolCall.toolName),
+    toolApproval: ({ toolCall }) => decideApproval(toolCall.toolName, toolCall.input, { ds, memberId }),
     stopWhen: isStepCount(MAX_STEPS),
   });
 }
