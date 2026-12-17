@@ -10,6 +10,9 @@ const FLOW = [
 ];
 const METRICS = ["Task success", "Unapproved actions", "Grounded answers", "Median response"];
 
+// Content depends on ?m= (the demo member), so it cannot be prerendered as an instant shell.
+export const instant = false;
+
 export default async function Page({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
   const member = resolveMember((await searchParams).m);
   return (
