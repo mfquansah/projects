@@ -36,7 +36,7 @@ export function PhonePreview() {
         <span>Demo as</span>
         {MEMBERS.map((x) => (
           <button key={x.slug} type="button" onClick={() => rememberMember(x.slug)} aria-pressed={m === x.slug}
-            className={`rounded-full border px-2.5 py-1 font-medium ${m === x.slug ? "border-navy bg-navy text-white" : "border-line bg-white"}`}>
+            className={`rounded-md border px-2.5 py-1 font-medium ${m === x.slug ? "border-navy bg-navy text-white" : "border-line bg-white"}`}>
             {x.name}
           </button>
         ))}

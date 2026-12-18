@@ -24,7 +24,7 @@ export function Wordmark() {
 
 function LaunchButton({ className = "" }: { className?: string }) {
   return (
-    <LaunchLink className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-blue px-4 py-2 text-sm md:px-5 md:py-2.5 font-semibold text-white hover:bg-[#1b52a0] ${className}`}>
+    <LaunchLink className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-blue px-4 py-2 text-sm md:px-5 md:py-2.5 font-semibold text-white hover:bg-[#1b52a0] ${className}`}>
       Launch App <span aria-hidden>→</span>
     </LaunchLink>
   );
@@ -48,7 +48,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <LaunchButton />
           <details className="group relative md:hidden">
-            <summary className="cursor-pointer list-none rounded-full border border-line px-3.5 py-1.5 text-[13px] [&::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer list-none rounded-md border border-line px-3.5 py-1.5 text-[13px] [&::-webkit-details-marker]:hidden">
               <span className="group-open:hidden">Menu</span><span className="hidden group-open:inline">Close</span>
             </summary>
             <nav aria-label="Mobile" className="absolute right-0 top-full z-20 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lg">

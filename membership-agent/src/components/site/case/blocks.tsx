@@ -30,7 +30,7 @@ function BlockView({ b }: { b: Block }) {
     case "bullets": return <Bullets intro={b.intro} items={b.items} />;
     case "table": return <div className="max-w-[78ch]"><DataTable caption={b.table.caption} columns={b.table.columns} rows={b.table.rows} /></div>;
     case "flow": return <FlowDiagram data={b.flow} />;
-    case "action": return <Link href={b.href} className="inline-flex items-center gap-2 rounded-full bg-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1b52a0]">{b.label} <span aria-hidden>→</span></Link>;
+    case "action": return <Link href={b.href} className="inline-flex items-center gap-2 rounded-md bg-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1b52a0]">{b.label} <span aria-hidden>→</span></Link>;
   }
 }
 

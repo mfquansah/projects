@@ -30,7 +30,7 @@ export default function Overview() {
             Meridian is an interactive prototype of a membership experience that identifies relevant opportunities from customer activity, explains its recommendations and helps members take action while keeping them in control.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <LaunchLink className="inline-flex items-center gap-2 rounded-full bg-blue px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-[#1b52a0]">
+            <LaunchLink className="inline-flex items-center gap-2 rounded-md bg-blue px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-[#1b52a0]">
               Experience Meridian <span aria-hidden>→</span>
             </LaunchLink>
             <Link href="/case-study" className="site-link">Read the product case study</Link>
@@ -43,7 +43,7 @@ export default function Overview() {
             <ol className="relative grid gap-x-3 gap-y-6 sm:grid-cols-4">
               {AHEAD.map((a) => (
                 <li key={a.d} className="relative pt-0 sm:pt-[52px]">
-                  <span aria-hidden className={`absolute left-0 top-[28px] hidden size-[13px] rounded-full border-[1.5px] sm:block ${a.now ? "border-blue bg-blue" : "border-ink bg-paper"}`} />
+                  <span aria-hidden className={`absolute left-0 top-[28px] hidden size-[13px] rounded-md border-[1.5px] sm:block ${a.now ? "border-blue bg-blue" : "border-ink bg-paper"}`} />
                   <p className="font-mono text-[11.5px] uppercase tracking-[0.06em] text-muted">{a.d}</p>
                   <p className="mt-0.5 text-[13.5px] font-medium leading-snug">{a.t}</p>
                 </li>
