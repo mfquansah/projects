@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Chat } from "./Chat";
 import { resolveMember, type Tab } from "./Shell";
 import { useIsDesktop } from "./useDesktop";
+import { PhoneNotice } from "./PhoneNotice";
 
 // Filled glyphs, 24x24.
 const ICONS: Record<Tab, string> = {
@@ -59,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* The current screen */}
       <div className="relative mx-auto min-h-dvh w-full max-w-md shadow-xl lg:max-w-none lg:shadow-none">
-        <div className="px-4 pb-32 pt-5 lg:mx-auto lg:max-w-[680px] lg:px-8 lg:pb-12 lg:pt-6">{children}</div>
+        <div className="px-4 pb-32 pt-5 lg:mx-auto lg:max-w-[680px] lg:px-8 lg:pb-12 lg:pt-6"><PhoneNotice />{children}</div>
       </div>
 
       {/* Desktop assistant dock. Chat mounts only where it is visible, so the starting question is never sent twice. */}
