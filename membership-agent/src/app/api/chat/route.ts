@@ -1,6 +1,7 @@
 import { createAgentUIStreamResponse } from "ai";
 import { createMembershipAgent } from "@/lib/agent/agent";
 import { buildDataset } from "@/lib/data/generate";
+import { checkChatLimits, LIMITS } from "@/lib/agent/limits";
 
 const SLUG_TO_ID: Record<string, string> = { michael: "m_michael", priya: "m_priya", dana: "m_dana" };
 
@@ -19,12 +20,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const { messages } = await request.json();
+  const body = await request.text();
+  if (body.length > LIMITS.maxBodyBytes) return Response.json({ error: "That conversation is too long. Reload the page to start a new one." }, { status: 413 });
+  let messages: unknown;
+  try {
+    messages = JSON.parse(body).messages;
+  } catch {
+    return Response.json({ error: "That request could not be read." }, { status: 400 });
+  }
+  const limit = checkChatLimits(messages);
+  if (!limit.ok) return Response.json({ error: limit.error }, { status: limit.status });
+
   const model = scripted ? (await import("@/lib/agent/dev-model")).devScriptedModel() : undefined;
   const agent = createMembershipAgent({ ds: buildDataset(), memberId, model });
   return createAgentUIStreamResponse({
     agent,
-    uiMessages: messages,
+    uiMessages: messages as never,
     abortSignal: request.signal,
     // Without this the client only sees "An error occurred." Return a safe, useful message instead of raw provider details.
     onError: (error) => {

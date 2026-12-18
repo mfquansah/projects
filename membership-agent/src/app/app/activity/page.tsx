@@ -1,4 +1,4 @@
-import { Disclaimer, MemberSwitcher, PageTitle, resolveMember, Shell } from "@/components/Shell";
+import { Disclaimer, MemberSwitcher, PageTitle, resolveMember } from "@/components/Shell";
 import { Card, Divided } from "@/components/ui";
 
 // These tiers are the product's policy (see docs/01-product-definition.md). The approval gate that enforces them is next.
@@ -15,8 +15,8 @@ export const instant = false;
 export default async function Page({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
   const member = resolveMember((await searchParams).m);
   return (
-    <Shell active="activity" member={member.slug}>
-      <MemberSwitcher current={member.slug} path="/activity" />
+    <>
+      <MemberSwitcher current={member.slug} path="/app/activity" />
       <PageTitle>Activity &amp; Controls</PageTitle>
       <Card className="mt-3">
         <h2 className="text-xl font-semibold">Waiting for you</h2>
@@ -37,6 +37,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
         </Divided>
       </Card>
       <Disclaimer />
-    </Shell>
+    </>
   );
 }

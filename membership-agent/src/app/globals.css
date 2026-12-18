@@ -1,5 +1,11 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 
 :root {
   --ink: #0f1a2b;
@@ -11,10 +17,16 @@
   --warn: #9a4a00;
   --good: #1a7a3e;
   --bad: #b3261e;
+  --paper: #f5f6f8;
 }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The project site (not the app) uses its own editorial type. */
+  --font-display: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-plex: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -33,3 +45,11 @@ body {
 }
 
 .screen { background: linear-gradient(180deg, #e9eef7 0%, #f4f5f8 38%); }
+
+/* Project site */
+.site { background: var(--paper); color: var(--ink); font-family: var(--font-plex); line-height: 1.55; }
+.site h1, .site h2, .site h3 { font-family: var(--font-display); text-wrap: balance; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.site-link { color: var(--blue); font-weight: 500; border-bottom: 1px solid rgba(33, 96, 184, 0.35); }
+.site-link:hover { border-bottom-color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

@@ -41,3 +41,38 @@
 - Why: reason not recorded.
 - Reversible? yes
 - Source: confirmed
+
+### 2026-12-18 - Turn the app into a portfolio website under one URL
+- Decision: add a desktop-first site (Overview, Product Case Study, Evaluation Lab, Launch App) around the app. The app moves to `/app`; the site and the app share one Vercel project and one codebase.
+- Alternatives considered/rejected: a second Vercel project for the site; keeping the app at `/` with the site elsewhere.
+- Why: one shareable link for product leaders and hiring managers; the app's logic is reused, not copied. Old links redirect to `/app`.
+- Reversible? yes
+- Source: confirmed
+
+### 2026-12-18 - Replace the app's Lab tab with an "About" link to the site
+- Decision: the app's fourth tab now links to the project site. Case-study and evaluation content stay out of the consumer experience.
+- Alternatives considered/rejected: keeping a Lab tab inside the app.
+- Why: keep the consumer-facing experience realistic and separate from the portfolio content.
+- Reversible? yes
+- Source: confirmed
+
+### 2026-12-18 - Desktop app: persistent docked assistant at 1024px and up
+- Decision: on desktop the assistant is a docked panel owned by the shared app layout, so the conversation survives moving between Home and Activity. Phones keep the one-screen-at-a-time design.
+- Alternatives considered/rejected: a separate desktop app; a centred phone frame.
+- Why: reuse the existing components and logic; make better use of wide screens.
+- Reversible? yes
+- Source: proposed by Claude, approved from the renderings
+
+### 2026-12-18 - Record full traces for evaluation runs from run 7 onward
+- Decision: save tool inputs and outputs, expected outcomes, approval events, latency and token use per case. Runs 1 to 6 are kept untouched and are labelled as recording tool names only. Nothing is backfilled.
+- Alternatives considered/rejected: reconstructing traces for earlier runs (would be invented data).
+- Why: make individual cases inspectable without overstating what earlier runs measured. The runner refuses to save a result that contains credential-like strings.
+- Reversible? yes
+- Source: confirmed
+
+### 2026-12-18 - Limit the public chat endpoint
+- Decision: cap conversation length (30 questions), message length (600 characters), request size and output tokens per step.
+- Alternatives considered/rejected: no limits.
+- Why: the link is public and the agent runs on a prepaid AI Gateway balance. A spend budget and a rate-limit rule on the Vercel project are still recommended; they are dashboard settings.
+- Reversible? yes
+- Source: proposed by Claude

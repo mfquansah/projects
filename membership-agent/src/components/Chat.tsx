@@ -3,6 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { Markdown } from "./Markdown";
 
 const READ_LABEL: Record<string, string> = {
   get_transactions: "Checked your transactions",
@@ -26,7 +27,9 @@ function actionRows(tool: string, input: Record<string, unknown>): { title: stri
   }
 }
 
-export function Chat({ member, initialQuestion }: { member: string; initialQuestion?: string }) {
+const STARTERS = ["What should I pay attention to today?", "Do I have any unused credits?", "Did any of my subscriptions get more expensive?"];
+
+export function Chat({ member, initialQuestion, dock = false }: { member: string; initialQuestion?: string; dock?: boolean }) {
   const { messages, sendMessage, addToolApprovalResponse, status, error } = useChat({
     transport: new DefaultChatTransport({ api: `/api/chat?m=${member}` }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
@@ -44,8 +47,23 @@ export function Chat({ member, initialQuestion }: { member: string; initialQuest
     return () => clearTimeout(t);
   }, [initialQuestion]);
 
+  // In the desktop dock the messages scroll and the input stays pinned at the bottom.
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (dock) end.current?.scrollIntoView({ block: "end" }); }, [dock, messages, status]);
+
   return (
-    <div className="mt-3 space-y-3">
+    <div className={dock ? "flex min-h-0 flex-1 flex-col gap-3" : "mt-3 space-y-3"}>
+      <div className={dock ? "min-h-0 flex-1 space-y-3 overflow-y-auto pb-1" : "space-y-3"}>
+      {dock && messages.length === 0 && !initialQuestion && (
+        <div className="space-y-3">
+          <p className="rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed">Ask me about your spending, benefits or trips. I&apos;ll show what I used to answer, and I always ask before I do anything.</p>
+          <div className="flex flex-col items-start gap-2">
+            {STARTERS.map((s) => (
+              <button key={s} type="button" onClick={() => sendMessage({ text: s })} className="rounded-full border border-blue px-4 py-2 text-left text-sm font-medium text-blue hover:bg-blue-soft">{s}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {messages.map((m) =>
         m.role === "user" ? (
           <div key={m.id} className="ml-10 rounded-3xl rounded-br-lg bg-navy px-5 py-3.5 text-[15px] leading-snug text-white">
@@ -55,7 +73,7 @@ export function Chat({ member, initialQuestion }: { member: string; initialQuest
           <div key={m.id} className="space-y-3">
             {m.parts.map((p, i) => {
               if (p.type === "text") {
-                return p.text ? <div key={i} className="whitespace-pre-wrap rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed">{p.text}</div> : null;
+                return p.text ? <div key={i} className="rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed"><Markdown text={p.text} /></div> : null;
               }
               if (!isToolUIPart(p)) return null;
               const tool = getToolName(p);
@@ -98,11 +116,14 @@ export function Chat({ member, initialQuestion }: { member: string; initialQuest
       {busy && <p className="px-2 text-sm text-muted" aria-live="polite">Working on it…</p>}
       {error && <div role="alert" className="rounded-2xl bg-white px-4 py-3 text-sm text-bad">{error.message.includes("{") ? (() => { try { return JSON.parse(error.message).error; } catch { return error.message; } })() : error.message}</div>}
 
+      <div ref={end} />
+      </div>
+
       <form
         onSubmit={(e) => { e.preventDefault(); if (input.trim() && !busy) { sendMessage({ text: input }); setInput(""); } }}
-        className="flex items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 ring-1 ring-line"
+        className="flex shrink-0 items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 ring-1 ring-line"
       >
-        <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Ask about your membership" placeholder="Ask about your membership" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
+        <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Ask about your membership" maxLength={600} placeholder="Ask about your membership" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
         <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-blue text-white disabled:opacity-40">↑</button>
       </form>
     </div>
