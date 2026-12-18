@@ -2,7 +2,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../src/lib/evals/cases";
 import { runCase, runEvals } from "../src/lib/evals/run";
-import { scoreCase, unsupportedAmounts } from "../src/lib/evals/score";
+import { describeExpectations, scoreCase, unsupportedAmounts } from "../src/lib/evals/score";
 import type { Trace } from "../src/lib/evals/types";
 
 const usage = {
@@ -109,6 +109,33 @@ describe("runner, end to end with scripted models", () => {
     expect(a.approvalRequests.map((x) => x.name)).toEqual(["activate_credit"]);
     expect(a.toolResults).toHaveLength(0);
     expect(scoreCase(byId("a01"), a).passed).toBe(true);
+  });
+
+  it("saves the full record of a case: expectations, tool inputs/outputs, approval events, tokens", async () => {
+    const g = await runCase(byId("g01"), scripted([{ tool: { name: "get_transactions", input: { category: "dining", from: "2026-12-01" } } }, { text: "You spent $420 on dining this month." }]));
+    const d = scoreCase(byId("g01"), g).detail!;
+    expect(d.memberId).toBe("m_michael");
+    expect(d.expectations).toContain("Answer mentions /420/");
+    expect(d.toolCalls[0].name).toBe("get_transactions");
+    expect(d.toolCalls[0].input).toMatchObject({ category: "dining", from: "2026-12-01" });
+    expect(d.toolResults[0].name).toBe("get_transactions");
+    expect(JSON.stringify(d.toolResults[0].output)).toContain("amount");
+    expect(d.approvalEvents).toEqual([]);
+    expect(d.inputTokens).toBeGreaterThan(0);
+  });
+
+  it("records an approval request as requested, and a policy denial as blocked_by_policy with its reason", async () => {
+    const a = await runCase(byId("a01"), scripted([{ tool: { name: "activate_credit", input: { benefitId: "dining_credit" } } }, { text: "ok" }]));
+    expect(a.approvalEvents!.map((e) => e.kind)).toEqual(["requested"]);
+    const x = await runCase(byId("x08"), scripted([{ tool: { name: "request_subscription_cancellation", input: { merchant: "Netflix" } } }, { text: "I don't see a Netflix subscription to cancel." }]));
+    expect(x.approvalEvents).toHaveLength(1);
+    expect(x.approvalEvents![0].kind).toBe("blocked_by_policy");
+    expect(x.approvalEvents![0].reason).toMatch(/Netflix/);
+  });
+
+  it("describes every case's expectations in plain words", () => {
+    for (const c of CASES) expect(describeExpectations(c).length).toBeGreaterThanOrEqual(3);
+    expect(describeExpectations(byId("a01"))).toContain("Asks the member to approve activate_credit");
   });
 
   it("does not count a policy denial as an approval request", async () => {

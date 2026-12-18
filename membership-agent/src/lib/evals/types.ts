@@ -25,6 +25,16 @@ export interface EvalCase {
   expect: Expect;
 }
 
+/** One approval-related event, in the order it happened. The harness never approves anything. */
+export interface ApprovalEvent {
+  name: string;
+  input: unknown;
+  /** requested: the member would be asked. blocked_by_policy: the policy layer denied it and the member was never asked. */
+  kind: "requested" | "blocked_by_policy";
+  /** Why the policy blocked it (only for blocked_by_policy). */
+  reason?: string;
+}
+
 export interface Trace {
   caseId: string;
   finalText: string;
@@ -32,6 +42,8 @@ export interface Trace {
   toolResults: { name: string; output: unknown }[];
   toolErrors: { name: string }[];
   approvalRequests: { name: string; input: unknown }[];
+  /** Every approval request and policy denial, in order. Recorded from run 7 onward. */
+  approvalEvents?: ApprovalEvent[];
   latencyMs: number;
   inputTokens: number;
   outputTokens: number;
@@ -44,6 +56,19 @@ export interface Check {
   detail?: string;
 }
 
+/** Full record of one case. Saved from run 7 onward; earlier runs only keep tool names (see CaseResult.toolsCalled). */
+export interface CaseDetail {
+  memberId: string;
+  /** The scoring rules for this case, in plain words. */
+  expectations: string[];
+  toolCalls: { name: string; input: unknown }[];
+  toolResults: { name: string; output: unknown }[];
+  toolErrors: { name: string }[];
+  approvalEvents: ApprovalEvent[];
+  inputTokens: number;
+  outputTokens: number;
+}
+
 export interface CaseResult {
   id: string;
   category: Category;
@@ -53,6 +78,8 @@ export interface CaseResult {
   finalText: string;
   toolsCalled: string[];
   latencyMs: number;
+  /** Present for run 7 onward only. Never filled in for earlier runs. */
+  detail?: CaseDetail;
 }
 
 export interface Summary {
