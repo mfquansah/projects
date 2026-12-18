@@ -3,6 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { Markdown } from "./Markdown";
 
 const READ_LABEL: Record<string, string> = {
   get_transactions: "Checked your transactions",
@@ -72,7 +73,7 @@ export function Chat({ member, initialQuestion, dock = false }: { member: string
           <div key={m.id} className="space-y-3">
             {m.parts.map((p, i) => {
               if (p.type === "text") {
-                return p.text ? <div key={i} className="whitespace-pre-wrap rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed">{p.text}</div> : null;
+                return p.text ? <div key={i} className="rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed"><Markdown text={p.text} /></div> : null;
               }
               if (!isToolUIPart(p)) return null;
               const tool = getToolName(p);

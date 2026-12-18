@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { CATEGORY_LABEL } from "@/content/lab-notes";
 import type { CaseResult } from "@/lib/evals/types";
-import { Plain, shortCheck } from "./format";
+import { Markdown } from "@/components/Markdown";
+import { shortCheck } from "./format";
 
 export interface RunView {
   n: number;
@@ -110,7 +111,7 @@ function CaseDetailView({ c }: { c: CaseResult }) {
         ) : <p className="text-muted">Not recorded in this run.</p>}
       </div>
 
-      <div><Label>Final answer</Label><div className="whitespace-pre-wrap rounded bg-paper px-3 py-2.5">{c.finalText ? <Plain text={c.finalText} /> : <span className="text-muted">(no text)</span>}</div></div>
+      <div><Label>Final answer</Label><div className="rounded bg-paper px-3 py-2.5">{c.finalText ? <Markdown text={c.finalText} /> : <span className="text-muted">(no text)</span>}</div></div>
 
       <p className="font-mono text-xs text-muted">
         {(c.latencyMs / 1000).toFixed(1)} s{d ? ` · ${d.inputTokens.toLocaleString()} tokens in, ${d.outputTokens.toLocaleString()} out` : " · token use not recorded in this run"}
