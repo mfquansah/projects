@@ -80,11 +80,9 @@ export default function Overview() {
         <div className="grid gap-x-10 gap-y-4 border-t border-line pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <h2 id="how" className="eyebrow">How this was built</h2>
           <div className="max-w-[62ch] space-y-3 text-[#2c3646]">
-            <p className="text-[19px] font-medium leading-snug text-ink">Built with AI, guided by product thinking.</p>
-            <p>I used generative AI extensively throughout this project, from exploring ideas and designing the experience to writing code, testing and documenting the product.</p>
-            <p>My role was to define the product vision, shape the customer experience, make prioritization and design decisions, and critically evaluate what the AI tools produced.</p>
-            <p>For me, this project was also an exploration of how AI is changing the craft of product management itself, shortening the distance between an idea and a working product.</p>
-            <p>With Meridian itself powered by AI, I was equally interested in how we could evaluate its capabilities, understand its limitations and design for trust. That became the motivation behind the Evaluation Lab.</p>
+            <p className="text-[19px] font-medium leading-snug text-ink">A note on how this was built</p>
+            <p>I used generative AI extensively throughout this project, from exploring ideas to writing code and testing. I shaped the product vision, made the design decisions and reviewed what the AI produced.</p>
+            <p>Part of the experience was exploring how AI can help product managers turn ideas into working products more quickly.</p>
           </div>
         </div>
       </section>
