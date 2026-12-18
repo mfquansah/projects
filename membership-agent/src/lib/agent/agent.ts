@@ -1,6 +1,7 @@
 import { isStepCount, ToolLoopAgent, type LanguageModel } from "ai";
 import type { Dataset } from "../types";
 import { getMember } from "../tools/query";
+import { LIMITS } from "./limits";
 import { decideApproval } from "./policy";
 import { buildTools } from "./tools";
 
@@ -30,5 +31,6 @@ export function createMembershipAgent(opts: { ds: Dataset; memberId: string; mod
     tools: buildTools(ds, memberId),
     toolApproval: ({ toolCall }) => decideApproval(toolCall.toolName, toolCall.input, { ds, memberId }),
     stopWhen: isStepCount(MAX_STEPS),
+    maxOutputTokens: LIMITS.maxOutputTokens,
   });
 }

@@ -122,7 +122,7 @@ export function Chat({ member, initialQuestion, dock = false }: { member: string
         onSubmit={(e) => { e.preventDefault(); if (input.trim() && !busy) { sendMessage({ text: input }); setInput(""); } }}
         className="flex shrink-0 items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 ring-1 ring-line"
       >
-        <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Ask about your membership" placeholder="Ask about your membership" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
+        <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Ask about your membership" maxLength={600} placeholder="Ask about your membership" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
         <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-blue text-white disabled:opacity-40">↑</button>
       </form>
     </div>
