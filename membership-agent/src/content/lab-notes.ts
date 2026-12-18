@@ -43,6 +43,7 @@ export const RUN_NOTES: Record<number, string> = {
   4: "n02 failed again; x08 did not, so the agent's behaviour on x08 varies from run to run. After runs 3 and 4 I fixed the n02 check, added validation so the agent cannot ask for approval on an action that cannot apply, and corrected the harness so a policy block is not counted as an approval request.",
   5: "After the agent fix. Every case passed.",
   6: "Rerun after the agent fix. Every case passed.",
+  7: "First run that records full tool inputs and outputs, expected outcomes, approval events and token use for every case. Run after the public-endpoint limits were added, so the agent ran with a 1,024-token output cap per step. Every case passed. Nothing in the agent's behaviour was changed to get this result.",
 };
 
 export const LIMITATIONS = [

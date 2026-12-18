@@ -71,7 +71,7 @@ function CaseDetailView({ c }: { c: CaseResult }) {
                 <li key={i}>
                   <details className="rounded border border-line bg-white">
                     <summary className="cursor-pointer px-3 py-2 font-mono text-xs">
-                      {i + 1}. {p.call.name}{!p.result && <span className="ml-2 text-muted">(no result: blocked or errored)</span>}
+                      {i + 1}. {p.call.name}{!p.result && <span className="ml-2 text-muted">{d.approvalEvents.some((e) => e.name === p.call.name) ? "(not executed: needed approval)" : "(no result: blocked or errored)"}</span>}
                     </summary>
                     <div className="space-y-2 px-3 pb-3">
                       <div><Label>Input</Label><Json value={p.call.input} /></div>
@@ -137,7 +137,7 @@ export function RunExplorer({ runs }: { runs: RunView[] }) {
     <div>
       <div role="group" aria-label="Cases passed in each run" className="flex h-[130px] max-w-[640px] items-end gap-2 border-b border-ink">
         {runs.map((r) => (
-          <button key={r.n} type="button" aria-pressed={r.n === run.n} onClick={() => { setN(r.n); setSel(r.results[0]?.id); }}
+          <button key={r.n} type="button" aria-label={`Run ${r.n}, ${r.passed} of ${r.total} passed`} aria-pressed={r.n === run.n} onClick={() => { setN(r.n); setSel(r.results[0]?.id); }}
             className="flex h-full flex-1 flex-col items-center justify-end gap-1.5 focus-visible:outline-2 focus-visible:outline-blue">
             <span className="font-mono text-[11px]">{r.passed}</span>
             <span className={`w-full rounded-t-[3px] ${r.n === run.n ? "bg-blue" : "bg-[#c3d3ec]"}`} style={{ height: Math.round((r.passed / max) * 96) }} />
@@ -163,7 +163,7 @@ export function RunExplorer({ runs }: { runs: RunView[] }) {
           <span className="text-muted">{list.length} shown</span>
         </div>
         <div className="grid overflow-hidden rounded-md border border-line bg-white md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <ul aria-label={`Cases in run ${run.n}`} className="max-h-[640px] overflow-auto border-b border-line text-[13px] md:border-b-0 md:border-r">
+          <ul key={run.n} aria-label={`Cases in run ${run.n}`} className="max-h-[640px] overflow-auto border-b border-line text-[13px] md:border-b-0 md:border-r">
             {list.length === 0 && <li className="px-4 py-3 text-muted">No cases match.</li>}
             {list.map((r) => (
               <li key={r.id}>
