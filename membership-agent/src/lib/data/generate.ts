@@ -11,8 +11,8 @@ const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
  * Builds the synthetic dataset. Deterministic: same output every call.
  * Three members, each with planted scenarios the agent should (or should not) find:
  *  - Michael: unused dining credit, StreamFlix price rise, flight purchased for January.
- *  - Priya:   hotel credit expiring Dec 31, flight in 3 days, small CloudNotes price rise.
- *  - Dana:    a "quiet" control member: everything redeemed, only sub-threshold price change.
+ *  - Jamie:   hotel credit expiring Dec 31, flight in 3 days, small CloudNotes price rise.
+ *  - Adjoa:   a "quiet" control member: everything redeemed, only sub-threshold price change.
  */
 export function buildDataset(): Dataset {
   const r = rng(20261217);
@@ -67,7 +67,7 @@ export function buildDataset(): Dataset {
   add(mi, "2026-12-12", "Skyline Air", "travel", 486.2,
     { departDate: "2027-01-09", returnDate: "2027-01-14", destination: "Lisbon" });
 
-  // ---------- Priya ----------
+  // ---------- Jamie ----------
   const pr = "m_priya";
   monthly(pr, "CloudNotes", "subscriptions", 9, (m) => (m >= 12 ? 12.99 : 9.99));
   monthly(pr, "Apex Fitness", "subscriptions", 2, () => 59);
@@ -87,7 +87,7 @@ export function buildDataset(): Dataset {
     { departDate: "2026-12-20", returnDate: "2026-12-29", destination: "Tokyo" });
   scatter(pr, 12, 4, "dining", [...nonParticipating, ...participating], 28, 95);
 
-  // ---------- Dana (quiet control) ----------
+  // ---------- Adjoa (quiet control) ----------
   const da = "m_dana";
   monthly(da, "StreamFlix", "subscriptions", 7, () => 14.99);
   monthly(da, "SoundWave", "subscriptions", 12, (m) => (m >= 12 ? 11.49 : 10.99)); // +4.5%: below threshold
@@ -113,7 +113,7 @@ export function buildDataset(): Dataset {
       ],
     },
     {
-      id: pr, name: "Priya", persona: "Road warrior, three-plus flights a month", cardName: "Meridian Platinum", memberSince: 2019, last4: "7716",
+      id: pr, name: "Jamie", persona: "Road warrior, three-plus flights a month", cardName: "Meridian Platinum", memberSince: 2019, last4: "7716",
       benefitIds: ["dining_credit", "hotel_credit", "lounge_access", "trip_delay", "baggage_protection", "no_fx_fees"],
       redemptions: [
         ...redeem("dining_credit", allMonths.slice(0, 11), 50),
@@ -121,7 +121,7 @@ export function buildDataset(): Dataset {
       ],
     },
     {
-      id: da, name: "Dana", persona: "Household optimizer, no travel", cardName: "Meridian Platinum", memberSince: 2023, last4: "3058",
+      id: da, name: "Adjoa", persona: "Household optimizer, no travel", cardName: "Meridian Platinum", memberSince: 2023, last4: "3058",
       benefitIds: ["dining_credit", "streaming_credit"],
       redemptions: [
         ...redeem("dining_credit", allMonths, 50),

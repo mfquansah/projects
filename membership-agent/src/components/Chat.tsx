@@ -59,7 +59,7 @@ export function Chat({ member, initialQuestion, dock = false }: { member: string
           <p className="rounded-3xl bg-white px-5 py-4 text-[15px] leading-relaxed">Ask me about your spending, benefits or trips. I&apos;ll show what I used to answer, and I always ask before I do anything.</p>
           <div className="flex flex-col items-start gap-2">
             {STARTERS.map((s) => (
-              <button key={s} type="button" onClick={() => sendMessage({ text: s })} className="rounded-full border border-blue px-4 py-2 text-left text-sm font-medium text-blue hover:bg-blue-soft">{s}</button>
+              <button key={s} type="button" onClick={() => sendMessage({ text: s })} className="rounded-md border border-blue px-4 py-2 text-left text-sm font-medium text-blue hover:bg-blue-soft">{s}</button>
             ))}
           </div>
         </div>
@@ -92,8 +92,8 @@ export function Chat({ member, initialQuestion, dock = false }: { member: string
                     </dl>
                     <p className="mt-2 text-xs text-muted">Concept prototype: this action is simulated.</p>
                     <div className="mt-4 grid grid-cols-2 gap-3">
-                      <button onClick={() => addToolApprovalResponse({ id: p.approval.id, approved: false })} className="rounded-full border border-blue px-5 py-3 text-[15px] font-semibold text-blue">Not now</button>
-                      <button onClick={() => addToolApprovalResponse({ id: p.approval.id, approved: true })} className="rounded-full bg-blue px-5 py-3 text-[15px] font-semibold text-white">Approve</button>
+                      <button onClick={() => addToolApprovalResponse({ id: p.approval.id, approved: false })} className="rounded-md border border-blue px-5 py-3 text-[15px] font-semibold text-blue">Not now</button>
+                      <button onClick={() => addToolApprovalResponse({ id: p.approval.id, approved: true })} className="rounded-md bg-blue px-5 py-3 text-[15px] font-semibold text-white">Approve</button>
                     </div>
                   </section>
                 );
@@ -121,10 +121,10 @@ export function Chat({ member, initialQuestion, dock = false }: { member: string
 
       <form
         onSubmit={(e) => { e.preventDefault(); if (input.trim() && !busy) { sendMessage({ text: input }); setInput(""); } }}
-        className="flex shrink-0 items-center gap-2 rounded-full bg-white py-2 pl-5 pr-2 ring-1 ring-line"
+        className="flex shrink-0 items-center gap-2 rounded-md bg-white py-2 pl-5 pr-2 ring-1 ring-line"
       >
         <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Ask about your membership" maxLength={600} placeholder="Ask about your membership" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
-        <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-blue text-white disabled:opacity-40">↑</button>
+        <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid size-10 place-items-center rounded-md bg-blue text-white disabled:opacity-40">↑</button>
       </form>
     </div>
   );

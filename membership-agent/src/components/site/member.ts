@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 /** The demo member the visitor picked, remembered for this browser tab so "Launch App" opens the app as that member. */
 const KEY = "meridian:member";
 const EVENT = "meridian-member";
-const VALID = ["michael", "priya", "dana"];
+const VALID = ["michael", "jamie", "adjoa"];
 
 export function rememberMember(slug: string) {
   try {

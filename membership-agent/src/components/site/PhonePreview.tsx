@@ -6,8 +6,8 @@ import { rememberMember, useRememberedMember } from "./member";
 
 const MEMBERS = [
   { slug: "michael", name: "Michael" },
-  { slug: "priya", name: "Priya" },
-  { slug: "dana", name: "Dana" },
+  { slug: "jamie", name: "Jamie" },
+  { slug: "adjoa", name: "Adjoa" },
 ] as const;
 
 // The phone shows the real app at 390px wide, scaled down, so it is the working product and not a screenshot.

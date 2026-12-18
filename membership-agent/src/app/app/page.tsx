@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
     <>
       <div className="flex items-center justify-between">
         <MemberSwitcher current={member.slug} path="/app" />
-        <Link href={{ pathname: "/app/assistant", query: { m: member.slug } }} aria-label="Ask the assistant" className="grid size-10 place-items-center rounded-full bg-white shadow-sm lg:hidden">
+        <Link href={{ pathname: "/app/assistant", query: { m: member.slug } }} aria-label="Ask the assistant" className="grid size-10 place-items-center rounded-md bg-white shadow-sm lg:hidden">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
         </Link>
       </div>
@@ -93,7 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
           <h2 className="mt-1.5 text-xl font-semibold leading-snug">{hero.title}</h2>
           <p className="mt-1.5 text-sm leading-snug text-muted">{hero.summary}</p>
           <Why o={hero} />
-          <InvestigateLink member={member.slug} q={ASK[hero.type]} className="mt-4 block rounded-full bg-blue px-5 py-3 text-center text-[15px] font-semibold text-white">
+          <InvestigateLink member={member.slug} q={ASK[hero.type]} className="mt-4 block rounded-md bg-blue px-5 py-3 text-center text-[15px] font-semibold text-white">
             Investigate
           </InvestigateLink>
         </Card>

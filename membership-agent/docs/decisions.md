@@ -90,3 +90,9 @@
 - Why: supplied text. Naming the issuer is a deliberate choice to revisit if it is not wanted.
 - Reversible? yes
 - Source: confirmed
+
+### 2026-12-18 - Rename demo members and square the app's buttons
+- Decision: Priya is now Jamie and Dana is now Adjoa (links use `?m=jamie` and `?m=adjoa`; old `priya` and `dana` links still work). Internal member ids are unchanged. App buttons use squared corners like the site. The Overview suggests opening the site on a phone.
+- Why: owner's request. Saved evaluation runs 1 to 7 are kept as recorded, so they still show the old names in prompts and answers; the x04 case text now says Jamie for future runs.
+- Reversible? yes
+- Source: confirmed

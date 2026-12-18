@@ -3,7 +3,7 @@ import { createMembershipAgent } from "@/lib/agent/agent";
 import { buildDataset } from "@/lib/data/generate";
 import { checkChatLimits, LIMITS } from "@/lib/agent/limits";
 
-const SLUG_TO_ID: Record<string, string> = { michael: "m_michael", priya: "m_priya", dana: "m_dana" };
+const SLUG_TO_ID: Record<string, string> = { michael: "m_michael", jamie: "m_priya", adjoa: "m_dana", priya: "m_priya", dana: "m_dana" };
 
 export async function POST(request: Request) {
   const memberId = SLUG_TO_ID[new URL(request.url).searchParams.get("m") ?? ""];

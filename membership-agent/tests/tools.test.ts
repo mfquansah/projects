@@ -46,7 +46,7 @@ describe("Michael", () => {
   });
 });
 
-describe("Priya", () => {
+describe("Jamie", () => {
   it("has $120 of hotel credit expiring in 14 days", () => {
     const c = findUnusedCredits(ds, "m_priya").find((x) => x.benefit.id === "hotel_credit")!;
     expect(c.remaining).toBe(120);
@@ -59,7 +59,7 @@ describe("Priya", () => {
   });
 });
 
-describe("Dana (quiet control)", () => {
+describe("Adjoa (quiet control)", () => {
   it("gets no opportunities: nothing is unused and the only price change is under threshold", () => {
     expect(rankOpportunities(ds, "m_dana")).toEqual([]);
   });

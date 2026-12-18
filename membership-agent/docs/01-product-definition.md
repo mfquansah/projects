@@ -17,8 +17,8 @@ Members must go looking for value: check transactions, hunt for offers, read ben
 | Profile | Who | What the agent should notice |
 |---|---|---|
 | **Michael**, frequent diner | $420/mo dining, 2 trips/yr | Unused dining credit, subscription price creep, upcoming flight |
-| **Priya**, road warrior | 3+ flights/mo, hotel-heavy | Lounge access, trip-delay coverage, hotel credit expiry |
-| **Dana**, household optimizer | Groceries, streaming, recurring bills | Duplicate subscriptions, category-bonus misses, statement-credit deadlines |
+| **Jamie**, road warrior | 3+ flights/mo, hotel-heavy | Lounge access, trip-delay coverage, hotel credit expiry |
+| **Adjoa**, household optimizer | Groceries, streaming, recurring bills | Duplicate subscriptions, category-bonus misses, statement-credit deadlines |
 
 ## 4. Core use cases (build these three first)
 

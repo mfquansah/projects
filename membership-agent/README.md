@@ -17,7 +17,7 @@ An independent product exploration: a working prototype of an agentic card-membe
 | `/app`, `/app/assistant`, `/app/activity` | The app. Phones: one screen at a time. 1024px and up: rail, dashboard and a docked assistant |
 | `/api/chat` | The agent endpoint (server-side; limits in `src/lib/agent/limits.ts`) |
 
-Old links keep working: `/?m=priya`, `/assistant` and `/activity` redirect to their `/app` equivalents (see `next.config.ts`).
+Old links keep working: `/?m=priya` (now `jamie`), `/assistant` and `/activity` redirect to their `/app` equivalents (see `next.config.ts`).
 
 ## Status
 
