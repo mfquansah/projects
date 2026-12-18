@@ -7,7 +7,7 @@ export const MEMBERS = [
   { id: "m_dana", slug: "dana", name: "Dana" },
 ] as const;
 
-export type Tab = "home" | "assistant" | "activity" | "lab";
+export type Tab = "home" | "assistant" | "activity";
 
 export function resolveMember(slug?: string | string[]) {
   const s = Array.isArray(slug) ? slug[0] : slug;
@@ -19,14 +19,12 @@ const ICONS: Record<Tab, string> = {
   home: "M12 2.5 2.5 11h2.7V21h5.6v-6h2.4v6h5.6V11h2.7z",
   assistant: "M12 2c.6 4.9 2.1 7.4 4.3 8.7 1.4.8 3.2 1.1 5.7 1.3-4.9.6-7.4 2.1-8.7 4.3-.8 1.4-1.1 3.2-1.3 5.7-.6-4.9-2.1-7.4-4.3-8.7C5.3 12.5 3.5 12.2 2 12c4.9-.6 7.4-2.1 8.7-4.3C11.5 6.3 11.8 4.5 12 2z",
   activity: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.6 14.4-3.8-3.8 1.4-1.4 2.4 2.4 5.2-5.2 1.4 1.4z",
-  lab: "M9 2h6v2h-1v5.2l5.6 9.4A2 2 0 0 1 17.9 21H6.1a2 2 0 0 1-1.7-2.9L10 9.2V4H9z",
 };
 
 const TABS: { id: Tab; label: string; href: string }[] = [
-  { id: "home", label: "Home", href: "/" },
-  { id: "assistant", label: "Assistant", href: "/assistant" },
-  { id: "activity", label: "Activity", href: "/activity" },
-  { id: "lab", label: "Lab", href: "/lab" },
+  { id: "home", label: "Home", href: "/app" },
+  { id: "assistant", label: "Assistant", href: "/app/assistant" },
+  { id: "activity", label: "Activity", href: "/app/activity" },
 ];
 
 export function Shell({ active, member, children }: { active: Tab; member: string; children: ReactNode }) {
@@ -50,6 +48,13 @@ export function Shell({ active, member, children }: { active: Tab; member: strin
               </li>
             );
           })}
+          <li className="flex-1">
+            {/* Leaves the app for the project site. target=_top so it also works when the app is shown in the site's phone preview. */}
+            <Link href="/" target="_top" className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-ink">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+              About
+            </Link>
+          </li>
         </ul>
       </nav>
     </div>

@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
   const q = typeof sp.q === "string" ? sp.q.slice(0, 300) : undefined;
   return (
     <Shell active="assistant" member={member.slug}>
-      <MemberSwitcher current={member.slug} path="/assistant" />
+      <MemberSwitcher current={member.slug} path="/app/assistant" />
       <PageTitle>Assistant</PageTitle>
       {/* key resets the conversation when the demo member or starting question changes */}
       <Chat key={`${member.slug}:${q ?? ""}`} member={member.slug} initialQuestion={q} />

@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
   const member = resolveMember((await searchParams).m);
   return (
     <Shell active="activity" member={member.slug}>
-      <MemberSwitcher current={member.slug} path="/activity" />
+      <MemberSwitcher current={member.slug} path="/app/activity" />
       <PageTitle>Activity &amp; Controls</PageTitle>
       <Card className="mt-3">
         <h2 className="text-xl font-semibold">Waiting for you</h2>

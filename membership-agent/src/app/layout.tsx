@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Meridian Membership Assistant (concept)",
-  description: "Illustrative concept prototype of a proactive, agentic card-membership experience. Synthetic data only.",
+  title: "Meridian: what if your credit card could think ahead?",
+  description: "An independent product exploration: a working prototype of a proactive, agentic card-membership assistant, with the case study and AI evaluation behind it. Synthetic data only.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
