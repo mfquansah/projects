@@ -1,0 +1,343 @@
+{
+  "_note": "Labeled queries for the retrieval evaluation. Written by the same person who wrote the sample recordings, so scores are optimistic: this is a regression test and a sanity check, not an independent benchmark. 'relevant' lists every recording a reasonable person would accept; 'primary' (optional) is the one a visitor most likely means. 'split' is 'dev' (used to choose the search thresholds) or 'test' (not used for tuning). Queries with an empty 'relevant' list have no evidence in the library and should return no results.",
+  "queries": [
+    {
+      "id": "q01",
+      "kind": "exact",
+      "split": "dev",
+      "q": "Ghana's energy future",
+      "relevant": [
+        "r01",
+        "r11"
+      ],
+      "primary": "r01"
+    },
+    {
+      "id": "q02",
+      "kind": "exact",
+      "split": "test",
+      "q": "launch timeline",
+      "relevant": [
+        "r02"
+      ],
+      "primary": "r02"
+    },
+    {
+      "id": "q03",
+      "kind": "exact",
+      "split": "dev",
+      "q": "mobile money",
+      "relevant": [
+        "r05",
+        "r01"
+      ],
+      "primary": "r05"
+    },
+    {
+      "id": "q04",
+      "kind": "exact",
+      "split": "test",
+      "q": "Cape Coast canopy walk",
+      "relevant": [
+        "r04"
+      ],
+      "primary": "r04"
+    },
+    {
+      "id": "q05",
+      "kind": "exact",
+      "split": "test",
+      "q": "The Quiet Ledger",
+      "relevant": [
+        "r06"
+      ],
+      "primary": "r06"
+    },
+    {
+      "id": "q06",
+      "kind": "exact",
+      "split": "dev",
+      "q": "leaking tap",
+      "relevant": [
+        "r07",
+        "r09"
+      ],
+      "primary": "r07"
+    },
+    {
+      "id": "q07",
+      "kind": "paraphrase",
+      "split": "dev",
+      "q": "What did I say about teaching my children Twi?",
+      "relevant": [
+        "r03",
+        "r08"
+      ],
+      "primary": "r03"
+    },
+    {
+      "id": "q08",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "that idea about villages owning their own solar panels",
+      "relevant": [
+        "r01",
+        "r11"
+      ],
+      "primary": "r01"
+    },
+    {
+      "id": "q09",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "when did we decide to push back the release date?",
+      "relevant": [
+        "r02"
+      ],
+      "primary": "r02"
+    },
+    {
+      "id": "q10",
+      "kind": "paraphrase",
+      "split": "dev",
+      "q": "weekend trip to the coast with the kids",
+      "relevant": [
+        "r04"
+      ],
+      "primary": "r04"
+    },
+    {
+      "id": "q11",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "my thoughts on sending money between wallets",
+      "relevant": [
+        "r05"
+      ],
+      "primary": "r05"
+    },
+    {
+      "id": "q12",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "book about an honest bookkeeper",
+      "relevant": [
+        "r06"
+      ],
+      "primary": "r06"
+    },
+    {
+      "id": "q13",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "home repair to-do list",
+      "relevant": [
+        "r07"
+      ],
+      "primary": "r07"
+    },
+    {
+      "id": "q14",
+      "kind": "paraphrase",
+      "split": "dev",
+      "q": "app idea for kids learning their family's language",
+      "relevant": [
+        "r08"
+      ],
+      "primary": "r08"
+    },
+    {
+      "id": "q15",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "Find the meeting where we discussed the launch timeline.",
+      "relevant": [
+        "r02"
+      ],
+      "primary": "r02"
+    },
+    {
+      "id": "q16",
+      "kind": "ambiguous",
+      "split": "dev",
+      "q": "energy",
+      "relevant": [
+        "r01",
+        "r11"
+      ],
+      "primary": "r01"
+    },
+    {
+      "id": "q17",
+      "kind": "ambiguous",
+      "split": "test",
+      "q": "who maintains the solar panels",
+      "relevant": [
+        "r11",
+        "r01"
+      ],
+      "primary": "r11"
+    },
+    {
+      "id": "q18",
+      "kind": "ambiguous",
+      "split": "test",
+      "q": "paying for things in small amounts",
+      "relevant": [
+        "r01",
+        "r05"
+      ]
+    },
+    {
+      "id": "q19",
+      "kind": "ambiguous",
+      "split": "dev",
+      "q": "something about trust",
+      "relevant": [
+        "r05",
+        "r06"
+      ]
+    },
+    {
+      "id": "q20",
+      "kind": "ambiguous",
+      "split": "test",
+      "q": "Efua",
+      "relevant": [
+        "r01",
+        "r02",
+        "r07",
+        "r09"
+      ]
+    },
+    {
+      "id": "q21",
+      "kind": "ambiguous",
+      "split": "dev",
+      "q": "Sunday video calls with my mother",
+      "relevant": [
+        "r03",
+        "r08"
+      ],
+      "primary": "r03"
+    },
+    {
+      "id": "q22",
+      "kind": "ambiguous",
+      "split": "test",
+      "q": "reminders for tomorrow",
+      "relevant": [
+        "r09"
+      ],
+      "primary": "r09"
+    },
+    {
+      "id": "n01",
+      "kind": "no-evidence",
+      "split": "dev",
+      "q": "recipe for jollof rice",
+      "relevant": []
+    },
+    {
+      "id": "n02",
+      "kind": "no-evidence",
+      "split": "test",
+      "q": "my dentist appointment",
+      "relevant": []
+    },
+    {
+      "id": "n03",
+      "kind": "no-evidence",
+      "split": "dev",
+      "q": "what did I say about chess openings?",
+      "relevant": []
+    },
+    {
+      "id": "n04",
+      "kind": "no-evidence",
+      "split": "test",
+      "q": "tax return deadline",
+      "relevant": []
+    },
+    {
+      "id": "n05",
+      "kind": "no-evidence",
+      "split": "test",
+      "q": "notes about my trip to Japan",
+      "relevant": []
+    },
+    {
+      "id": "n06",
+      "kind": "no-evidence",
+      "split": "dev",
+      "q": "football match last weekend",
+      "relevant": []
+    },
+    {
+      "id": "q23",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "What was my idea about Ghana's energy future?",
+      "relevant": [
+        "r01",
+        "r11"
+      ],
+      "primary": "r01"
+    },
+    {
+      "id": "q24",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "when is the new date for going live",
+      "relevant": [
+        "r02"
+      ],
+      "primary": "r02"
+    },
+    {
+      "id": "q25",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "how do I keep my kids interested in their heritage language",
+      "relevant": [
+        "r03",
+        "r08"
+      ]
+    },
+    {
+      "id": "q26",
+      "kind": "paraphrase",
+      "split": "test",
+      "q": "things I need to buy for fixing up the house",
+      "relevant": [
+        "r07"
+      ],
+      "primary": "r07"
+    },
+    {
+      "id": "q27",
+      "kind": "ambiguous",
+      "split": "test",
+      "q": "ways to cut my electricity costs",
+      "relevant": [
+        "r07",
+        "r11",
+        "r01"
+      ]
+    },
+    {
+      "id": "n07",
+      "kind": "no-evidence",
+      "split": "test",
+      "q": "plans for my wedding anniversary",
+      "relevant": []
+    },
+    {
+      "id": "n08",
+      "kind": "no-evidence",
+      "split": "test",
+      "q": "how to train for a marathon",
+      "relevant": []
+    }
+  ]
+}
