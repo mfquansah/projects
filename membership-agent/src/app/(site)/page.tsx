@@ -52,7 +52,7 @@ export default function Overview() {
             <ol className="relative grid gap-x-3 gap-y-6 sm:grid-cols-4">
               {AHEAD.map((a) => (
                 <li key={a.d} className="relative pt-0 sm:pt-[52px]">
-                  <span aria-hidden className={`absolute left-0 top-[28px] hidden size-[13px] rounded-md border-[1.5px] sm:block ${a.now ? "border-blue bg-blue" : "border-ink bg-paper"}`} />
+                  <span aria-hidden className={`absolute left-0 top-[28px] hidden size-[13px] rounded-full border-[1.5px] sm:block ${a.now ? "border-blue bg-blue" : "border-ink bg-paper"}`} />
                   <p className="font-mono text-[11.5px] uppercase tracking-[0.06em] text-muted">{a.d}</p>
                   <p className="mt-0.5 text-[13.5px] font-medium leading-snug">{a.t}</p>
                 </li>
@@ -73,6 +73,17 @@ export default function Overview() {
               <p className="max-w-[34ch] text-muted">{j.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="how" className="mx-auto mt-10 max-w-6xl px-5 pb-6 md:px-10">
+        <div className="grid gap-x-10 gap-y-4 border-t border-line pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <h2 id="how" className="eyebrow">How this was built</h2>
+          <div className="max-w-[62ch] space-y-3 text-[#2c3646]">
+            <p className="text-[19px] font-medium leading-snug text-ink">Built with generative AI, directed by me.</p>
+            <p>I used generative AI extensively on this project: to plan, to write the code, to draft and test. The ideas, the product thinking, the structure of the experience and the decisions about what to build, what to leave out and what to say are mine.</p>
+            <p>The AI tools were my collaborators, not the author. I reviewed what they produced and chose what shipped. The prototype itself also runs on an AI model, which is why the Evaluation Lab exists.</p>
+          </div>
         </div>
       </section>
     </>
