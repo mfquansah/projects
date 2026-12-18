@@ -1,5 +1,6 @@
-import { Disclaimer, MemberSwitcher, resolveMember, Shell } from "@/components/Shell";
-import { Banner, Card, Divided, PrimaryLink } from "@/components/ui";
+import { InvestigateLink } from "@/components/AppShell";
+import { Disclaimer, MemberSwitcher, resolveMember } from "@/components/Shell";
+import { Banner, Card, Divided } from "@/components/ui";
 import { buildDataset } from "@/lib/data/generate";
 import { rankOpportunities, type Opportunity } from "@/lib/tools/opportunities";
 import { getMember } from "@/lib/tools/query";
@@ -55,10 +56,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
   const date = new Date(ds.today + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
   return (
-    <Shell active="home" member={member.slug}>
+    <>
       <div className="flex items-center justify-between">
         <MemberSwitcher current={member.slug} path="/app" />
-        <Link href={{ pathname: "/app/assistant", query: { m: member.slug } }} aria-label="Ask the assistant" className="grid size-10 place-items-center rounded-full bg-white shadow-sm">
+        <Link href={{ pathname: "/app/assistant", query: { m: member.slug } }} aria-label="Ask the assistant" className="grid size-10 place-items-center rounded-full bg-white shadow-sm lg:hidden">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
         </Link>
       </div>
@@ -92,9 +93,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
           <h2 className="mt-1.5 text-xl font-semibold leading-snug">{hero.title}</h2>
           <p className="mt-1.5 text-sm leading-snug text-muted">{hero.summary}</p>
           <Why o={hero} />
-          <PrimaryLink className="mt-4" href={{ pathname: "/app/assistant", query: { m: member.slug, q: ASK[hero.type], o: hero.id } }}>
+          <InvestigateLink member={member.slug} q={ASK[hero.type]} className="mt-4 block rounded-full bg-blue px-5 py-3 text-center text-[15px] font-semibold text-white">
             Investigate
-          </PrimaryLink>
+          </InvestigateLink>
         </Card>
       )}
 
@@ -105,9 +106,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
               <div key={o.id} className="py-4">
                 <h2 className="text-lg font-semibold leading-snug">{o.title}</h2>
                 <p className="mt-0.5 text-sm text-muted">{o.summary}</p>
-                <Link href={{ pathname: "/app/assistant", query: { m: member.slug, q: ASK[o.type], o: o.id } }} className="mt-1 block text-sm font-medium text-blue">
+                <InvestigateLink member={member.slug} q={ASK[o.type]} className="mt-1 block text-sm font-medium text-blue">
                   {urgencyLine(o)} · {o.cta}
-                </Link>
+                </InvestigateLink>
                 <Why o={o} />
               </div>
             ))}
@@ -145,6 +146,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       </Card>
 
       <Disclaimer />
-    </Shell>
+    </>
   );
 }
