@@ -76,3 +76,17 @@
 - Why: the link is public and the agent runs on a prepaid AI Gateway balance. A spend budget and a rate-limit rule on the Vercel project are still recommended; they are dashboard settings.
 - Reversible? yes
 - Source: proposed by Claude
+
+### 2026-12-18 - Integrate final website copy
+- Decision: replaced the draft copy with the supplied content. Case study and Lab tables render from data files (`src/content/`). Lab numbers (suite counts, percentiles, run history) are computed from the saved run files; the success-criteria table shows proposed targets next to the latest observed value and says "Not measured" where nothing measures it. The Product Measurement Strategy is a separate, labelled "Proposed" section.
+- Alternatives considered/rejected: hardcoding the supplied suite counts and run table (would go stale or hide drift).
+- Why: keep every displayed result traceable to a saved artifact.
+- Reversible? yes
+- Source: confirmed
+
+### 2026-12-18 - Footer names the issuer in its disclaimer
+- Decision: the site footer uses the supplied disclaimer, which states the project is not affiliated with American Express. The in-app disclaimer is unchanged and no issuer branding appears in the UI.
+- Alternatives considered/rejected: generic "any card issuer" wording used before.
+- Why: supplied text. Naming the issuer is a deliberate choice to revisit if it is not wanted.
+- Reversible? yes
+- Source: confirmed

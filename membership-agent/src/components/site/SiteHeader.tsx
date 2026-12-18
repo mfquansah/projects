@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LaunchLink } from "./LaunchLink";
 import { usePathname } from "next/navigation";
 
 const NAV = [
@@ -23,9 +24,9 @@ export function Wordmark() {
 
 function LaunchButton({ className = "" }: { className?: string }) {
   return (
-    <Link href="/app" className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-blue px-4 py-2 text-sm md:px-5 md:py-2.5 font-semibold text-white hover:bg-[#1b52a0] ${className}`}>
+    <LaunchLink className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-blue px-4 py-2 text-sm md:px-5 md:py-2.5 font-semibold text-white hover:bg-[#1b52a0] ${className}`}>
       Launch App <span aria-hidden>→</span>
-    </Link>
+    </LaunchLink>
   );
 }
 

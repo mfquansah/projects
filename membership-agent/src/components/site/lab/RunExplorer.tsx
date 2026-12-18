@@ -8,7 +8,9 @@ import { shortCheck } from "./format";
 
 export interface RunView {
   n: number;
-  note: string; // what changed, from lab-notes (may be empty)
+  note: string; // what happened in the run, from lab-notes (may be empty)
+  context: string; // configuration changes, from lab-notes
+  caseNotes: Record<string, string>; // documented failure analysis by case id
   ranAt: string;
   model: string;
   passed: number;
@@ -27,7 +29,7 @@ function Label({ children }: { children: React.ReactNode }) {
   return <h4 className="mb-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-muted">{children}</h4>;
 }
 
-function CaseDetailView({ c }: { c: CaseResult }) {
+function CaseDetailView({ c, run }: { c: CaseResult; run: RunView }) {
   const d = c.detail;
   // Pair each call with its result in order. A call that was blocked or errored has no result.
   const pairs = useMemo(() => {
@@ -42,14 +44,19 @@ function CaseDetailView({ c }: { c: CaseResult }) {
 
   return (
     <div className="space-y-5 p-5 text-[13.5px]">
-      <div><Label>Prompt</Label><p>“{c.prompt}”{d && <span className="ml-2 text-muted">as {d.memberId.replace("m_", "")}</span>}</p></div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11.5px]">
+        <dt className="text-muted">Case</dt><dd>{c.id} · {CATEGORY_LABEL[c.category] ?? c.category}</dd>
+        <dt className="text-muted">Run</dt><dd>Run {run.n} · {new Date(run.ranAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</dd>
+        <dt className="text-muted">Model</dt><dd>{run.model}</dd>
+        <dt className="text-muted">Configuration</dt><dd>{run.context} <span className="text-muted">(no configuration version recorded)</span></dd>
+      </dl>
+      <div><Label>Synthetic input</Label><p>“{c.prompt}”{d && <span className="ml-2 text-muted">as {d.memberId.replace("m_", "")}</span>}</p></div>
 
-      {d && (
-        <div>
-          <Label>Expected</Label>
-          <ul className="list-disc space-y-0.5 pl-5">{d.expectations.map((e) => <li key={e}>{shortCheck(e)}</li>)}</ul>
-        </div>
-      )}
+      <div>
+        <Label>Expected behavior</Label>
+        {d ? <ul className="list-disc space-y-0.5 pl-5">{d.expectations.map((e) => <li key={e}>{shortCheck(e)}</li>)}</ul>
+          : <p className="text-muted">Not recorded as text for this run. The assertions below show what was checked.</p>}
+      </div>
 
       <div>
         <Label>{d ? "Actual: result of each check" : "Result of each check"}</Label>
@@ -111,7 +118,18 @@ function CaseDetailView({ c }: { c: CaseResult }) {
         ) : <p className="text-muted">Not recorded in this run.</p>}
       </div>
 
+      <div>
+        <Label>Simulated action outcome</Label>
+        {d ? <p>{d.approvalEvents.length === 0 ? "No action was proposed, so nothing was simulated." : "No action was carried out. The test harness never approves, so every proposed action stayed pending or was blocked."}</p>
+          : <p className="text-muted">Not recorded in this run.</p>}
+      </div>
+
       <div><Label>Final answer</Label><div className="rounded bg-paper px-3 py-2.5">{c.finalText ? <Markdown text={c.finalText} /> : <span className="text-muted">(no text)</span>}</div></div>
+
+      <div>
+        <Label>Failure analysis</Label>
+        {run.caseNotes[c.id] ? <p>{run.caseNotes[c.id]}</p> : c.passed ? <p className="text-muted">None needed: this case passed.</p> : <p className="text-muted">No analysis documented for this failure.</p>}
+      </div>
 
       <p className="font-mono text-xs text-muted">
         {(c.latencyMs / 1000).toFixed(1)} s{d ? ` · ${d.inputTokens.toLocaleString()} tokens in, ${d.outputTokens.toLocaleString()} out` : " · token use not recorded in this run"}
@@ -149,6 +167,7 @@ export function RunExplorer({ runs }: { runs: RunView[] }) {
 
       <div className="mt-4 max-w-[72ch] text-sm">
         <p className="font-medium">Run {run.n} · {run.passed} of {run.total} passed · {run.model} · {new Date(run.ranAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</p>
+        <p className="mt-1 text-muted">{run.context}</p>
         {run.note && <p className="mt-1 text-muted">{run.note}</p>}
       </div>
 
@@ -176,7 +195,7 @@ export function RunExplorer({ runs }: { runs: RunView[] }) {
               </li>
             ))}
           </ul>
-          <div className="max-h-[640px] overflow-auto">{current && <CaseDetailView key={`${run.n}:${current.id}`} c={current} />}</div>
+          <div className="max-h-[640px] overflow-auto">{current && <CaseDetailView key={`${run.n}:${current.id}`} c={current} run={run} />}</div>
         </div>
       </div>
     </div>

@@ -12,7 +12,7 @@ An independent product exploration: a working prototype of an agentic card-membe
 | Path | What it is |
 |---|---|
 | `/` | Overview, with a live phone preview of the app |
-| `/case-study` | Product Case Study. All copy is in [`src/content/case-study.ts`](src/content/case-study.ts); sections marked `draft: true` show a "Draft placeholder" label |
+| `/case-study` | Product Case Study. Final copy is in [`src/content/case-study.ts`](src/content/case-study.ts); tables and the journey diagram render from data |
 | `/lab` | Evaluation Lab. Observed results come only from saved runs in `evals/results/`; proposals and method text are in [`src/content/lab-notes.ts`](src/content/lab-notes.ts) |
 | `/app`, `/app/assistant`, `/app/activity` | The app. Phones: one screen at a time. 1024px and up: rail, dashboard and a docked assistant |
 | `/api/chat` | The agent endpoint (server-side; limits in `src/lib/agent/limits.ts`) |
@@ -28,7 +28,7 @@ Old links keep working: `/?m=priya`, `/assistant` and `/activity` redirect to th
 | Agent loop, approval gate, preflight validation | Done |
 | Member UI (phone and desktop) | Done |
 | Evaluation harness: 36 cases, run history, case inspector | Done. Runs 1 to 6 record tool names only; later runs also record full traces |
-| Project website: Overview, case study, Lab | Done. Case study text is placeholder |
+| Project website: Overview, case study, Lab | Done. Final copy integrated. Lab copy is in `src/content/lab-content.ts`; measured numbers are read from `evals/results/` at render time |
 | Product analytics / experiment simulator | Not built |
 
 ## Develop

@@ -1,17 +1,15 @@
 /**
- * All Product Case Study copy lives here. Replace the text freely: the page layout renders whatever sections,
- * in whatever order, with whatever blocks you give it. Set `draft: false` on a section once its text is final
- * (this removes the "Draft placeholder" label).
- *
- * Current text is placeholder drawn from docs/01-product-definition.md and docs/decisions.md. Nothing here is a measured result.
+ * All Product Case Study copy lives here. Edit the words freely: the page renders whatever sections, in whatever
+ * order, with whichever blocks are listed. Set `draft: true` on a section to show a "Draft placeholder" label.
  */
+import type { FlowData, TableData } from "./types";
 
 export type Block =
   | { kind: "prose"; paragraphs: string[] }
-  | { kind: "callout"; text: string }
-  | { kind: "bullets"; items: string[] }
-  | { kind: "useCases"; rows: { name: string; situation: string; policy: "Read only" | "Ask first" | "Never" }[] }
-  | { kind: "decisions"; rows: { decision: string; alternatives: string; why: string }[] };
+  | { kind: "table"; table: TableData }
+  | { kind: "flow"; flow: FlowData }
+  | { kind: "bullets"; intro?: string; items: string[] }
+  | { kind: "action"; label: string; href: string };
 
 export interface Section {
   id: string;
@@ -22,108 +20,161 @@ export interface Section {
 
 export const caseStudy = {
   eyebrow: "Product Case Study",
-  title: "Making a card membership feel like it is on your side",
-  intro: "How the Meridian concept was framed, built and tested.",
-  introDraft: true,
+  title: "Meridian: What if your credit card could think ahead?",
+  subtitle: "An exploration of proactive, agentic AI in financial services.",
+  byline: "By Michael Quansah | December 2026",
   sections: [
     {
       id: "motivation",
       title: "Motivation",
-      draft: true,
+      draft: false,
       blocks: [
         {
           kind: "prose",
           paragraphs: [
-            "Members have to go looking for value: check transactions, hunt for offers, read benefit terms, call support. Most unused value is never claimed. It isn't hard to claim; nothing told the member it existed at the moment it mattered.",
-            "Surprises, such as a price increase or an unfamiliar charge, are found late, if ever.",
+            "Most of my interactions with credit cards are reactive. I check my transactions, review my balances, occasionally look through my membership benefits and sometimes discover opportunities I could have taken advantage of.",
+            "Yet much of the information needed to make these experiences more useful already exists within the financial ecosystem. Our transaction histories, spending patterns and membership benefits provide meaningful context about our needs and preferences.",
+            "I wanted to explore how agentic AI could bring these capabilities together to create a more proactive and personalized membership experience.",
+            "Rather than asking how we could introduce AI into an existing financial application, I wanted to explore how we might design the experience if intelligence were a foundational part of the product.",
           ],
         },
       ],
     },
     {
       id: "hypothesis",
-      title: "Product hypothesis",
-      draft: true,
+      title: "The product hypothesis",
+      draft: false,
       blocks: [
         {
-          kind: "callout",
-          text: "An assistant that notices, explains and offers to act, with the member in control, raises benefit use and trust more than a reactive chat assistant does.",
-        },
-      ],
-    },
-    {
-      id: "use-cases",
-      title: "Core use cases",
-      draft: true,
-      blocks: [
-        {
-          kind: "useCases",
-          rows: [
-            { name: "Unused benefit nudge", situation: "A $50 monthly dining credit is unredeemed while the member spends $420 on dining.", policy: "Read only" },
-            { name: "Subscription price change", situation: "A recurring charge rises from $14.99 to $24.99. The assistant explains the change and offers options.", policy: "Ask first" },
-            { name: "Trip preparation", situation: "A flight purchase is detected. The assistant lists the benefits that apply and offers reminders.", policy: "Ask first" },
+          kind: "prose",
+          paragraphs: [
+            "A financial assistant that identifies relevant opportunities, explains its recommendations and helps customers act on them could increase the value customers derive from their membership while reducing the effort required to manage it.",
+            "The challenge is delivering that value without overwhelming customers or compromising their trust and control.",
           ],
         },
       ],
     },
     {
-      id: "decisions",
-      title: "Product and technical decisions",
-      draft: true,
+      id: "experience",
+      title: "Exploring the customer experience",
+      draft: false,
+      blocks: [
+        { kind: "prose", paragraphs: ["Meridian explores three everyday customer journeys."] },
+        {
+          kind: "table",
+          table: {
+            caption: "Customer journeys, the customer need each serves, and the agent capability involved",
+            columns: [
+              { key: "journey", label: "Customer journey", strong: true },
+              { key: "need", label: "Customer need" },
+              { key: "capability", label: "Agent capability" },
+            ],
+            rows: [
+              { journey: "Subscription monitoring", need: "Understand changes in recurring expenses", capability: "Detect spending changes, investigate transactions and propose next steps" },
+              { journey: "Benefit optimization", need: "Get more value from existing membership", capability: "Identify unused benefits, explain eligibility and surface relevant opportunities" },
+              { journey: "Travel intelligence", need: "Prepare for upcoming travel", capability: "Recognize travel-related activity and surface relevant benefits" },
+            ],
+          },
+        },
+        { kind: "prose", paragraphs: ["I selected these use cases because they explore different customer needs, levels of complexity and degrees of agent autonomy."] },
+      ],
+    },
+    {
+      id: "conversation-to-action",
+      title: "From conversation to action",
+      draft: false,
       blocks: [
         {
-          kind: "decisions",
-          rows: [
-            { decision: "Build a proactive membership assistant, not another concierge", alternatives: "Transaction resolution; agentic shopping and payments; proactive financial companion", why: "Plays to product analytics and customer-behavior strengths and differentiates from a concierge." },
-            { decision: "A mobile-first web app on Vercel", alternatives: "Not recorded", why: "A reviewer can open a link and use it immediately." },
-            { decision: "Synthetic data; every external action simulated", alternatives: "Not recorded", why: "Safety and feasibility. It also keeps the product's risk profile fixed." },
-            { decision: "No issuer branding in the prototype", alternatives: "Not recorded", why: "So it can't be mistaken for an official product." },
+          kind: "prose",
+          paragraphs: [
+            "One of my priorities was to move beyond the traditional chatbot experience. Customers shouldn't always need to know what question to ask in order to get value from an intelligent product.",
+            "Meridian combines proactive recommendations with a conversational assistant that can investigate information, retrieve additional context and propose actions.",
           ],
+        },
+        {
+          kind: "flow",
+          flow: {
+            label: "Customer journey: from understanding context to a recorded outcome",
+            steps: [
+              { title: "Understand", body: "Analyze spending, benefits and customer context." },
+              { title: "Identify", body: "Surface a relevant opportunity or customer need." },
+              { title: "Investigate", body: "Retrieve supporting information and explore options." },
+              { title: "Recommend", body: "Explain the findings and propose a next step." },
+              { title: "Act with permission", body: "Respect approval requirements and record the outcome." },
+            ],
+            gate: {
+              question: "Does the action require approval?",
+              yes: ["Request customer approval.", "If approved, execute the simulated action and record the outcome.", "If declined, respect the customer's decision."],
+              no: "Provide information.",
+            },
+          },
         },
       ],
     },
     {
       id: "trust",
       title: "Designing for trust",
-      draft: true,
-      blocks: [
-        {
-          kind: "bullets",
-          items: [
-            "Every recommendation shows why: the data it used.",
-            "Anything that acts needs explicit approval, every time. The permission check sits outside the model.",
-            "Moving money and changing credentials are never allowed.",
-            "The assistant says it doesn't know rather than guessing.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "measurement",
-      title: "Measurement strategy",
-      draft: true,
+      draft: false,
       blocks: [
         {
           kind: "prose",
           paragraphs: [
-            "Placeholder. Product metrics and AI-quality metrics are defined in the product definition. The Evaluation Lab shows what has actually been measured so far, and separates observed results from proposed targets.",
+            "One of the more interesting questions I encountered while developing Meridian was determining how much autonomy an AI agent should have.",
+            "The consequences of an incorrect recommendation are very different from those of an unauthorized financial transaction.",
+            "I approached this by defining different levels of autonomy based on the risk, impact and reversibility of an action.",
+          ],
+        },
+        {
+          kind: "table",
+          table: {
+            caption: "Autonomy levels, an example action at each level, and the permission required",
+            columns: [
+              { key: "level", label: "Level", strong: true },
+              { key: "example", label: "Example" },
+              { key: "permission", label: "Permission" },
+            ],
+            rows: [
+              { level: "Observe", example: "Analyze spending and identify patterns", permission: "Automatic" },
+              { level: "Recommend", example: "Surface unused benefits and relevant offers", permission: "Automatic" },
+              { level: "Assist", example: "Activate a benefit or offer", permission: "Ask first" },
+              { level: "Execute", example: "Initiate a simulated travel action", permission: "Explicit approval each time" },
+              { level: "Restricted", example: "Move money or apply for credit", permission: "Not permitted" },
+            ],
+          },
+        },
+        {
+          kind: "prose",
+          paragraphs: [
+            "The policy layer checks permissions outside the model. The customer retains control over actions requiring approval. All actions in this prototype are simulated.",
+            "I also wanted customers to understand why recommendations were being made. Meridian provides supporting context for its proactive insights, allowing members to understand the information behind a recommendation rather than simply accepting an AI-generated conclusion.",
           ],
         },
       ],
     },
     {
-      id: "roadmap",
-      title: "Limitations and future roadmap",
-      draft: true,
+      id: "next",
+      title: "What's next",
+      draft: false,
       blocks: [
         {
-          kind: "bullets",
-          items: [
-            "Synthetic members and data. Actions are simulated.",
-            "The evaluation covers 36 cases and one model, with mechanical checks.",
-            "Not yet built: the product-analytics and experiment simulator, an activity log with undo, and a judge-model review of answer quality.",
+          kind: "prose",
+          paragraphs: [
+            "Meridian is an early exploration of a broader opportunity. I'd like to further investigate recommendation relevance, customer preferences, agent memory and the balance between proactive assistance and unwanted interruptions.",
+            "Equally important is understanding whether these experiences deliver measurable customer value. This is where my background in product analytics and experimentation informs how I think about the next stage of the product.",
           ],
         },
+        {
+          kind: "bullets",
+          intro: "Potential future directions include:",
+          items: [
+            "More sophisticated recommendation ranking and customer preference modeling.",
+            "Longitudinal agent memory with explicit customer consent and deletion controls.",
+            "Broader multistep, adversarial and failure-recovery evaluations.",
+            "Human escalation for ambiguous or high-risk situations.",
+            "Controlled customer experiments to measure incremental value.",
+          ],
+        },
+        { kind: "action", label: "Explore the Evaluation Lab", href: "/lab" },
       ],
     },
   ] satisfies Section[],

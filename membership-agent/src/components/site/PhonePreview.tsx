@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { rememberMember, useRememberedMember } from "./member";
 
 const MEMBERS = [
   { slug: "michael", name: "Michael" },
@@ -15,7 +16,7 @@ const INNER = 390;
 const SCALE = (W - 16) / INNER;
 
 export function PhonePreview() {
-  const [m, setM] = useState<(typeof MEMBERS)[number]["slug"]>("michael");
+  const m = useRememberedMember() as (typeof MEMBERS)[number]["slug"];
   const h = 520;
   return (
     <div className="flex flex-col items-center gap-3.5">
@@ -34,7 +35,7 @@ export function PhonePreview() {
       <div role="group" aria-label="Demo as" className="flex items-center gap-1.5 text-[11px] text-muted">
         <span>Demo as</span>
         {MEMBERS.map((x) => (
-          <button key={x.slug} type="button" onClick={() => setM(x.slug)} aria-pressed={m === x.slug}
+          <button key={x.slug} type="button" onClick={() => rememberMember(x.slug)} aria-pressed={m === x.slug}
             className={`rounded-full border px-2.5 py-1 font-medium ${m === x.slug ? "border-navy bg-navy text-white" : "border-line bg-white"}`}>
             {x.name}
           </button>

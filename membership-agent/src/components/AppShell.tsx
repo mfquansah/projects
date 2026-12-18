@@ -38,6 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const active: Tab = path.startsWith("/app/assistant") ? "assistant" : path.startsWith("/app/activity") ? "activity" : "home";
   const desktop = useIsDesktop();
 
+  // Remember the member so the site's "Launch App" returns here as the same member.
+  useEffect(() => { try { sessionStorage.setItem("meridian:member", member); } catch { /* storage may be blocked */ } }, [member]);
+
   return (
     <div className="screen min-h-dvh lg:grid lg:grid-cols-[176px_minmax(0,1fr)_minmax(400px,0.85fr)]">
       {/* Desktop rail */}
