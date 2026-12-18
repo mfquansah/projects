@@ -1,4 +1,5 @@
 import { LaunchLink } from "@/components/site/LaunchLink";
+import { QrCode } from "@/components/site/QrCode";
 import { PhonePreview } from "@/components/site/PhonePreview";
 import Link from "next/link";
 
@@ -36,10 +37,14 @@ export default function Overview() {
             <Link href="/case-study" className="site-link">Read the product case study</Link>
             <Link href="/lab" className="site-link">Explore the Evaluation Lab</Link>
           </div>
-          <p className="mt-4 hidden items-center gap-2.5 text-[13.5px] text-muted md:flex">
-            <svg viewBox="0 0 24 24" className="size-[18px] shrink-0 text-blue" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" strokeLinecap="round" /></svg>
-            <span>Meridian was designed phone-first. For the best experience, open this page on your mobile.</span>
-          </p>
+          <aside aria-label="Open on your phone" className="mt-7 hidden max-w-[460px] items-center gap-5 border-t border-line pt-6 md:flex">
+            <QrCode />
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-muted">Best on your phone</p>
+              <p className="mt-1.5 text-[15px] font-medium leading-snug">Meridian was designed phone-first.</p>
+              <p className="mt-1 text-[13.5px] leading-snug text-muted">Scan this code with your camera to open the app on your mobile.</p>
+            </div>
+          </aside>
 
           <div className="relative mt-12" aria-label="Look-ahead timeline for the demo member Michael">
             <p className="eyebrow mb-3">A look ahead for the demo member Michael · synthetic data</p>
