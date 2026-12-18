@@ -10,6 +10,7 @@
 
 export const CONFIG = {
   k1: 1.2, b: 0.75,
+  simWeight: 0.1,      // extra credit for a strong meaning match, so a close paraphrase outranks a one-word keyword hit
   rrfK: 20,            // reciprocal-rank-fusion constant (small, because there are only a few dozen segments)
   minCoverage: 0.5,    // a recording's keyword hits must cover at least this share of the query's (idf-weighted) words
   minSim: 0.30,        // a meaning hit needs at least this cosine similarity (chosen on the 'dev' evaluation queries)
@@ -129,7 +130,7 @@ export function search(index, query, { queryVec = null, config = CONFIG, allowed
   const seg = new Map();   // segment index -> { score, matched, sim, coverage }
   const add = (i, gain, patch) => { const cur = seg.get(i) || { score: 0, matched: [], sim: null, coverage: 0 }; Object.assign(cur, patch); cur.score += gain; seg.set(i, cur); };
   kw.forEach((hit, r) => add(hit.i, 1 / (config.rrfK + r + 1), { matched: hit.matched, coverage: hit.coverage }));
-  mn.forEach((hit, r) => add(hit.i, 1 / (config.rrfK + r + 1), { sim: hit.sim }));
+  mn.forEach((hit, r) => add(hit.i, 1 / (config.rrfK + r + 1) + config.simWeight * hit.sim, { sim: hit.sim }));
 
   const byRec = new Map();
   for (const [i, info] of seg) {

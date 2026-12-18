@@ -21,7 +21,7 @@ async function page(vp = { width: 1280, height: 860 }, setup) {
   const ctx = await browser.newContext({ viewport: vp });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(e.message));
-  p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   if (setup) await setup(p);
   return p;
 }

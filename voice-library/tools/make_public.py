@@ -51,6 +51,13 @@ FORBIDDEN = [r"Weija", r"Gbawe", r"Red Fox", r"mfquansah", r"Quansah", r"Michael
              r"sk-ant-", r"@gmail", r"michaelq", r"Hope St"]
 ALLOWED_FILES = {"LICENSE", "BRAND.md"}
 
+# The web demo's About page deliberately names the author and links to their portfolio and this repository, and its sample
+# topics mention Ghana, so those words are allowed under demo/. Everything else (the author's real recordings, emails,
+# keys, addresses) is still forbidden there, and so is anything that looks like an email address.
+DEMO_PREFIX = "demo/"
+DEMO_ALLOWED_WORDS = {r"mfquansah", r"Quansah", r"Michael", r"ghana", r"michaelq"}
+EMAIL = r"[\w.+-]+@[\w-]+\.[\w.]+"
+
 LICENSE = """MIT License
 
 Copyright (c) 2026 Michael Quansah
@@ -161,6 +168,11 @@ Face audio classifier, and the Claude API.
 - Your library lives in `~/VoiceLibrary` (outside this repository). Deleting a recording in the app removes the app's copy
   only; your originals are never touched.
 
+## Web demo
+
+`demo/` is a separate, static web demo with fictional sample recordings (nothing to install, no account). It has its own
+README, including what is real, what is prepared for the demo, and how it was tested.
+
 ## Try it without any recordings
 
 ```bash
@@ -249,6 +261,7 @@ def main() -> int:
     (OUT / "README.md").write_text(README)
     # the final safety net: nothing personal may remain
     pat = re.compile("|".join(FORBIDDEN), re.IGNORECASE)
+    demo_pat = re.compile("|".join([w for w in FORBIDDEN if w not in DEMO_ALLOWED_WORDS] + [EMAIL]), re.IGNORECASE)
     for f in sorted(OUT.rglob("*")):
         if not f.is_file() or f.name in ALLOWED_FILES or f.suffix in (".woff2", ".png", ".pyc"):
             continue
@@ -257,7 +270,7 @@ def main() -> int:
         except UnicodeDecodeError:
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            m = pat.search(line)
+            m = (demo_pat if f.relative_to(OUT).as_posix().startswith(DEMO_PREFIX) else pat).search(line)
             if m:
                 problems.append(f"{f.relative_to(OUT)}:{n}: found {m.group(0)!r}")
     if problems:

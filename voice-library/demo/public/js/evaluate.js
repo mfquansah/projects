@@ -18,6 +18,7 @@ export function scoreQuery(q, results) {
     precision3: top3.length ? got / top3.length : 0,
     rr: firstRel < 0 ? 0 : 1 / (firstRel + 1),
     primaryTop3: q.primary ? top3.includes(q.primary) : null,
+    primaryFirst: q.primary ? ids[0] === q.primary : null,
     ok: got > 0,
     returned: top3, relevant: q.relevant,
   };
@@ -40,6 +41,7 @@ export function summarise(rows) {
     precisionAt3: mean(withEvidence.map((r) => r.precision3)),
     mrr: mean(withEvidence.map((r) => r.rr)),
     primaryInTop3: prim.length ? mean(prim.map((r) => (r.primaryTop3 ? 1 : 0))) : null,
+    primaryFirst: prim.length ? mean(prim.map((r) => (r.primaryFirst ? 1 : 0))) : null,
     abstainCorrect: none.length ? mean(none.map((r) => (r.ok ? 1 : 0))) : null,
     latencyMs: rows.some((r) => r.ms !== undefined) ? { median: percentile(rows.map((r) => r.ms), 50), p95: percentile(rows.map((r) => r.ms), 95) } : null,
   };

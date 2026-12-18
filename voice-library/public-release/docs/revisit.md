@@ -125,3 +125,11 @@ Status: `open` unless noted. Tick items off (and add a decision-log entry) when 
 - [ ] No sound filter ("has a baby laugh") and no "needs review" filter yet; both are easy to add.
 
 - [ ] **Insights page verified on the demo library only (2026-11-30).** Check on the real library: it loads quickly with ~500 recordings; time of day looks right (recorded times may be in UTC rather than local time for some files, which would shift the chart); the sounds bars match what you expect. The long recordings the 45-minute limit skips are not in the library, so the length chart has nothing in "Over 45 min"; a separate one-off script (kept out of the public copy) covers those.
+
+## L. Web demo (2026-12-18)
+- [ ] **Not yet deployed or opened in a clean browser** unless the deploy step below says otherwise. Check the live URL on a real phone and in Safari: audio seeking, the 33 MB model download, and the keyword-only fallback (Safari before 16.4 has no WebAssembly SIMD, so meaning search won't load there).
+- [ ] **Voices are English (US) voices reading Twi words**, so the Twi in the sample recordings is mispronounced. Acceptable for a demo, worth saying aloud if someone asks.
+- [ ] **No-evidence queries can still return a loosely related recording** (2 of 8 held-out ones). A better abstain rule would need more data than 11 recordings give.
+- [ ] **Evaluation is optimistic** (same author for recordings and queries, tiny library). A user test of "time to find a target recording" is still to do.
+- [ ] **The "Read about the project" link from the brief is not on the About page** because the blog post isn't published yet; add it when it is.
+- [ ] **Repo size**: `demo/` adds about 40 MB (model 23 MB, wasm 10 MB, audio about 4 MB). Regenerating audio adds more to git history; avoid doing it casually.

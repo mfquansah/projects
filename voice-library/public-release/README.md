@@ -31,6 +31,11 @@ Face audio classifier, and the Claude API.
 - Your library lives in `~/VoiceLibrary` (outside this repository). Deleting a recording in the app removes the app's copy
   only; your originals are never touched.
 
+## Web demo
+
+`demo/` is a separate, static web demo with fictional sample recordings (nothing to install, no account). It has its own
+README, including what is real, what is prepared for the demo, and how it was tested.
+
 ## Try it without any recordings
 
 ```bash

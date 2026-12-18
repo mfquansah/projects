@@ -9,7 +9,7 @@ encoded to .m4a. Because the clips are joined by this script, every segment's st
 timestamps are constructed, not estimated. `tools/validate.py` then cross-checks them against silences in the encoded file.
 
 Writes demo/public/audio/<id>.m4a and demo/content/timings.json (durations, segment times, waveform peaks).
-No real person's voice is used or cloned. Voices are the open-source Piper voices listed in VOICES.
+No real person's voice is used or cloned. Voices are the open-source Piper voices listed in VOICES, chosen because their model cards say public domain or CC0 (no attribution or non-commercial terms).
 """
 from __future__ import annotations
 
@@ -34,11 +34,14 @@ PAUSE_SAME, PAUSE_SWAP = 0.50, 0.85          # between segments by the same spea
 PEAKS = 96
 
 # speaker letter -> Piper voice. Three different voices so the sample library doesn't sound like one person.
-VOICES = {"A": "en_US-ryan-medium", "B": "en_GB-alan-medium", "C": "en_US-amy-medium"}
+VOICES = {"A": "en_US-john-medium", "B": "en_US-joe-medium", "C": "en_US-kristin-medium"}
 
 
 def load_voice(name: str):
-    from piper import PiperVoice
+    try:
+        from piper_tts import PiperVoice  # newer package name
+    except ImportError:
+        from piper import PiperVoice
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
     model = VOICE_DIR / f"{name}.onnx"
     if not model.exists():

@@ -41,13 +41,13 @@ const runWith = (config) => async (q) => {
 };
 
 if (flag("--sweep")) {
-  for (const minSim of [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]) {
-    const config = { ...CONFIG, minSim };
+  for (const [minSim, simWeight] of [0.3, 0.35].flatMap((m) => [0, 0.05, 0.1, 0.15, 0.2, 0.3].map((w) => [m, w]))) {
+    const config = { ...CONFIG, minSim, simWeight };
     const rows = []; for (const q of queries) rows.push(scoreQuery(q, search(index, q.q, { queryVec: vecs.get(q.q) || null, config }).results));
     const b = breakdown(rows.map((r) => ({ ...r })));
     const dev = breakdown(rows.filter((r) => r.split === "dev"));
     const pct = (x) => (x === null ? " n/a" : String(Math.round(x * 100)).padStart(3) + "%");
-    console.log(`minSim ${minSim.toFixed(2)}  ALL recall@3 ${pct(b.overall.recallAt3)} hit@3 ${pct(b.overall.hitAt3)} abstain ${pct(b.overall.abstainCorrect)}   DEV recall@3 ${pct(dev.overall.recallAt3)} abstain ${pct(dev.overall.abstainCorrect)}`);
+    console.log(`minSim ${minSim.toFixed(2)} w ${simWeight.toFixed(2)}  primary-first ALL ${pct(b.overall.primaryFirst)} DEV ${pct(dev.overall.primaryFirst)}  | ALL recall@3 ${pct(b.overall.recallAt3)} hit@3 ${pct(b.overall.hitAt3)} abstain ${pct(b.overall.abstainCorrect)}   DEV recall@3 ${pct(dev.overall.recallAt3)} abstain ${pct(dev.overall.abstainCorrect)}`);
   }
   process.exit(0);
 }
@@ -56,7 +56,7 @@ const res = await runEval(queries, runWith(CONFIG));
 const pct = (x) => (x === null ? "n/a" : `${Math.round(x * 100)}%`);
 const s = res.overall;
 console.log(`Mode: ${mode}. ${s.queries} queries (${s.withEvidence} with evidence, ${s.noEvidence} without) over ${library.recordings.length} recordings, ${index.N} segments.`);
-console.log(`Recall@3 ${pct(s.recallAt3)} · any relevant in top 3 ${pct(s.hitAt3)} · Precision@3 ${pct(s.precisionAt3)} · MRR ${s.mrr?.toFixed(2)} · primary in top 3 ${pct(s.primaryInTop3)} · no-evidence handled ${pct(s.abstainCorrect)}`);
+console.log(`Recall@3 ${pct(s.recallAt3)} · any relevant in top 3 ${pct(s.hitAt3)} · Precision@3 ${pct(s.precisionAt3)} · MRR ${s.mrr?.toFixed(2)} · primary in top 3 ${pct(s.primaryInTop3)} · primary first ${pct(s.primaryFirst)} · no-evidence handled ${pct(s.abstainCorrect)}`);
 for (const [k, v] of Object.entries(res.bySplit)) console.log(`  ${k}: ${v.queries} queries · recall@3 ${pct(v.recallAt3)} · no-evidence ${pct(v.abstainCorrect)}`);
 for (const [k, v] of Object.entries(res.byKind)) console.log(`  ${k}: ${v.queries} queries · found ${pct(v.hitAt3)} · no-evidence ${pct(v.abstainCorrect)}`);
 console.log(`Search time (including query embedding) median ${s.latencyMs.median.toFixed(1)} ms, p95 ${s.latencyMs.p95.toFixed(1)} ms (Node, this machine)`);
@@ -65,7 +65,7 @@ for (const r of res.rows.filter((r) => !r.ok)) console.log(`  [${r.id}] ${r.kind
 
 if (flag("--write")) {
   const doc = { ...res, mode, date: new Date().toISOString().slice(0, 10), queries: queries.length, recordings: library.recordings.length, segments: index.N,
-    implementation: `${mode}; BM25 (k1=${CONFIG.k1}, b=${CONFIG.b}) + ${embed ? `${library.embedding.model} embeddings` : "no embeddings"}, reciprocal rank fusion (k=${CONFIG.rrfK}), minCoverage ${CONFIG.minCoverage}, minSim ${CONFIG.minSim}` };
+    implementation: `${mode}; BM25 (k1=${CONFIG.k1}, b=${CONFIG.b}) + ${embed ? `${library.embedding.model} embeddings` : "no embeddings"}, reciprocal rank fusion (k=${CONFIG.rrfK}), minCoverage ${CONFIG.minCoverage}, minSim ${CONFIG.minSim}, simWeight ${CONFIG.simWeight}` };
   fs.writeFileSync(path.join(dataDir, "eval-results.json"), JSON.stringify(doc, null, 1));
   console.log(`\nWrote ${path.relative(root, path.join(dataDir, "eval-results.json"))}`);
 }
