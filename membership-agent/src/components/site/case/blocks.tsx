@@ -69,9 +69,9 @@ function BlockView({ b }: { b: Block }) {
 
 export function Section({ s, n }: { s: SectionData; n: number }) {
   return (
-    <section id={s.id} className="grid scroll-mt-6 gap-x-4 border-t border-line py-9 md:grid-cols-[48px_minmax(0,1fr)]">
+    <section id={s.id} className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-line py-9 md:grid-cols-[48px_minmax(0,1fr)]">
       <p className="pt-2 font-mono text-xs text-blue">{String(n).padStart(2, "0")}</p>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-[27px] font-semibold tracking-[-0.02em]">{s.title}</h2>
           {s.draft && <DraftBadge />}
