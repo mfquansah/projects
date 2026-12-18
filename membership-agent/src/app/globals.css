@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+:root {
+  --ink: #0f1a2b;
+  --muted: #5d6675;
+  --line: #e3e7ee;
+  --navy: #0b2140;
+  --blue: #2160b8;
+  --blue-soft: #e3ebf8;
+  --warn: #9a4a00;
+  --good: #1a7a3e;
+  --bad: #b3261e;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-navy: var(--navy);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-warn: var(--warn);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+body {
+  background: #dfe3ea;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.screen { background: linear-gradient(180deg, #e9eef7 0%, #f4f5f8 38%); }
