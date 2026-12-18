@@ -18,7 +18,7 @@ Central question: how can AI transform a credit card from a reactive payment ins
 
 ## 3. Target users
 - **Primary audience of the prototype:** the hiring manager (Jamie) reviewing your application for a Senior Product Manager, Agentic AI Experiences role. [confirmed]
-- **Simulated end users:** three synthetic members: Michael (frequent diner), Priya (road warrior), Dana (household optimizer). [confirmed: "three synthetic profiles"; names and personas for Priya and Dana are `[inferred]`]
+- **Simulated end users:** three synthetic members: Michael (frequent diner), Jamie (road warrior), Adjoa (household optimizer). [confirmed: "three synthetic profiles"; names and personas for Priya and Dana are `[inferred]`]
 
 ## 4. Value proposition
 For the member: notices unused value and surprises, explains why, and acts only with approval. For you: shows product strategy, agent design, measurement and AI reliability thinking in one working link. [inferred]

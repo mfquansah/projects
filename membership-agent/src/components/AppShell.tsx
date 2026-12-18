@@ -38,6 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const active: Tab = path.startsWith("/app/assistant") ? "assistant" : path.startsWith("/app/activity") ? "activity" : "home";
   const desktop = useIsDesktop();
 
+  // Remember the member so the site's "Launch App" returns here as the same member.
+  useEffect(() => { try { sessionStorage.setItem("meridian:member", member); } catch { /* storage may be blocked */ } }, [member]);
+
   return (
     <div className="screen min-h-dvh lg:grid lg:grid-cols-[176px_minmax(0,1fr)_minmax(400px,0.85fr)]">
       {/* Desktop rail */}
@@ -45,11 +48,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href={{ pathname: "/app", query: { m: member } }} className="mb-6 px-3 font-display text-[13px] font-bold tracking-[0.2em]">MERIDIAN</Link>
         {TABS.filter((t) => t.id !== "assistant").map((t) => (
           <Link key={t.id} href={{ pathname: t.href, query: { m: member } }} aria-current={active === t.id ? "page" : undefined}
-            className={`flex items-center gap-2.5 rounded-full px-3 py-2.5 text-[14px] font-semibold ${active === t.id ? "bg-blue-soft text-blue" : "text-ink hover:bg-white/70"}`}>
+            className={`flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[14px] font-semibold ${active === t.id ? "bg-blue-soft text-blue" : "text-ink hover:bg-white/70"}`}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={ICONS[t.id]} /></svg>{t.label}
           </Link>
         ))}
-        <Link href="/" target="_top" className="mt-auto flex items-center gap-2.5 rounded-full px-3 py-2.5 text-[13px] font-medium text-muted hover:text-ink">
+        <Link href="/" target="_top" className="mt-auto flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium text-muted hover:text-ink">
           <span className="scale-75"><AboutIcon /></span>About this project
         </Link>
       </aside>
@@ -68,14 +71,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Phone bottom bar */}
-      <nav aria-label="Primary" className="fixed bottom-4 left-1/2 z-10 w-[calc(100%-2rem)] max-w-[22.5rem] -translate-x-1/2 rounded-full bg-white p-1.5 shadow-[0_6px_24px_rgba(15,26,43,0.14)] lg:hidden">
+      <nav aria-label="Primary" className="fixed bottom-4 left-1/2 z-10 w-[calc(100%-2rem)] max-w-[22.5rem] -translate-x-1/2 rounded-xl bg-white p-1.5 shadow-[0_6px_24px_rgba(15,26,43,0.14)] lg:hidden">
         <ul className="flex">
           {TABS.map((t) => {
             const on = active === t.id;
             return (
               <li key={t.id} className="flex-1">
                 <Link href={{ pathname: t.href, query: { m: member } }} aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold ${on ? "bg-blue-soft text-blue" : "text-ink"}`}>
+                  className={`flex flex-col items-center gap-0.5 rounded-md py-2 text-[11px] font-semibold ${on ? "bg-blue-soft text-blue" : "text-ink"}`}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={ICONS[t.id]} /></svg>
                   {t.label}
                 </Link>
@@ -84,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
           <li className="flex-1">
             {/* Leaves the app for the project site. target=_top so it also works inside the site's phone preview. */}
-            <Link href="/" target="_top" className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-ink"><AboutIcon />About</Link>
+            <Link href="/" target="_top" className="flex flex-col items-center gap-0.5 rounded-md py-2 text-[11px] font-semibold text-ink"><AboutIcon />About</Link>
           </li>
         </ul>
       </nav>

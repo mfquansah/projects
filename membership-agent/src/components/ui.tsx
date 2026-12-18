@@ -10,11 +10,11 @@ export const Banner = ({ children }: { children: ReactNode }) => (
 );
 
 export const PrimaryLink = ({ className = "", ...p }: ComponentProps<typeof Link>) => (
-  <Link {...p} className={`block rounded-full bg-blue px-5 py-3 text-center text-[15px] font-semibold text-white ${className}`} />
+  <Link {...p} className={`block rounded-md bg-blue px-5 py-3 text-center text-[15px] font-semibold text-white ${className}`} />
 );
 
 export const OutlineLink = ({ className = "", ...p }: ComponentProps<typeof Link>) => (
-  <Link {...p} className={`block rounded-full border border-blue px-5 py-3 text-center text-[15px] font-semibold text-blue ${className}`} />
+  <Link {...p} className={`block rounded-md border border-blue px-5 py-3 text-center text-[15px] font-semibold text-blue ${className}`} />
 );
 
 export const Divided = ({ children }: { children: ReactNode }) => <div className="divide-y divide-line">{children}</div>;
