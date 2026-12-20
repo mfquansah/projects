@@ -418,3 +418,9 @@
 - Evaluation page removed from the static demo (user's call). `tools/eval.mjs` and the queries stay as a private regression check only.
 - Deviation from my plan: no `make_space.py`. The Space repo holds only a Dockerfile and README; the Dockerfile clones the public `kasa-adaka` repo at build time (already scanned for personal data), so there is one thing to publish, not two.
 - Not done / needs the owner: creating the Space, setting the secrets (`ANTHROPIC_API_KEY`, `DEMO_CLAUDE_USD_PER_DAY`) in Space settings, a monthly limit in the Anthropic console, and the real-model checks (build, cold start, timings, memory). I have no Hugging Face access here, and Whisper/torch aren't installed in my container, so everything above was tested with fake models only.
+
+## 2026-12-20 - The live upload demo is built but not hosted (for now)
+- Decision: only the static Vercel demo is public. The live demo (`vl/demo/`, `deploy/hf-space/`) stays in the repo, tested with fake models, but is not deployed. `LIVE_DEMO_URL` in `demo/public/js/config.js` stays empty, so no "Try it with your own audio" button appears.
+- Why: the Hugging Face Docker Space the owner tried to create showed as a paid feature (also reported in HF community threads); I found no official statement either way. Options given: HF PRO, another Docker host such as Google Cloud Run (pay per use, untested), or skip. Owner chose to skip for now.
+- Mistake to remember: I told the owner to open their Space's Settings before checking that they had a Hugging Face account or a Space. Ask before assuming a step is done.
+- If revisited: pay for HF PRO or try Cloud Run (the Dockerfile reads `PORT`, so it should port over), run the real-model checks in `docs/revisit.md` section M, then set `LIVE_DEMO_URL`.

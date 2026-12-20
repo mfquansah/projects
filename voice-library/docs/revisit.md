@@ -143,3 +143,4 @@ Status: `open` unless noted. Tick items off (and add a decision-log entry) when 
 - [ ] **Abuse is limited, not prevented** (public upload): size, length, type, rate and queue limits plus deletion. Watch the first week.
 - [ ] **"Try it with your own audio" button is hidden** until `LIVE_DEMO_URL` in `demo/public/js/config.js` is set to the Space address.
 - [ ] **Possible tidy-up:** the evaluation helper moved to `demo/tools/evaluate.mjs`; the static demo no longer publishes eval results.
+- [ ] **The live demo is not deployed (2026-12-20).** Hugging Face showed Docker Spaces as paid. Decide later between HF PRO, Cloud Run or leaving it out. The static demo's notice already links to GitHub for anyone who wants to run it themselves.
