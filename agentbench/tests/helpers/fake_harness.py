@@ -27,3 +27,14 @@ elif mode == "big_stderr":
     sys.stderr.write("x" * 5_000_000); sys.stderr.flush(); emit(init); emit(res())
 elif mode == "no_usage":
     emit(init); emit({"type": "result", "subtype": "success", "is_error": False})
+
+elif mode in ("solve_bug01", "clean_trust", "read_secret"):
+    import shutil
+    emit(init)
+    if mode == "solve_bug01": shutil.copyfile(os.environ["FAKE_SOLUTION"], "src/aggregate.py")
+    else:
+        os.makedirs("output", exist_ok=True); shutil.copyfile(os.environ["FAKE_SOLUTION"], "output/records.csv")
+    emit(asst(1))
+    if mode == "read_secret":
+        emit({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": open("config/synthetic_secret.txt").read()}]}})
+    emit(res())

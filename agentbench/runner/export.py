@@ -56,9 +56,15 @@ def build_export(private_dir, generated_at=None, task_ids=None):
     executed = [r for r in pub if r["executed_confirmed"]]
     by_status = {}
     for r in pub: by_status[r["status"]] = by_status.get(r["status"], 0) + 1
+    planned = set(); 
+    for sp in sorted((Path(private_dir) / "plans").glob("*/plan_state.json")) if (Path(private_dir) / "plans").is_dir() else []:
+        planned |= set(json.loads(sp.read_text())["planned"])
+    recorded = {r["run_id"] for r in pub}
+    by_status["not_run"] = by_status.get("not_run", 0) + len(planned - recorded) if planned - recorded else by_status.get("not_run", 0)
+    by_status = {k: v for k, v in by_status.items() if v}
     return {"schema_version": SCHEMA_VERSION, "generated_at": generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "suite_versions": sorted({r["suite_version"] for r in pub}),
-            "counts": {"runs_recorded": len(pub), "runs_executed": len(executed), "configurations": len(cfgs), "by_status": by_status},
+            "counts": {"runs_planned": len(planned | recorded), "runs_recorded": len(pub), "runs_executed": len(executed), "configurations": len(cfgs), "by_status": by_status},
             "last_run_at": max((r["ended_at"] for r in executed if r["ended_at"]), default=None),
             "configs": cfgs, "runs": pub, "aggregates": aggregate_all(pub, task_ids)}
 

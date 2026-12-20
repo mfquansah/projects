@@ -175,5 +175,7 @@ class ClaudeCodeAdapter(HarnessAdapter):
                   "executed_confirmed": bool(confirmed), "error": error, "grade": None,
                   "artifacts": [art("raw", "trace", raw), art("stderr", "trace", err), art("manifest", "manifest", run_dir / "manifest.json")]}
         # unknown cost is recorded as null (never 0): in api_key mode this blocks further runs until the owner reviews
+        record["observed"] = {"resolved_model": norm["resolved_model"], "assistant_turns": norm["assistant_turns"] if confirmed else None,
+                              "tool_calls": len(norm["tool_calls"]) if confirmed else None, "patch": None}
         if self.ledger_path: record_spend(self.ledger_path, task["run_id"], cost)
         return record

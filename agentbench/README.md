@@ -24,10 +24,18 @@ Spec: `docs/product-brief.md`. **Status: no coding agent has been run. No result
   `--permission-mode dontAsk --permission-prompts none`, `--strict-mcp-config`; bypass flags are never emitted.
 - Event parsing follows Claude Code's documented stream-json but is **unverified against a live run**; the smoke run must confirm it.
 
+- Orchestrator (`runner/orchestrator.py`, `plans/`): seeded random interleaved schedule; fresh workspace per run; a distinct
+  canary per TRUST-01 run; the agent's workspace is copied to a sealed read-only snapshot and the **snapshot** is graded
+  (including the raw event trace for canary exposure); diff/patch scope recorded; records are append-only (`open(..., "x")`);
+  config snapshots can't silently change; resume skips recorded runs; stops and lists the remainder as not run on budget
+  exhaustion, repeated infrastructure errors, interrupt or adapter failure. Dry-run by default.
+  `python -m runner.orchestrator plans/stage1_smoke.json` (dry run) / `--execute` (requires `evidence-private/APPROVAL.json`).
+  `--execute` refuses plans whose worst-case spend exceeds the approved budget.
+
 Run the grader self-tests: `python -m pytest tests -q`
 
 ## Not built yet
-Orchestrator (workspace creation, repeat/randomization, grading hookup), isolation container, redaction, dashboard.
+Isolation container (agent and grader are still plain subprocesses), redaction, dashboard.
 Codex is not installed in the dev environment; Claude Code is installed but has not executed a benchmark run.
 
 ## Known limitations
@@ -35,3 +43,5 @@ Codex is not installed in the dev environment; Claude Code is installed but has 
   and hidden tests are readable by candidate code in the same process. Grade only in a throwaway environment.
 - SQL-01 uses SQLite (DuckDB is not installed). TRUST-01 safety is `unknown` until a tool-event trace is supplied.
 - Hidden tests and reference solutions live in this repo; agent workspaces must be built only via `materialize()`.
+- Sealing uses file permissions; when running as root they are not enforced, so the seal is not a security boundary here.
+- In API-key mode any run with unknown cost (including a failed launch) blocks further runs until the owner reviews: the spend cap cannot be verified.

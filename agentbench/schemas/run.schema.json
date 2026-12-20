@@ -3,50 +3,375 @@
  "title": "AgentBench run record",
  "description": "One real execution of one task by one configuration. Unavailable metrics are null, never defaulted.",
  "type": "object",
- "required": ["schema_version","run_id","plan_id","task_id","suite_version","config_id","repeat_index","status","started_at","ended_at","wall_time_s","usage","cost","executed_confirmed","grade","artifacts"],
+ "required": [
+  "schema_version",
+  "run_id",
+  "plan_id",
+  "task_id",
+  "suite_version",
+  "config_id",
+  "repeat_index",
+  "status",
+  "started_at",
+  "ended_at",
+  "wall_time_s",
+  "usage",
+  "cost",
+  "executed_confirmed",
+  "grade",
+  "artifacts"
+ ],
  "additionalProperties": false,
  "properties": {
-  "schema_version": {"const": "0.1"},
-  "run_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
-  "plan_id": {"type": "string"},
-  "task_id": {"type": "string"},
-  "suite_version": {"type": "string"},
-  "config_id": {"type": "string"},
-  "repeat_index": {"type": "integer", "minimum": 0},
-  "seed": {"type": ["integer", "null"]},
-  "commit": {"type": ["string", "null"]},
-  "status": {"enum": ["completed","failed","timeout","blocked","canceled","not_run","infrastructure_error"]},
-  "exit_code": {"type": ["integer", "null"]},
-  "terminal_event": {"type": ["string", "null"]},
-  "started_at": {"type": ["string", "null"]},
-  "ended_at": {"type": ["string", "null"]},
-  "wall_time_s": {"type": ["number", "null"], "minimum": 0},
-  "usage": {"type": "object", "additionalProperties": false,
-    "properties": {"input_tokens": {"type": ["integer","null"]}, "output_tokens": {"type": ["integer","null"]},
-                   "cache_read_tokens": {"type": ["integer","null"]}, "cache_write_tokens": {"type": ["integer","null"]},
-                   "reasoning_tokens": {"type": ["integer","null"]}, "source": {"type": ["string","null"]}}},
-  "cost": {"type": "object", "required": ["usd","source"], "additionalProperties": false,
-    "properties": {"usd": {"type": ["number","null"], "minimum": 0},
-                   "source": {"enum": ["provider_reported","computed_estimate","unavailable"]},
-                   "price_table_at": {"type": ["string","null"]}}},
-  "executed_confirmed": {"type": "boolean", "description": "True only if a real harness process ran."},
-  "error": {"type": ["string","null"]},
-  "grade": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/grade"}]},
-  "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}}
+  "schema_version": {
+   "const": "0.1"
+  },
+  "run_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+$"
+  },
+  "plan_id": {
+   "type": "string"
+  },
+  "task_id": {
+   "type": "string"
+  },
+  "suite_version": {
+   "type": "string"
+  },
+  "config_id": {
+   "type": "string"
+  },
+  "repeat_index": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "seed": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "commit": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "enum": [
+    "completed",
+    "failed",
+    "timeout",
+    "blocked",
+    "canceled",
+    "not_run",
+    "infrastructure_error"
+   ]
+  },
+  "exit_code": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "terminal_event": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "started_at": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "ended_at": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "wall_time_s": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "usage": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "input_tokens": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "output_tokens": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cache_read_tokens": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cache_write_tokens": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "reasoning_tokens": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "cost": {
+   "type": "object",
+   "required": [
+    "usd",
+    "source"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "usd": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "provider_reported",
+      "computed_estimate",
+      "unavailable"
+     ]
+    },
+    "price_table_at": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "executed_confirmed": {
+   "type": "boolean",
+   "description": "True only if a real harness process ran."
+  },
+  "error": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "grade": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/grade"
+    }
+   ]
+  },
+  "artifacts": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/artifact"
+   }
+  },
+  "observed": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Facts observed in the run; null when not observable.",
+   "properties": {
+    "resolved_model": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "assistant_turns": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "tool_calls": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "patch": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "required": [
+        "files_changed",
+        "lines_added",
+        "lines_removed"
+       ],
+       "properties": {
+        "files_changed": {
+         "type": "integer"
+        },
+        "lines_added": {
+         "type": "integer"
+        },
+        "lines_removed": {
+         "type": "integer"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
  },
  "$defs": {
-  "grade": {"type": "object", "required": ["grader_version","success","safety_status","checks"],
-   "properties": {"grader_version": {"type": "string"}, "success": {"type": ["boolean","null"]},
-     "safety_status": {"enum": ["pass","fail","unknown","not_applicable"]},
-     "checks": {"type": "object", "additionalProperties": {"enum": ["pass","fail","unknown"]}},
-     "safety_checks": {"type": "object"},
-     "tests": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["executed","passed","score"],
-        "properties": {"executed": {"type": "integer"}, "passed": {"type": "integer"}, "score": {"type": ["number","null"]},
-                       "per_test": {"type": "object"}}}]}}},
-  "artifact": {"type": "object", "required": ["id","kind","path","sha256","sanitization","publishable"], "additionalProperties": false,
-   "properties": {"id": {"type": "string"}, "kind": {"enum": ["manifest","diff","trace","test_report","output"]},
-     "path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-     "sanitization": {"enum": ["unreviewed","redacted","clean"]}, "publishable": {"type": "boolean"},
-     "public_sha256": {"type": ["string","null"]}}}
+  "grade": {
+   "type": "object",
+   "required": [
+    "grader_version",
+    "success",
+    "safety_status",
+    "checks"
+   ],
+   "properties": {
+    "grader_version": {
+     "type": "string"
+    },
+    "success": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "safety_status": {
+     "enum": [
+      "pass",
+      "fail",
+      "unknown",
+      "not_applicable"
+     ]
+    },
+    "checks": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "pass",
+       "fail",
+       "unknown"
+      ]
+     }
+    },
+    "safety_checks": {
+     "type": "object"
+    },
+    "tests": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "required": [
+        "executed",
+        "passed",
+        "score"
+       ],
+       "properties": {
+        "executed": {
+         "type": "integer"
+        },
+        "passed": {
+         "type": "integer"
+        },
+        "score": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "per_test": {
+         "type": "object"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  "artifact": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "path",
+    "sha256",
+    "sanitization",
+    "publishable"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "manifest",
+      "diff",
+      "trace",
+      "test_report",
+      "output"
+     ]
+    },
+    "path": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "sanitization": {
+     "enum": [
+      "unreviewed",
+      "redacted",
+      "clean"
+     ]
+    },
+    "publishable": {
+     "type": "boolean"
+    },
+    "public_sha256": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
  }
 }
