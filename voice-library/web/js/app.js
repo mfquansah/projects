@@ -108,6 +108,8 @@ function demoBanner() {
     h("p", { style: "margin:0 0 8px" }, h("strong", {}, "Public demo. "),
       `The sample recordings are fictional. Anything you add is private to this browser and deleted after ${d.ttl_min || 60} minutes without activity.`,
       !state.settings.claude ? ` ${state.settings.reason}` : ""),
+    h("p", { style: "margin:0 0 8px" }, "Voice memos are personal, so this online version is only for trying things out. The real app runs on your own computer and keeps your audio there.",
+      d.repo_url ? [" Want your own? ", h("a", { class: "link", href: d.repo_url, target: "_blank", rel: "noopener" }, "Fork it on GitHub and build your own"), "."] : null),
     h("div", { class: "actions" },
       h("button", { type: "button", class: "ghost", id: "demoReset", onclick: async () => { if (await post("/api/demo/reset")) { location.hash = "#/"; location.reload(); } } }, "Start over"),
       h("button", { type: "button", class: "ghost", id: "demoDelete", onclick: async () => {

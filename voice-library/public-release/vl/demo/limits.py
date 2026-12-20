@@ -38,6 +38,7 @@ class DemoConfig:
     claude_usd_per_day: float = 1.0
     price_in_per_mtok: float = 1.0      # USD, used only to estimate the day's spend
     price_out_per_mtok: float = 5.0
+    repo_url: str = ""                  # shown in the demo banner so people can fork and run their own
     allowed_hosts: list[str] = field(default_factory=lambda: ["localhost", "127.0.0.1", "testserver", "*.hf.space"])
 
     @classmethod
@@ -51,12 +52,13 @@ class DemoConfig:
             max_live=_env("DEMO_MAX_LIVE", d.max_live, int), claude_usd_per_day=_env("DEMO_CLAUDE_USD_PER_DAY", d.claude_usd_per_day),
             price_in_per_mtok=_env("DEMO_PRICE_IN_PER_MTOK", d.price_in_per_mtok),
             price_out_per_mtok=_env("DEMO_PRICE_OUT_PER_MTOK", d.price_out_per_mtok),
+            repo_url=os.environ.get("DEMO_REPO_URL", ""),
             allowed_hosts=[h.strip() for h in os.environ.get("DEMO_ALLOWED_HOSTS", ",".join(d.allowed_hosts)).split(",") if h.strip()])
 
     def public(self) -> dict:
         """What the page is told, so it can show the limits."""
         return {"max_seconds": self.max_seconds, "max_files": self.max_files, "max_uploads": self.max_uploads,
-                "max_mb": round(self.max_bytes / 1024 ** 2), "ttl_min": self.ttl_min}
+                "max_mb": round(self.max_bytes / 1024 ** 2), "ttl_min": self.ttl_min, "repo_url": self.repo_url}
 
 
 def probe_seconds(path: Path) -> float | None:

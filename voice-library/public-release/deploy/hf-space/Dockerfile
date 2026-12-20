@@ -25,7 +25,7 @@ RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', co
 # The fictional sample library (with real embeddings and sound detection, like any imported recording).
 RUN python tools/build_seed.py --out /home/user/seed
 
-ENV DEMO_SEED=/home/user/seed DEMO_DATA=/tmp/kasa-demo PORT=7860
+ENV DEMO_REPO_URL=https://github.com/mfquansah/kasa-adaka DEMO_SEED=/home/user/seed DEMO_DATA=/tmp/kasa-demo PORT=7860
 EXPOSE 7860
 # Secrets (set in the Space's settings, never in this file): ANTHROPIC_API_KEY, DEMO_CLAUDE_USD_PER_DAY
 CMD ["python", "-m", "vl.demo"]

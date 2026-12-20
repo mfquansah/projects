@@ -23,6 +23,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'ok   ' : 'FAIL ') +
   await page.waitForSelector('.row');
   check('sample library is there', (await page.$$eval('.row', e => e.length)) >= 8);
   check('demo banner says fictional + deleted', /Public demo/.test(await page.textContent('.demo-banner')) && /fictional/.test(await page.textContent('.demo-banner')));
+  check('demo note says it is for trying only', /only for trying things out/.test(await page.textContent('.demo-banner')));
   check('no Voice Memos / manual link', !(await page.$('.manual-link')));
   check('no sync line', !(await page.$('.sync')));
 
