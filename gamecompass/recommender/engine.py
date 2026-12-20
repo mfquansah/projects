@@ -91,6 +91,7 @@ class Request:
     weights: dict = None
     use_cf: bool = True
     candidate_pool: int = 200
+    universe: object = None                            # optional precomputed boolean eligibility mask (as-of universe)
 
 def rank_pct(x, mask):
     """Bounded rank transform in (0,1] over masked entries; ties share the best rank deterministically."""
@@ -107,9 +108,10 @@ class Recommender:
         self.cat, self.pop, self.cf, self.version = cat, pop, cf, model_version
 
     def eligible(self, r):
-        c = self.cat; ok = np.ones(c.n, bool)
+        c = self.cat; ok = np.ones(c.n, bool) if r.universe is None else r.universe.copy()
         for g in r.hidden + r.seen + r.liked + r.disliked:
             if g in c.ix: ok[c.ix[g]] = False
+        if not (r.required_specs or r.any_specs or r.release_before): return ok
         for i in range(c.n):
             if not ok[i]: continue
             sp_ = c.specs[i]

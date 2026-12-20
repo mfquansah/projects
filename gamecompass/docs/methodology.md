@@ -1,0 +1,39 @@
+# GameCompass methodology and offline results (Phase 2)
+
+Source: UCSD Steam Video Game and Bundle Data v2 (Kang & McAuley; Wan & McAuley; Pathak et al.), no license stated, so raw data
+and trained artifacts are private; only aggregates are published. Reproduce: `recommender/ingest.py`, `preprocess.py`, `evaluate.py`.
+Full numbers: `data/manifests/evaluation_report.json`.
+
+## Protocol (fixed before results were seen)
+- **Positive signal:** a review with >= 2.0 hours played. This is an *engagement* signal, not a like or recommendation (v2 has no rating field). Duplicate user-item rows deduped (earliest kept).
+- **Chronological split:** train <= 2017-06-30; validation 2017-07-01..09-30; test >= 2017-10-01 (data ends 2018-01-05). All models fit on train only.
+- **Users:** history = train positives (latest 20 used as "liked"); all history is excluded from results. Targets = window positives not in history. Unobserved items are not negatives.
+- **Universe:** catalog games with known release date on or before the window start (26,767 of 32,131 for test). Full-universe ranking; no sampled negatives.
+- **Cohorts (test):** returning (>=5 prior positives; 62,024 eligible), sparse (1-4; 144,586), new (0; 232,280), item-cold (targets with <=5 train users; 49,557). Deterministic samples (seed 13): 2,000 users per cohort, 1,500 item-cold.
+- **Tuning:** 8 hybrid weight settings compared on validation only (1,000 users); best NDCG@10 frozen (content 0.30, CF 0.50, popularity 0.20) before the test run. The brief's initial weights (0.45/0.35/0.15) are reported too.
+- **CIs:** user-bootstrap, 300 resamples, 95%.
+
+## Test results, K=10 (recall / NDCG, 95% CI on NDCG)
+| Cohort | Popularity | Content | Item-item CF | Hybrid (tuned, MMR 0.8) |
+|---|---|---|---|---|
+| Returning | 0.057 / **0.038** [.033,.045] | 0.026 / 0.016 [.012,.020] | 0.052 / 0.034 [.029,.039] | 0.053 / 0.031 [.027,.035] |
+| Sparse | 0.064 / 0.034 [.028,.039] | 0.029 / 0.020 [.015,.025] | 0.067 / **0.039** [.032,.045] | 0.071 / 0.038 [.032,.045] |
+| New (no history) | 0.101 / 0.065 [.057,.074] | n/a | n/a | same as popularity (fallback) |
+| Item-cold | 0 | **0.021 / 0.011** | 0 | 0 |
+
+Other: catalog coverage@10 across 2,000 returning users: popularity 0.2%, CF 3.0%, hybrid 2.6%, content 7.9%. Intra-list diversity (1 - mean TF-IDF cosine): content 0.56, hybrid 0.72 with MMR vs 0.68 without. Hard-constraint check: 0 violations in 3,000 results (300 requests, required spec "Local Co-op"). Latency: p50 12.8 ms, p95 13.5 ms (in-process Python, single thread, warm, history <= 20).
+
+## What this shows
+- **Personalization did not beat popularity for returning users.** Popularity's NDCG@10 (0.038) is at least as high as the hybrid's (0.031), with overlapping intervals. The tuned hybrid is a large improvement over the initial hypothesised weights (0.027) but not over the baseline.
+- **Sparse users:** CF and hybrid+MMR are about equal to popularity (overlapping CIs). No demonstrated lift.
+- **Item cold start:** only the content model retrieves any cold-item positives; CF and popularity score zero by construction. The hybrid at the tuned weights also scores ~0 there, so its cold-item behaviour is a known weakness to fix (e.g. a content/exploration slot).
+- **Diversity/coverage trade-off is real:** MMR 0.8 raised diversity at no measurable relevance cost; popularity recommends ~0.2% of the catalog.
+
+## Limitations
+- Offline proxy only; no claim about first play, retention or any business outcome.
+- Reviews are an engagement signal skewed toward popular games and apparently the most recent reviews per game (e.g. Stardew Valley has none before the cutoff), which favours popularity and makes the split harsher for some titles.
+- Tags, genres and specs are a retrospective scrape (~2018), not as-of snapshots (time-varying metadata leakage risk). Only release date is used for the as-of universe.
+- Items with unknown release dates (about 6% of catalog) are excluded from the universe; 78,671 held-out targets fell outside it.
+- 2,000-user samples per cohort; cohort users are those who reviewed in the window, so they are active reviewers.
+- Test windows use train-only history; no refit on train+validation.
+- The catalog has no player counts or age ratings, so Game Night can verify play mode only.
