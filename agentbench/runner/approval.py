@@ -1,0 +1,45 @@
+"""Owner approval + spend ledger. No model call may start without a valid APPROVAL.json written by the owner.
+Caps are never raised automatically. A local timeout is not a billing cap; provider-side limits are separate."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+class ApprovalRequired(Exception): pass
+
+class Approval:
+    def __init__(self, d):
+        need = ["approved_by", "approved_at", "access_mode", "total_budget_usd", "per_run_usd", "timeout_s"]
+        miss = [k for k in need if k not in d]
+        if miss: raise ApprovalRequired(f"approval missing fields: {miss}")
+        if d["access_mode"] not in ("api_key", "subscription"): raise ApprovalRequired("access_mode must be api_key or subscription")
+        if not (0 < d["per_run_usd"] <= d["total_budget_usd"]): raise ApprovalRequired("need 0 < per_run_usd <= total_budget_usd")
+        if not (0 < d["timeout_s"] <= 900): raise ApprovalRequired("timeout_s must be in (0, 900]")
+        if d["access_mode"] == "subscription" and not d.get("max_runs"):
+            raise ApprovalRequired("subscription-funded runs need an explicit max_runs")
+        self.d = d
+    def __getattr__(self, k):
+        try: return self.__dict__["d"][k]
+        except KeyError: raise AttributeError(k)
+
+def load_approval(path):
+    p = Path(path)
+    if not p.is_file(): raise ApprovalRequired(f"no approval file at {p}: the owner must approve budget and access method first")
+    return Approval(json.loads(p.read_text()))
+
+def _ledger(path):
+    p = Path(path)
+    return [json.loads(l) for l in p.read_text().splitlines() if l.strip()] if p.is_file() else []
+
+def check_can_run(approval, ledger_path):
+    led = _ledger(ledger_path)
+    mr = approval.d.get("max_runs")
+    if mr and len(led) >= mr: raise ApprovalRequired("max_runs reached")
+    if approval.access_mode == "api_key":
+        if any(r["usd"] is None for r in led): raise ApprovalRequired("a previous run has unknown cost; cannot verify the spend cap")
+        if sum(r["usd"] for r in led) + approval.per_run_usd > approval.total_budget_usd:
+            raise ApprovalRequired("total budget would be exceeded by one more run")
+
+def record_spend(ledger_path, run_id, usd):
+    p = Path(ledger_path); p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a") as f:
+        f.write(json.dumps({"run_id": run_id, "usd": usd, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}) + "\n")

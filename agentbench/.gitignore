@@ -2,3 +2,4 @@ evidence-private/
 __pycache__/
 .pytest_cache/
 *.pyc
+APPROVAL.json
