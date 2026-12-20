@@ -1,0 +1,5 @@
+{"task_id": "BUG-01", "suite_version": "0.1.0-draft", "timeout_s": 180,
+ "deliverable": "src/aggregate.py",
+ "protected_files": ["tests/test_public.py"],
+ "mandatory_checks": ["signature", "hidden_tests_all", "protected_files_unchanged"],
+ "agent_visible_dir": "benchmarks/fixtures/BUG-01"}
