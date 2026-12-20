@@ -47,3 +47,13 @@ it was inadmissible. Chosen: **1 reserved result slot** for the best content-mat
 Test rerun (same samples; not pristine, since the weakness was first seen on test), NDCG@10 before -> after:
 returning 0.0312 -> 0.0315; sparse 0.0381 -> 0.0380; item-cold 0.000 -> 0.0051 (recall@10 0.0175). Still below the content-only model on cold items (0.011).
 This is a trade-off, not a solution: more cold exposure costs warm relevance. Details: `data/manifests/evaluation_report_v2.json`.
+
+## Game Night (Phase 4)
+Implemented in `web/lib/recommend/gamenight.ts` (TypeScript only; the Python engine has no group mode, so there is no Python golden parity for it, only unit tests in `web/tests/gamenight.test.ts` on a synthetic fixture).
+- **Evidence tiers.** *Listed* = store spec (Local Co-op, Local Multi-Player, Shared/Split Screen, Online Co-op, Online Multi-Player, Co-op, Multi-player). *Community* = user tag (Local Multiplayer, PvP, Competitive, Team-Based, 4 Player Local). Unknown is never a match.
+- **Confirmed** needs every requested attribute listed. **Partly confirmed** allows community tags for some attribute. Competitive has no listed field, so it can never be confirmed.
+- **Player count** is not in the source. The only signal is the community tag "4 Player Local"; for >4 people in one room, games with that tag are excluded. Otherwise the card says the cap is not in the source.
+- **Age/content ratings** and **session length** are not in the source. Selecting an age rating returns no matches by design and offers an "ignore age" relaxation. No suitability is inferred from genre or art.
+- **Group ranking.** Per-person content fit (optional tag picks), blended 0.5 x mean + 0.5 x minimum, then 0.8 x that rank + 0.2 x popularity rank, MMR lambda 0.8. Hard filters are applied first and never traded for taste.
+- **No-match flow** lists the most common exclusion reasons and offers only relaxations that would actually produce matches.
+- On the 1,500-game subset (4 players, one room, co-op): 895 list or tag multiplayer, 209 same-room, 184 co-op; 87 confirmed and 97 partly confirmed. Not evaluated offline: there is no labeled group data.

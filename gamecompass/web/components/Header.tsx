@@ -13,10 +13,10 @@ export function Header({ rec }: { rec: Recommender | null }) {
   return (
     <>
       <div className="bg-[#1a2040] px-6 py-2 text-center text-xs text-muted">Independent prototype on historical Steam research data (2010 to 2018). Not an Amazon Luna product; availability and prices are not modeled.</div>
-      <header className="mx-auto flex max-w-[1120px] items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-3 font-display text-xl font-bold"><span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-violet text-ground">✦</span>GameCompass</Link>
-        <nav aria-label="Primary" className="flex items-center gap-2 text-[15px]"><Link href="/" className="hidden rounded-full bg-raised px-4 py-2 sm:block">Discover</Link></nav>
-        <button type="button" onClick={() => setOpen(true)} className="whitespace-nowrap rounded-full border border-line px-4 py-2 text-[15px] hover:bg-raised" aria-haspopup="dialog">Your taste ({p.liked.length + p.saved.length + p.hidden.length})</button>
+      <header className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 py-4">
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold sm:gap-3 sm:text-xl"><span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-violet text-ground">✦</span>GameCompass</Link>
+        <nav aria-label="Primary" className="flex items-center gap-2 text-[15px]"><Link href="/" className="hidden rounded-full px-4 py-2 hover:bg-raised sm:block">Discover</Link><Link href="/game-night" className="rounded-full px-4 py-2 hover:bg-raised">Game Night</Link></nav>
+        <button type="button" onClick={() => setOpen(true)} className="whitespace-nowrap rounded-full border border-line px-4 py-2 text-[15px] hover:bg-raised" aria-haspopup="dialog"><span className="hidden sm:inline">Your taste</span><span className="sm:hidden">Taste</span> ({p.liked.length + p.saved.length + p.hidden.length})</button>
       </header>
       {open && (
         <div role="dialog" aria-modal="true" aria-label="Your taste" className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setOpen(false)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>

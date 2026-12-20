@@ -1,7 +1,7 @@
 // TypeScript port of recommender/engine.py (same algorithm, same tie-breaks). Verified against Python golden cases.
 import type { Model, RecRequest, Recommendation, Reason, SparseVec } from "./types";
 
-const slug = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_");
+export const slug = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_");
 
 function dotSparse(a: SparseVec, b: SparseVec): number {
   let i = 0, j = 0, s = 0;
@@ -39,6 +39,7 @@ export class Recommender {
     model.vocab.forEach((v, i) => this.vocabIx.set(v, i));
   }
   get n() { return this.model.games.length; }
+  similarity(i: number, j: number) { return this.cos(i, j); }
   index(id: string) { return this.ix.get(id); }
   private cos(i: number, j: number): number {
     const k = i < j ? i * this.n + j : j * this.n + i;

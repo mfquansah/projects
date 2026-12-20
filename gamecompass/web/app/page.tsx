@@ -8,6 +8,7 @@ import { ActionBar } from "@/components/Actions";
 import { useRecommender } from "@/lib/useRecommender";
 import { actions, useProfile } from "@/lib/store";
 import { parseIntent } from "@/lib/intent";
+import { gameNight } from "@/lib/recommend/gamenight";
 import { reasonLine } from "@/lib/text";
 import type { Recommendation, RecRequest } from "@/lib/recommend/types";
 
@@ -28,6 +29,7 @@ export default function Home() {
   const different = useMemo<Recommendation[]>(() => (rec && (p.liked.length || tags.length) ? rec.recommend({ ...base, seen: [...shown, ...because.flatMap((x) => x.recs.map((r) => r.game_id))], limit: 3, mmr_lambda: 0.25, cold_slots: 0 }) : []), [rec, sig, because]); // eslint-disable-line
   const requestId = useMemo(() => Math.random().toString(36).slice(2, 10), [sig]);
   useEffect(() => { if (rec) actions.log({ type: "recommendation_requested", surface: "home", request_id: requestId, model_version: rec.model.model_version }); }, [requestId, rec]);
+  const night = useMemo(() => (rec ? gameNight(rec, { players: 4, where: "local", style: "coop", hidden: p.hidden, limit: 3 }) : null), [rec, p.hidden.join("|")]); // eslint-disable-line
   const g = (id: string) => rec!.model.games[rec!.index(id)!];
   const cold = main[0]?.mode === "popularity_fallback";
   const hero = main[0];
@@ -89,6 +91,17 @@ export default function Home() {
           {different.length > 0 && (<section className="mt-14" aria-labelledby="diff"><h2 id="diff" className="font-display text-3xl font-bold">Discover something different</h2>
             <p className="text-muted">Re-ranked for variety: still related to your taste, but less similar to the picks above.</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-3">{different.map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_different" compact />)}</div></section>)}
+          {night && night.confirmed.length > 0 && (
+            <section className="-mx-6 mt-16 bg-[#1b1326] px-6 py-12" aria-label="Game Night">
+              <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-2">
+                <div><p className="text-xs font-semibold uppercase tracking-[.12em] text-[#f0b07a]">Games for a night with friends</p>
+                  <h2 className="mt-2 font-display text-4xl font-bold leading-tight">Good games. Better together.</h2>
+                  <p className="mt-3 text-[#cbbbd9]">Tell us who is playing and where. We only call a game a match when the store listing says it fits, and we say what we can’t confirm.</p>
+                  <Link href="/game-night" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-[#f0b07a] px-6 font-semibold text-[#1b1326]">Plan a Game Night →</Link></div>
+                <ul className="space-y-3">{night.confirmed.map((r) => { const gg = g(r.game_id); return (<li key={r.game_id}><Link href={`/game/${gg.id}`} className="flex overflow-hidden rounded-2xl border border-[#4a3568] bg-[#261a35] hover:bg-[#31224a]"><GameArt id={gg.id} genre={gg.genres[0]} className="h-20 w-28 shrink-0" /><span className="p-3"><span className="block font-display text-lg font-bold">{gg.title}</span><span className="text-sm text-[#f7cfa6]">✓ Same-room co-op listed on the store page</span></span></Link></li>); })}
+                  <li className="text-sm text-[#cbbbd9]">Example for 4 players in one room, co-op.</li></ul>
+              </div>
+            </section>)}
         </>)}
       </main>
       <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical, no player availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games.</div></footer>
