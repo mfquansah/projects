@@ -4,3 +4,8 @@ __pycache__/
 node_modules/
 .venv/
 data/derived/
+web/public/games/
+web/node_modules/
+web/.next/
+web/out/
+web/*.tsbuildinfo

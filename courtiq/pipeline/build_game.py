@@ -19,6 +19,8 @@ def build(raw_dir, game_id, out_dir):
     ev, meta = normalize_game(raw)
     hard = [c["name"] for c in validate_events(ev, meta, raw) if c["severity"] == "hard" and not c["passed"]]
     if hard: raise SystemExit(f"game {game_id} blocked: hard validation failures {hard}")
+    sh = pd.concat([c[c.GAME_ID == game_id] for c in pd.read_csv(os.path.join(raw_dir, "shotdetail_2024.csv"), chunksize=200_000, low_memory=False)])
+    meta["game_date"] = str(sh.GAME_DATE.iloc[0]) if len(sh) else None
     teams = teams_of(meta); stories = build_stories(ev, teams); ver = verify_all(stories, ev, teams)
     os.makedirs(out_dir, exist_ok=True)
     cols = ["event_id", "sequence", "period", "clock_remaining_s", "elapsed_s", "event_type", "event_subtype", "team_abbr", "player_id", "player_name", "points", "shot_result", "shot_value", "home_score_after", "away_score_after", "x", "y"]
