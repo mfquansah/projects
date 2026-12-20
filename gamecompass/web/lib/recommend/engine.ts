@@ -1,5 +1,5 @@
 // TypeScript port of recommender/engine.py (same algorithm, same tie-breaks). Verified against Python golden cases.
-import type { Model, RecRequest, Recommendation, Reason, SparseVec } from "./types";
+import type { Model, RecRequest, Recommendation, Reason, SparseVec, Trace } from "./types";
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_");
 
@@ -75,7 +75,9 @@ export class Recommender {
     let nrm = 0; for (let j = 0; j < V; j++) { if (v[j] < 0) v[j] = 0; nrm += v[j] * v[j]; }
     if (nrm === 0) return null; nrm = Math.sqrt(nrm); for (let j = 0; j < V; j++) v[j] /= nrm; return v;
   }
-  recommend(r: RecRequest): Recommendation[] {
+  recommend(r: RecRequest): Recommendation[] { return this.run(r).results; }
+  /** Same computation as recommend(), plus counts at each pipeline stage (for the methodology page). */
+  run(r: RecRequest): { results: Recommendation[]; trace: Trace } {
     const m = this.model, c = m.config, n = this.n;
     const W = { ...c.weights, ...(r.weights ?? {}) }; const limit = r.limit ?? c.limit, lam = r.mmr_lambda ?? c.mmr_lambda;
     const coldSlots = r.cold_slots ?? c.cold_slots, N = r.candidate_pool ?? c.candidate_pool;
@@ -87,6 +89,7 @@ export class Recommender {
     for (const g of likedIx) for (let k = 0; k < m.cf.nbr[g].length; k++) { const nb = m.cf.nbr[g][k]; if (nb >= 0) { cf[nb] += m.cf.sim[g][k]; cfAv[nb] = true; } }
     const topn = (x: ArrayLike<number>, mask: boolean[]) => { const idx: number[] = []; for (let i = 0; i < n; i++) if (mask[i]) idx.push(i); return idx.sort((a, b) => x[b] - x[a] || a - b).slice(0, N); };
     const pool = new Array<boolean>(n).fill(false);
+    const eligibleCount = ok.filter(Boolean).length;
     const cMask = ok.map((o, i) => o && content[i] > 0), fMask = ok.map((o, i) => o && cfAv[i]);
     const hasC = cMask.some(Boolean), hasF = fMask.some(Boolean);
     if (hasC) for (const i of topn(content, cMask)) pool[i] = true;
@@ -111,11 +114,16 @@ export class Recommender {
       if (extra.length < nCold) { chosen = this.mmr(top, score, lam, limit - extra.length); extra = extra.filter((i) => !chosen.includes(i)); }
       for (const i of extra) { chosen.push(i); coldIds.add(i); }
     }
-    return chosen.map((i, k) => ({
+    const results = chosen.map((i, k) => ({
       game_id: m.games[i].id, title: m.games[i].title, rank: k + 1, score: score[i], mode, model_version: m.model_version,
       components: { content: cc[i] ? sC[i] : null, cf: cfc[i] ? sF[i] : null, pop: pool[i] ? sP[i] : null },
       reasons: [...this.reasons(i, r, likedIx, cfAv, mode), ...(coldIds.has(i) ? [{ code: "new_title_content_match", train_users: m.games[i].train_users } as Reason] : [])],
     }));
+    const profileEx = new Set([...(r.hidden ?? []), ...(r.seen ?? []), ...(r.liked ?? []), ...(r.disliked ?? [])].filter((g) => this.ix.has(g))).size;
+    const trace: Trace = { mode, catalog: n, eligible: eligibleCount, excluded_by_profile: profileEx, excluded_by_filters: n - eligibleCount - profileEx,
+      content_candidates: hasC ? Math.min(N, cMask.filter(Boolean).length) : 0, cf_candidates: hasF ? Math.min(N, fMask.filter(Boolean).length) : 0,
+      popularity_candidates: Math.min(N, eligibleCount), pool: pool.filter(Boolean).length, weights: W, mmr_lambda: lam, cold_slots: nCold, model_version: m.model_version };
+    return { results, trace };
   }
   private mmr(cand: number[], score: Float64Array, lam: number, k: number): number[] {
     const chosen: number[] = []; const rest = cand.slice();

@@ -104,7 +104,7 @@ export default function Home() {
             </section>)}
         </>)}
       </main>
-      <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical, no player availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games.</div></footer>
+      <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical, no player availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games. <Link href="/behind" className="underline">Behind the recommendations</Link></div></footer>
     </>
   );
 }

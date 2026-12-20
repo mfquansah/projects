@@ -27,3 +27,9 @@ export interface Recommendation {
   components: { content: number | null; cf: number | null; pop: number | null };
   reasons: Reason[]; mode: "personalized" | "popularity_fallback"; model_version: string;
 }
+
+export interface Trace {
+  mode: "personalized" | "popularity_fallback"; catalog: number; eligible: number; excluded_by_profile: number; excluded_by_filters: number;
+  content_candidates: number; cf_candidates: number; popularity_candidates: number; pool: number;
+  weights: { content: number; cf: number; pop: number }; mmr_lambda: number; cold_slots: number; model_version: string;
+}
