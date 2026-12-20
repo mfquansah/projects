@@ -193,3 +193,11 @@ input.scrub { flex: 1; min-width: 0; accent-color: var(--accent); height: 20px; 
 /* link to the live demo */
 a.tryit { display: inline-block; text-align: center; text-decoration: none; margin: 4px 0 12px; }
 .side a.tryit { display: block; }
+
+/* collections in the sidebar */
+.cols { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; }
+.cols .eyebrow { margin: 0 12px 6px; }
+.cols a { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; border-radius: var(--r-sm); font-size: 14px; }
+.cols a[aria-current="page"] { background: var(--nav-active); font-weight: 600; }
+.cols .c { color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) { .cols { display: none; } }

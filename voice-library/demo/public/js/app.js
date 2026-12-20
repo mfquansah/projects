@@ -3,7 +3,7 @@ import { h, put, icons, $ } from "./util.js";
 import { buildIndex } from "./search.js";
 import { meaning } from "./model.js";
 import { mountBar } from "./player.js";
-import { libraryView, searchView, recordingView, aboutView } from "./views.js";
+import { libraryView, searchView, recordingView, aboutView, collectionList } from "./views.js";
 
 const LOGO = `<svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kasa Adaka">
 <rect x="3" y="3" width="58" height="58" fill="none" rx="13" stroke="#26323C" stroke-width="3.5"/>
@@ -18,18 +18,30 @@ import { LIVE_DEMO_URL } from "./config.js";
 const main = $("#main"), side = $("#side");
 const ctx = { lib: null, index: null, startMeaning: () => Promise.resolve(false) };
 
+const activeCollection = (route) => route === "library" && /^#\/?\?/.test(location.hash) ? new URLSearchParams(location.hash.split("?")[1]).get("c") : null;
+
+function collectionsNav(route) {
+  const active = activeCollection(route);
+  return h("div", { class: "cols" }, h("p", { class: "eyebrow" }, "Collections"),
+    collectionList(ctx.lib).map((c) => h("a", { href: `#/?c=${encodeURIComponent(c.topic)}`, "aria-current": active === c.topic ? "page" : null },
+      h("span", { class: "name" }, c.name), h("span", { class: "c" }, c.count))));
+}
+
 function nav(route) {
   const items = [["#/", "Library", icons.library, "library"], ["#/search", "Search", icons.search, "search"], ["#/about", "About", icons.info, "about"]];
   const brand = h("a", { class: "brand", href: "#/", "aria-label": "Kasa Adaka, home" }); brand.innerHTML = LOGO;
   put(side, brand,
     h("nav", { class: "nav", "aria-label": "Main" }, items.map(([href, label, icon, key]) =>
-      h("a", { href, "aria-current": route === key ? "page" : null }, h("span", { class: "ico" }, icon(18)), label))),
+      h("a", { href, "aria-current": route === key && !(key === "library" && activeCollection(route)) ? "page" : null }, h("span", { class: "ico" }, icon(18)), label))),
+    ctx.lib ? collectionsNav(route) : null,
     h("div", { class: "grow" }),
     LIVE_DEMO_URL ? h("a", { class: "primary tryit", href: LIVE_DEMO_URL, rel: "noopener" }, "Try it with your own audio ↗") : null,
     h("p", { class: "privacy" }, h("span", { class: "ico" }, icons.lock(16)), "Fictional sample recordings. Searches run in your browser and aren't stored."));
 }
 
 let current = null;
+let currentKey = "library";
+window.addEventListener("collection-change", () => nav(currentKey));
 function parse() {
   const raw = location.hash.replace(/^#/, "") || "/";
   const [path, query = ""] = raw.split("?");
@@ -45,6 +57,7 @@ function route() {
   else if (path === "/search") { key = "search"; view = searchView(ctx, params); }
   else if (path === "/about") { key = "about"; view = aboutView(); }
   else view = libraryView(ctx, params);
+  currentKey = key;
   nav(key);
   put(main, view);
   current = view;
