@@ -101,3 +101,12 @@ def cross_check(ev: pd.DataFrame, meta: dict, nbastats: pd.DataFrame, shots: pd.
     else:
         out.append(_c("shotdetail_available", "warn", False, "no shotdetail rows"))
     return out
+
+
+def count_crosscheck(ev: pd.DataFrame, nbastats: pd.DataFrame) -> list[dict]:
+    """Rebound/turnover event counts vs the stats.nba.com feed (EVENTMSGTYPE 4=rebound, 5=turnover)."""
+    out = []
+    for et, code, label in (("rebound", 4, "rebounds"), ("turnover", 5, "turnovers")):
+        a = int((ev.event_type == et).sum()); b = int((nbastats.EVENTMSGTYPE == code).sum())
+        out.append(_c(f"{label}_count_matches_stats_feed", "warn", a == b, f"cdn {a} vs stats feed {b}"))
+    return out

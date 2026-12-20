@@ -16,5 +16,12 @@ export interface GameFile {
   game: { game_id: number; home_abbr: string; away_abbr: string; game_date: string; public_export_permitted: boolean };
   versions: { detector: string; ranking: string };
   events: GameEvent[]; stories: Story[]; verification: { checked: number; failed: number };
+  quality: Quality;
+}
+export interface Check { name: string; severity: string; passed: boolean; detail?: string }
+export interface Quality {
+  checks: { name: string; severity: string; passed: boolean }[];
+  recap: { checks: Check[]; n_events: number; events_by_type: Record<string, number>; missing_rate: Record<string, number>; player_attribution: string; fg_located: string };
+  source: { dataset: string; commit: string; retrieved: string; sha256: Record<string, string>; license: string; rights: string; season_sweep: string; cross_feed: string; unavailable: string[] };
 }
 export interface IndexEntry { game_id: number; game_date: string; home: string; away: string; selection_recap_only: string; public_export_permitted: boolean }

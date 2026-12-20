@@ -2,10 +2,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameFile, IndexEntry } from "@/lib/types";
-import { CATEGORY_LABEL, cursorAt, feedAt, fmtClock, periodLabel, periodStart, visibleTotal } from "@/lib/replay";
+import { CATEGORY_LABEL, cursorAt, feedAt, fmtClock, fmtStamp, periodLabel, periodStart, visibleTotal } from "@/lib/replay";
 import ScoreChart from "./ScoreChart";
 import Feed from "./Feed";
 import Evidence from "./Evidence";
+import Performance from "./Performance";
+import Explorer from "./Explorer";
+import Quality from "./Quality";
 
 const SPEEDS = [1, 5, 15]; const BASE_GAME_SECONDS_PER_SECOND = 8;
 
@@ -19,11 +22,15 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
   const [audience, setAudience] = useState("All"); const [category, setCategory] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(initialStory);
   const [recap, setRecap] = useState(false);
+  const [tab, setTab] = useState<"stories" | "performance" | "explorer">("stories");
+  const [scope, setScope] = useState<"now" | "window" | "full">("now");
+  const [explorerIds, setExplorerIds] = useState<{ ids: string[]; label: string } | null>(null);
+  const [qualityOpen, setQualityOpen] = useState(false);
   const tRef = useRef(0);
 
   useEffect(() => { fetch("/games/index.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => setIndex(j.games)).catch(() => setIndex([])); }, []);
   useEffect(() => {
-    setGame(null); setError(null); setCursor(0); tRef.current = 0; setPlaying(false); setRecap(false);
+    setGame(null); setError(null); setCursor(0); tRef.current = 0; setPlaying(false); setRecap(false); setScope("now"); setExplorerIds(null);
     if (!gameId) return;
     fetch(`/games/${gameId}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))).then(setGame).catch((e) => setError(String(e.message ?? e)));
   }, [gameId]);
@@ -68,6 +75,11 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
   const selected = feed.find((f) => f.story.story_id === selectedId) ?? null;
   const total = game ? visibleTotal(game.events, cursor) : 2880;
   const highlight = selected ? { start: events[selected.snap.start_sequence]?.elapsed_s ?? 0, end: selected.snap.elapsed_s } : null;
+  // Analytics scope. "Full game" exists only in the completed-game recap; in replay every view is clipped to the cursor.
+  const scopeKind = scope === "full" && !recap ? "now" : scope === "window" && !selected ? "now" : scope;
+  const scoped = !game ? [] : scopeKind === "full" ? events : scopeKind === "window" && selected ? events.slice(selected.snap.start_sequence, selected.snap.as_of_sequence + 1) : events.slice(0, cursor + 1);
+  const scopeLabel = scopeKind === "full" ? "full-game recap" : scopeKind === "window" && selected ? `selected story window (${fmtStamp(events[selected.snap.start_sequence].period, events[selected.snap.start_sequence].clock_remaining_s)} to ${fmtStamp(selected.snap.period, selected.snap.clock_remaining_s)})` : cur ? `current replay state, through ${fmtStamp(cur.period, cur.clock_remaining_s)}` : "";
+  const runs = allFeed.filter((f) => f.story.category === "scoring_run" && (scopeKind === "window" && selected ? f.snap.start_sequence >= selected.snap.start_sequence && f.snap.as_of_sequence <= selected.snap.as_of_sequence : true));
   const periodsReached = cur ? Array.from({ length: cur.period }, (_, i) => i + 1) : [1];
 
   if (!gameId) return <Empty title="Choose a game" body={index === null ? "Loading…" : index.length ? "" : "No game data is included in this build."} index={index} />;
@@ -93,7 +105,7 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
             </select>
           </label>
           <span className={`rounded px-2 py-0.5 text-[11px] uppercase tracking-wider ${recap ? "bg-signal text-ink-950" : "border border-ink-600 text-paper-dim"}`}>{recap ? "Completed-game recap" : "Historical replay · not live"}</span>
-          <nav className="ml-auto flex gap-3 text-xs text-paper-dim"><Link href="/method/" className="hover:text-paper">How it works</Link></nav>
+          <nav className="ml-auto flex gap-3 text-xs text-paper-dim"><button onClick={() => setQualityOpen(true)} className="rounded border border-ink-600 px-2 py-1 hover:text-paper">Source health</button><Link href="/method/" className="self-center hover:text-paper">How it works</Link></nav>
         </div>
 
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3" aria-label="Scoreboard">
@@ -122,11 +134,27 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
         </div>
       </header>
 
-      <main className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div role="tablist" aria-label="Views" className="mt-4 flex gap-1 border-b border-ink-700">
+        {([["stories", "Story Engine"], ["performance", "Performance Studio"], ["explorer", "Data Explorer"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`panel-${k}`} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-signal text-paper" : "border-transparent text-paper-dim hover:text-paper"}`}>{l}</button>
+        ))}
+      </div>
+      {tab !== "stories" && (
+        <div role="group" aria-label="Analytics scope" className="mt-4 flex flex-wrap items-center gap-2 text-xs text-paper-dim">
+          <span>Scope</span>
+          <button aria-pressed={scopeKind === "now"} onClick={() => setScope("now")} className={`rounded border border-ink-600 px-2.5 py-1 ${scopeKind === "now" ? "bg-paper text-ink-950" : "hover:bg-ink-700"}`}>Replay so far</button>
+          <button aria-pressed={scopeKind === "window"} disabled={!selected} onClick={() => setScope("window")} className={`rounded border border-ink-600 px-2.5 py-1 disabled:opacity-40 ${scopeKind === "window" ? "bg-paper text-ink-950" : "hover:bg-ink-700"}`} title={selected ? "" : "Select a story in the Story Engine first"}>Selected story window</button>
+          {recap && <button aria-pressed={scopeKind === "full"} onClick={() => setScope("full")} className={`rounded border border-ink-600 px-2.5 py-1 ${scopeKind === "full" ? "bg-paper text-ink-950" : "hover:bg-ink-700"}`}>Full game</button>}
+          {!recap && <span className="text-paper-faint">Full-game figures unlock in the completed-game recap.</span>}
+        </div>
+      )}
+      {tab === "performance" && <div role="tabpanel" id="panel-performance" aria-labelledby="tab-performance"><Performance events={scoped} home={home} away={away} scopeLabel={scopeLabel} runs={runs} /></div>}
+      {tab === "explorer" && <div role="tabpanel" id="panel-explorer" aria-labelledby="tab-explorer"><Explorer events={scoped} home={home} away={away} idFilter={explorerIds?.ids ?? null} idFilterLabel={explorerIds?.label ?? ""} onClearIdFilter={() => setExplorerIds(null)} scopeLabel={scopeLabel} normVersion="0.1.0" /></div>}
+      <main hidden={tab !== "stories"} id="panel-stories" role="tabpanel" aria-labelledby="tab-stories" className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="order-2 lg:order-1 flex flex-col gap-5">
           <ScoreChart events={events} cursor={cursor} total={total} home={home} away={away} feed={allFeed} selectedId={selected?.story.story_id ?? null} highlight={highlight}
             onSeek={(t) => { setPlaying(false); seekTime(t); }} onSelect={setSelectedId} />
-          <Evidence item={selected} events={events} cursor={cursor} home={home} away={away} />
+          <Evidence item={selected} events={events} cursor={cursor} home={home} away={away} onExplore={() => { if (selected) { setExplorerIds({ ids: selected.snap.evidence_event_ids.filter((id) => (events.find((e) => e.event_id === id)?.sequence ?? Infinity) <= cursor), label: selected.snap.copy?.headline ?? "story" }); setScope("now"); setTab("explorer"); } }} />
         </div>
         <div className="order-1 lg:order-2">
           <Feed feed={feed} selectedId={selected?.story.story_id ?? null} audience={audience} category={category} categories={categories}
@@ -145,10 +173,11 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
             <p className="text-paper"><b>Final in source data:</b> {away} {final.away_score_after}, {home} {final.home_score_after}. Cross-checked against two other feeds from the same provider; not checked against an official game summary.</p>
             {entry?.selection_recap_only && <p className="text-paper-dim"><b className="text-paper">Why this game:</b> {entry.selection_recap_only}</p>}
             <p className="text-paper-dim">{game.stories.length} stories detected; {game.verification.checked} story updates checked, {game.verification.failed} failed.</p>
-            <button onClick={() => { setRecap(false); seekCursor(0); }} className="w-fit rounded border border-ink-600 px-3 py-1.5 text-xs text-paper hover:bg-ink-700">Return to replay</button>
+            <button onClick={() => { setRecap(false); setScope("now"); seekCursor(0); }} className="w-fit rounded border border-ink-600 px-3 py-1.5 text-xs text-paper hover:bg-ink-700">Return to replay</button>
           </div>
         )}
       </section>
+    {qualityOpen && <Quality game={game} recap={recap} onClose={() => setQualityOpen(false)} />}
     </div>
   );
 }

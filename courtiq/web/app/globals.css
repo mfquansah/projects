@@ -4,3 +4,5 @@ html { background: #0b0d10; }
 body { @apply bg-ink-950 text-paper font-sans antialiased; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid #e8553d; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+[hidden] { display: none !important; }

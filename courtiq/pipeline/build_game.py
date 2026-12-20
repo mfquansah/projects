@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, json, os
 import pandas as pd
 from .normalize import load_game_raw, normalize_game
-from .validate import validate_events
+from .validate import validate_events, cross_check, count_crosscheck
 from .detect_stories import detect_all, DETECTOR_VERSION
 from .rank_stories import rank_stories, RANKING_VERSION
 from .narrate import narrate, verify_all
@@ -17,15 +17,22 @@ def build_stories(ev, teams):
 def build(raw_dir, game_id, out_dir):
     raw = load_game_raw(os.path.join(raw_dir, "cdnnba_2024.csv"), game_id)
     ev, meta = normalize_game(raw)
-    hard = [c["name"] for c in validate_events(ev, meta, raw) if c["severity"] == "hard" and not c["passed"]]
+    checks = validate_events(ev, meta, raw)
+    hard = [c["name"] for c in checks if c["severity"] == "hard" and not c["passed"]]
     if hard: raise SystemExit(f"game {game_id} blocked: hard validation failures {hard}")
     sh = pd.concat([c[c.GAME_ID == game_id] for c in pd.read_csv(os.path.join(raw_dir, "shotdetail_2024.csv"), chunksize=200_000, low_memory=False)])
     meta["game_date"] = str(sh.GAME_DATE.iloc[0]) if len(sh) else None
+    nb = pd.concat([c[c.GAME_ID == game_id] for c in pd.read_csv(os.path.join(raw_dir, "nbastats_2024.csv"), usecols=["GAME_ID", "EVENTNUM", "EVENTMSGTYPE", "SCORE"], chunksize=200_000, low_memory=False)])
+    checks += cross_check(ev, meta, nb, sh) + count_crosscheck(ev, nb)
+    quality = {"checks": checks, "n_events": int(len(ev)), "events_by_type": ev.event_type.value_counts().to_dict(),
+               "missing_rate": {k: round(float(v), 3) for k, v in ev[["player_id", "team_id", "x", "y", "shot_result"]].isna().mean().items()},
+               "player_attribution": f"{int(ev.player_id.notna().sum())}/{len(ev)}", "fg_located": f"{int(ev.x.notna().sum())}/{int(ev.event_type.isin(['2pt','3pt']).sum())}",
+               "periods": int(ev.period.max())}
     teams = teams_of(meta); stories = build_stories(ev, teams); ver = verify_all(stories, ev, teams)
     os.makedirs(out_dir, exist_ok=True)
     cols = ["event_id", "sequence", "period", "clock_remaining_s", "elapsed_s", "event_type", "event_subtype", "team_abbr", "player_id", "player_name", "points", "shot_result", "shot_value", "home_score_after", "away_score_after", "x", "y"]
     out = {"schema_version": "0.1.0", "game": {**meta, "public_export_permitted": False}, "versions": {"detector": DETECTOR_VERSION, "ranking": RANKING_VERSION},
-           "events": json.loads(ev[cols].to_json(orient="records")), "stories": stories, "verification": ver}
+           "events": json.loads(ev[cols].to_json(orient="records")), "stories": stories, "verification": ver, "quality": quality}
     p = os.path.join(out_dir, f"{game_id}.json"); json.dump(out, open(p, "w"), default=str)
     return stories, ver, ev, p
 

@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import type { GameEvent } from "@/lib/types";
 import { CATEGORY_LABEL, eventLabel, fmtStamp, type FeedItem } from "@/lib/replay";
 
-interface Props { item: FeedItem | null; events: GameEvent[]; cursor: number; home: string; away: string }
+interface Props { item: FeedItem | null; events: GameEvent[]; cursor: number; home: string; away: string; onExplore?: () => void }
 
-export default function Evidence({ item, events, cursor, home, away }: Props) {
+export default function Evidence({ item, events, cursor, home, away, onExplore }: Props) {
   const [onAir, setOnAir] = useState(""); const [copied, setCopied] = useState(false);
   const key = item ? `${item.story.story_id}:${item.snap.as_of_sequence}` : "";
   useEffect(() => { setOnAir(item?.snap.copy?.on_air ?? ""); setCopied(false); }, [key]); // eslint-disable-line
@@ -31,6 +31,7 @@ export default function Evidence({ item, events, cursor, home, away }: Props) {
           <div className="mt-1 flex items-center gap-2">
             <button className="rounded border border-ink-600 px-2.5 py-1 text-xs text-paper hover:bg-ink-700" onClick={async () => { await navigator.clipboard?.writeText(onAir); setCopied(true); }}>Copy</button>
             <button className="rounded border border-ink-600 px-2.5 py-1 text-xs text-paper-dim hover:bg-ink-700" onClick={() => setOnAir(snap.copy?.on_air ?? "")}>Reset</button>
+            <button className="rounded border border-ink-600 px-2.5 py-1 text-xs text-paper hover:bg-ink-700" onClick={onExplore}>Show in Data Explorer</button>
             <span className="text-xs text-paper-faint" aria-live="polite">{copied ? "Copied" : ""}</span>
           </div>
         </div>
@@ -44,7 +45,7 @@ export default function Evidence({ item, events, cursor, home, away }: Props) {
         <p><b className="text-paper">Source / quality.</b> {snap.copy?.method === "template" ? "Deterministic template copy" : "AI-assisted copy"} · {snap.verification?.status === "verified" ? "every number recomputed from the evidence events below" : "verification failed"} · {rows.length} supporting events.</p>
         <p><b className="text-paper">Limits.</b> Describes score and shot events only. It makes no claim about cause, tactics or the final result.</p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Supporting events</caption>
           <thead><tr className="text-left text-[11px] uppercase tracking-wider text-paper-faint"><th className="py-1 pr-3">When</th><th className="pr-3">Event</th><th className="pr-3 text-right">Pts</th><th className="text-right">{away} – {home}</th></tr></thead>
