@@ -72,6 +72,8 @@ NODE_PATH=$(npm root -g) node tests/e2e.mjs public # browser test: library, sear
 
 Static site. In Vercel, import the repository, set **Root Directory** to `demo`, leave the build settings empty (`vercel.json` sets the output directory to `public`).
 
+Live: https://kasa-adaka-demo.vercel.app/ (About page: https://kasa-adaka-demo.vercel.app/#/about).
+
 ## Licences
 
 Code: MIT, like the rest of the repository. Sora font: SIL OFL (`public/fonts`). Embedding model `Xenova/all-MiniLM-L6-v2`: Apache-2.0. Piper voices: public domain or CC0 per their model cards (checked when the audio was made); the Piper engine itself is GPL-3.0 and is only a build-time tool here, not shipped. The demo audio is synthetic and made for this project.
