@@ -49,11 +49,11 @@ try {
   const counts = (await p.locator(".cols a .c").allTextContents()).map(Number);
   check(names.length >= 4 && names.includes("Family memories") && names.at(-1) === "Other" && counts.reduce((a, b) => a + b, 0) === 11, `sidebar lists collections with counts (${names.join(", ")})`);
   await p.click(".cols a:has-text('Family memories')");
-  await p.waitForSelector(".rows .row");
+  await p.waitForFunction(() => { const n = document.querySelectorAll(".rows .row").length; return n > 0 && n < 11; });
   const fam = await p.locator(".rows .row").count();
   check(fam > 0 && fam < 11 && await p.locator(".chip.on:has-text('Family memories')").count() === 1, `sidebar collection filters the library (${fam})`);
   await p.click(".nav a:has-text('Library')");
-  await p.waitForSelector(".rows .row");
+  await p.waitForFunction(() => document.querySelectorAll(".rows .row").length === 11, null, { timeout: 5000 }).catch(() => {});
   check(await p.locator(".rows .row").count() === 11, "Library link shows everything again");
   await p.selectOption("select[aria-label=Sort]", "longest");
   const first = await p.locator(".rows .row .row-meta span:nth-child(2)").first().textContent();
@@ -138,6 +138,8 @@ try {
   check(await p.locator("a[href*='github.com/mfquansah/kasa-adaka']").count() >= 1, "links to the source");
   check(await p.locator("a[href='https://michaelquansah.com']").count() >= 1, "links to the portfolio");
   check((await p.textContent("body")).includes("Not affiliated with or endorsed by Apple"), "Apple disclaimer");
+  check(await p.locator(".fullapp a[href*='github.com/mfquansah/kasa-adaka']").count() === 1, "About explains the full app and links to GitHub");
+  check(await p.locator("a.gh-link").count() === 1, "sidebar has the GitHub link");
   await p.close();
 
   section("Phone layout");

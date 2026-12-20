@@ -277,6 +277,19 @@ export function aboutView() {
     h("p", {}, "This project also reflects my interest in how AI can shorten the distance between a personal problem and a working product. I used AI throughout development while directing the product choices, designing the experience and reviewing what was built."),
     h("p", { class: "links" }, h("a", { class: "primary linkbtn", href: "#/" }, "Try the demo"), h("a", { class: "ghost linkbtn", href: REPO, rel: "noopener" }, "View the original repository"), h("a", { class: "ghost linkbtn", href: PORTFOLIO, rel: "noopener" }, "Michael Quansah's portfolio")),
 
+    h("section", { class: "fullapp", "aria-label": "The full project" },
+      h("h2", {}, "What the full app adds"),
+      h("p", {}, "This page only searches a small sample. The original app is a complete library that runs on your own computer, with your audio staying there:"),
+      h("ul", {}, [
+        "Imports your own recordings, including your Voice Memos library, newest first.",
+        "Transcribes them on your device with Whisper, with timestamps.",
+        "Has Claude write a title, a summary and tags for each one, and sort it into a collection (it can suggest new collections, which you accept or reject).",
+        "Detects sounds such as a baby laughing or crying, so you can search for the moment, not just the words.",
+        "Answers plain-language questions like “what did I say about the move?”, with the recordings behind the answer.",
+        "Shows Insights about your recordings, a review list for anything uncertain, and lets you correct, archive or share a recording.",
+      ].map((t) => h("li", {}, t))),
+      h("p", {}, h("a", { class: "primary linkbtn", href: REPO, target: "_blank", rel: "noopener" }, "Explore the full project on GitHub ↗"))),
+
     h("h2", {}, "How this demo differs from the real app"),
     h("div", { class: "tablewrap" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "The real app (local-first)"), h("th", {}, "This web demo"))),

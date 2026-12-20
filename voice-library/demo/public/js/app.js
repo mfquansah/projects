@@ -14,6 +14,7 @@ const LOGO = `<svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox=
 <text x="0" y="76" textLength="116" lengthAdjust="spacing" font-family="'Sora', system-ui, sans-serif" font-weight="300" font-size="38" fill="#26323C">adaka</text></svg>`;
 
 import { LIVE_DEMO_URL } from "./config.js";
+import { REPO } from "./views.js";
 
 const main = $("#main"), side = $("#side");
 const ctx = { lib: null, index: null, startMeaning: () => Promise.resolve(false) };
@@ -35,6 +36,7 @@ function nav(route) {
       h("a", { href, "aria-current": route === key && !(key === "library" && activeCollection(route)) ? "page" : null }, h("span", { class: "ico" }, icon(18)), label))),
     ctx.lib ? collectionsNav(route) : null,
     h("div", { class: "grow" }),
+    h("a", { class: "ghost gh-link", href: REPO, target: "_blank", rel: "noopener" }, "Explore the full project on GitHub ↗"),
     LIVE_DEMO_URL ? h("a", { class: "primary tryit", href: LIVE_DEMO_URL, rel: "noopener" }, "Try it with your own audio ↗") : null,
     h("p", { class: "privacy" }, h("span", { class: "ico" }, icons.lock(16)), "Fictional sample recordings. Searches run in your browser and aren't stored."));
 }

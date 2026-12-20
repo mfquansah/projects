@@ -210,3 +210,9 @@ a.tryit { display: inline-block; text-align: center; text-decoration: none; marg
 .cards .n { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cards .t { font: 400 21px/1.2 var(--serif); }
 .cards .s { font-size: 13px; color: var(--muted); }
+
+/* pointers to the full project */
+.fullapp { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 22px 22px; margin: 28px 0; }
+.fullapp h2 { margin-top: 18px; }
+a.gh-link { display: block; text-align: center; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); margin: 4px 0 10px; }
+a.gh-link:hover { border-color: var(--accent); }
