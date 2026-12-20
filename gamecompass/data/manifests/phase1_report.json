@@ -1,0 +1,949 @@
+{
+ "split": {
+  "train": 4594408,
+  "val": 410182,
+  "test": 690500,
+  "train_users": 1942682,
+  "train_items": 11638,
+  "cat_items": 32131,
+  "train_cutoff": "2017-06-30",
+  "val_end": "2017-09-30",
+  "cf_fit_seconds": 13,
+  "items_with_cf_neighbors": 6105
+ },
+ "model_version": "pp-1-train2017-06-30-seed13",
+ "sample_requests": {
+  "cold_start": [
+   {
+    "title": "Team Fortress 2",
+    "score": 1.0,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 1.0
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 98312
+     }
+    ]
+   },
+   {
+    "title": "Undertale",
+    "score": 0.9800000786781311,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9800000190734863
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 34628
+     }
+    ]
+   },
+   {
+    "title": "DayZ",
+    "score": 0.9750000238418579,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9750000238418579
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 33774
+     }
+    ]
+   },
+   {
+    "title": "Borderlands 2",
+    "score": 0.9900000095367432,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9900000095367432
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 43726
+     }
+    ]
+   },
+   {
+    "title": "Sid Meier's Civilization\u00ae V",
+    "score": 0.9249999523162842,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.925000011920929
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 21462
+     }
+    ]
+   },
+   {
+    "title": "Life is Strange - Episode 1",
+    "score": 0.9600000381469727,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9599999785423279
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 28954
+     }
+    ]
+   },
+   {
+    "title": "Robocraft",
+    "score": 0.9850000143051147,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9850000143051147
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 37644
+     }
+    ]
+   },
+   {
+    "title": "Fallout 4",
+    "score": 0.9649999737739563,
+    "components": {
+     "content": null,
+     "cf": null,
+     "pop": 0.9649999737739563
+    },
+    "reasons": [
+     {
+      "code": "popular_in_training_window",
+      "users": 32056
+     }
+    ]
+   }
+  ],
+  "liked": [
+   {
+    "title": "BattleBlock Theater\u00ae",
+    "score": 0.8609726428985596,
+    "components": {
+     "content": 0.9950124621391296,
+     "cf": null,
+     "pop": 0.4588528573513031
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "co-op"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Portal Stories: Mel",
+    "score": 0.8462642431259155,
+    "components": {
+     "content": 0.9925187230110168,
+     "cf": 0.8125,
+     "pop": 0.4862842857837677
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "atmospheric"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Portal 2",
+      "co_count": 681
+     }
+    ]
+   },
+   {
+    "title": "Borderlands",
+    "score": 0.8272099494934082,
+    "components": {
+     "content": 0.8703241944313049,
+     "cf": 0.7875000238418579,
+     "pop": 0.7905237078666687
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "co-op"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Portal 2",
+      "co_count": 965
+     }
+    ]
+   },
+   {
+    "title": "Polarity",
+    "score": 0.836034893989563,
+    "components": {
+     "content": 0.9900249242782593,
+     "cf": null,
+     "pop": 0.3740648329257965
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "atmospheric"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Magicka",
+    "score": 0.8460100293159485,
+    "components": {
+     "content": 0.9725685715675354,
+     "cf": null,
+     "pop": 0.46633416414260864
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "4 player local",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Never Alone (Kisima Ingitchuna)",
+    "score": 0.8098503947257996,
+    "components": {
+     "content": 0.9351620674133301,
+     "cf": null,
+     "pop": 0.4339151978492737
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "casual"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Rayman\u00ae Legends",
+    "score": 0.8086035251617432,
+    "components": {
+     "content": 0.9501246809959412,
+     "cf": null,
+     "pop": 0.38403990864753723
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "4 player local",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "LEGO\u00ae Star Wars\u2122 - The Complete Saga",
+    "score": 0.7948878407478333,
+    "components": {
+     "content": 0.9301745891571045,
+     "cf": null,
+     "pop": 0.3890274167060852
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "co-op"
+      ]
+     }
+    ]
+   }
+  ],
+  "intent_coop": [
+   {
+    "title": "Pinga Ponga",
+    "score": 0.8801090121269226,
+    "components": {
+     "content": 0.9918256402015686,
+     "cf": null,
+     "pop": 0.5449591279029846
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "Shu's Garden",
+    "score": 0.8467303514480591,
+    "components": {
+     "content": 0.9863760471343994,
+     "cf": null,
+     "pop": 0.42779290676116943
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual",
+       "relaxing"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "Guppy",
+    "score": 0.8297002911567688,
+    "components": {
+     "content": 1.0,
+     "cf": null,
+     "pop": 0.31880107522010803
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual",
+       "relaxing"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "ANIMALITY",
+    "score": 0.8303815126419067,
+    "components": {
+     "content": 0.8583106398582458,
+     "cf": null,
+     "pop": 0.7465940117835999
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "Ball of Wonder",
+    "score": 0.8133515119552612,
+    "components": {
+     "content": 0.9237056970596313,
+     "cf": null,
+     "pop": 0.48228883743286133
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "TMM: Entourage",
+    "score": 0.8119891285896301,
+    "components": {
+     "content": 0.9591280817985535,
+     "cf": null,
+     "pop": 0.37057220935821533
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "Deranged Rabbits",
+    "score": 0.8494550585746765,
+    "components": {
+     "content": 0.9509536623954773,
+     "cf": null,
+     "pop": 0.5449591279029846
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   },
+   {
+    "title": "Microbits K",
+    "score": 0.776566743850708,
+    "components": {
+     "content": 0.9291552901268005,
+     "cf": null,
+     "pop": 0.31880107522010803
+    },
+    "reasons": [
+     {
+      "code": "matches_requested_tags",
+      "tags": [
+       "casual"
+      ]
+     },
+     {
+      "code": "verified_spec",
+      "spec": "Local Co-op"
+     }
+    ]
+   }
+  ],
+  "liked_tactics": [
+   {
+    "title": "Ori and the Blind Forest",
+    "score": 0.9359484314918518,
+    "components": {
+     "content": 0.936117947101593,
+     "cf": 0.9777777791023254,
+     "pop": 0.837837815284729
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Hollow Knight",
+      "shared_tags": [
+       "2d",
+       "action",
+       "adventure"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Invisible, Inc.",
+      "co_count": 86
+     }
+    ]
+   },
+   {
+    "title": "XCOM: Enemy Unknown",
+    "score": 0.9063838720321655,
+    "components": {
+     "content": 0.8746928572654724,
+     "cf": 0.9333333373069763,
+     "pop": 0.9385749101638794
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Invisible, Inc.",
+      "shared_tags": [
+       "action",
+       "difficult",
+       "great soundtrack"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Invisible, Inc.",
+      "co_count": 212
+     }
+    ]
+   },
+   {
+    "title": "Darkest Dungeon\u00ae",
+    "score": 0.897889256477356,
+    "components": {
+     "content": 0.8697788715362549,
+     "cf": 0.9555555582046509,
+     "pop": 0.8476658463478088
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Invisible, Inc.",
+      "shared_tags": [
+       "difficult",
+       "indie",
+       "perma death"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Invisible, Inc.",
+      "co_count": 120
+     }
+    ]
+   },
+   {
+    "title": "Transistor",
+    "score": 0.9127117395401001,
+    "components": {
+     "content": 0.8845208883285522,
+     "cf": 1.0,
+     "pop": 0.7936117649078369
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Invisible, Inc.",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "cyberpunk"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Invisible, Inc.",
+      "co_count": 126
+     }
+    ]
+   },
+   {
+    "title": "Rogue Legacy",
+    "score": 0.925312876701355,
+    "components": {
+     "content": 0.9950860142707825,
+     "cf": 0.8888888955116272,
+     "pop": 0.8009827733039856
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Hollow Knight",
+      "shared_tags": [
+       "2d",
+       "action",
+       "adventure"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Invisible, Inc.",
+      "co_count": 75
+     }
+    ]
+   },
+   {
+    "title": "Child of Light",
+    "score": 0.8617936372756958,
+    "components": {
+     "content": 0.9828009605407715,
+     "cf": null,
+     "pop": 0.4987714886665344
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Hollow Knight",
+      "shared_tags": [
+       "2d",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "RONIN",
+    "score": 0.8108108043670654,
+    "components": {
+     "content": 0.9606879353523254,
+     "cf": null,
+     "pop": 0.3611793518066406
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Invisible, Inc.",
+      "shared_tags": [
+       "action",
+       "cyberpunk",
+       "difficult"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The Last Remnant\u2122",
+    "score": 0.8230958580970764,
+    "components": {
+     "content": 0.9508599638938904,
+     "cf": null,
+     "pop": 0.43980345129966736
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Invisible, Inc.",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "difficult"
+      ]
+     }
+    ]
+   }
+  ],
+  "liked_hide": [
+   {
+    "title": "Magicka",
+    "score": 0.8478803038597107,
+    "components": {
+     "content": 0.975062370300293,
+     "cf": null,
+     "pop": 0.46633416414260864
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "4 player local",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Portal",
+    "score": 0.8322943449020386,
+    "components": {
+     "content": 0.9775561094284058,
+     "cf": null,
+     "pop": 0.39650872349739075
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "atmospheric"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Polarity",
+    "score": 0.8385287523269653,
+    "components": {
+     "content": 0.9925187230110168,
+     "cf": null,
+     "pop": 0.3765586018562317
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "atmospheric"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Trine Enchanted Edition",
+    "score": 0.8248130083084106,
+    "components": {
+     "content": 0.9476309418678284,
+     "cf": null,
+     "pop": 0.4563590884208679
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "atmospheric"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Bloody Trapland",
+    "score": 0.8435162305831909,
+    "components": {
+     "content": 0.9975062608718872,
+     "cf": null,
+     "pop": 0.38154613971710205
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "4 player local",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Borderlands",
+    "score": 0.8283911347389221,
+    "components": {
+     "content": 0.8728179335594177,
+     "cf": 0.7875000238418579,
+     "pop": 0.7905237078666687
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "co-op"
+      ]
+     },
+     {
+      "code": "liked_by_overlapping_players",
+      "via": "Portal 2",
+      "co_count": 965
+     }
+    ]
+   },
+   {
+    "title": "LEGO\u00ae Star Wars\u2122 - The Complete Saga",
+    "score": 0.797381579875946,
+    "components": {
+     "content": 0.9326683282852173,
+     "cf": null,
+     "pop": 0.3915211856365204
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Portal 2",
+      "shared_tags": [
+       "action",
+       "adventure",
+       "co-op"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Gang Beasts",
+    "score": 0.8023691177368164,
+    "components": {
+     "content": 0.9052368998527527,
+     "cf": null,
+     "pop": 0.49376559257507324
+    },
+    "reasons": [
+     {
+      "code": "similar_to_liked",
+      "liked": "Overcooked",
+      "shared_tags": [
+       "4 player local",
+       "action",
+       "adventure"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "cf_neighbors": {
+  "Overcooked": [
+   [
+    "Lovers in a Dangerous Spacetime",
+    0.014,
+    16
+   ],
+   [
+    "Her Story",
+    0.009,
+    18
+   ],
+   [
+    "Portal 2",
+    0.009,
+    50
+   ],
+   [
+    "FTL: Faster Than Light",
+    0.008,
+    41
+   ],
+   [
+    "Factorio",
+    0.008,
+    31
+   ]
+  ],
+  "Portal 2": [
+   [
+    "Half-Life 2",
+    0.093,
+    2147
+   ],
+   [
+    "Half-Life 2: Episode One",
+    0.073,
+    649
+   ],
+   [
+    "Borderlands 2",
+    0.069,
+    2597
+   ],
+   [
+    "Saints Row: The Third",
+    0.067,
+    1439
+   ],
+   [
+    "Team Fortress 2",
+    0.067,
+    3808
+   ]
+  ],
+  "Hollow Knight": [
+   [
+    "Salt and Sanctuary",
+    0.022,
+    51
+   ],
+   [
+    "Ori and the Blind Forest",
+    0.022,
+    106
+   ],
+   [
+    "Axiom Verge",
+    0.021,
+    47
+   ],
+   [
+    "Owlboy",
+    0.02,
+    44
+   ],
+   [
+    "Shovel Knight: Treasure Trove",
+    0.02,
+    72
+   ]
+  ],
+  "Invisible, Inc.": [
+   [
+    "Mark of the Ninja",
+    0.037,
+    105
+   ],
+   [
+    "XCOM: Enemy Unknown",
+    0.036,
+    212
+   ],
+   [
+    "Shadowrun: Hong Kong - Extended Edition",
+    0.033,
+    64
+   ],
+   [
+    "XCOM\u00ae 2",
+    0.032,
+    143
+   ],
+   [
+    "Transistor",
+    0.029,
+    126
+   ]
+  ],
+  "Stardew Valley": []
+ },
+ "mean_latency_s_20_runs_warm": 0.016
+}

@@ -1,0 +1,68 @@
+{
+  "generated": "2026-12-20T12:04:41.564645Z",
+  "sources": {
+    "games": {
+      "file": "steam_games.json.gz",
+      "sha256": "717f4653a26585fec8f463f59311a654127c2ed66b07b9f78b4c0ce64961c740",
+      "bytes": 2740516,
+      "url": "https://cseweb.ucsd.edu/~wckang/steam_games.json.gz"
+    },
+    "reviews": {
+      "file": "steam_reviews.json.gz",
+      "sha256": "40c6343deedf488689987749c5f8435233da48c163fbaa2a7766c215d584bc61",
+      "bytes": 1338063248,
+      "url": "https://cseweb.ucsd.edu/~wckang/steam_reviews.json.gz"
+    }
+  },
+  "catalog": {
+    "rows": 32132,
+    "missing_field_counts": {
+      "title": 2049,
+      "release_date": 2066,
+      "genres": 3282,
+      "developer": 3298,
+      "publisher": 8051,
+      "specs": 669,
+      "id": 2,
+      "tags": 162
+    },
+    "multiplayer_spec_counts": {
+      "Multi-player": 8198,
+      "Online Multi-Player": 2370,
+      "Cross-Platform Multiplayer": 2550,
+      "Local Co-op": 743,
+      "Local Multi-Player": 1237,
+      "Co-op": 4280,
+      "Online Co-op": 998
+    }
+  },
+  "reviews": {
+    "rows": 7793069,
+    "parse_errors": 0,
+    "distinct_pseudonymous_users": 2567538,
+    "distinct_items": 15474,
+    "rows_joined_to_catalog": 7793069,
+    "join_rate": 1.0,
+    "date_min": "2010-10-15",
+    "date_max": "2018-01-05",
+    "missing_date": 0,
+    "missing_hours": 26537,
+    "duplicate_user_item_rows": 903341,
+    "rows_per_year": {
+      "2010": 13087,
+      "2011": 74884,
+      "2012": 102842,
+      "2013": 329471,
+      "2014": 1183330,
+      "2015": 1578037,
+      "2016": 2039537,
+      "2017": 2420588,
+      "2018": 51293
+    }
+  },
+  "candidate_positive_signal": {
+    "definition": "review exists AND hours >= 2.0 AND item in catalog",
+    "users": 2321716,
+    "items": 14169
+  }
+}
