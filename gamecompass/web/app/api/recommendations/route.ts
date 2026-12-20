@@ -5,7 +5,7 @@ import { Recommender } from "@/lib/recommend/engine";
 import type { RecRequest } from "@/lib/recommend/types";
 
 let rec: Recommender | null = null;
-const get = () => (rec ??= new Recommender(JSON.parse(readFileSync(join(process.cwd(), "public/data/model.json"), "utf8"))));
+const get = () => (rec ??= new Recommender(JSON.parse(readFileSync(join(process.cwd(), process.env.NEXT_PUBLIC_DATASET === "steam" ? "public/data/model.json" : "public/data-public/model.json"), "utf8"))));
 const strs = (v: unknown, max: number): string[] | null => Array.isArray(v) && v.length <= max && v.every((x) => typeof x === "string" && x.length <= 60) ? (v as string[]) : null;
 
 /** POST /api/recommendations: same engine as the in-browser UI. Bounded input; no profile identifiers accepted. */

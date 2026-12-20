@@ -12,13 +12,14 @@ import { gameNight } from "@/lib/recommend/gamenight";
 import { reasonLine } from "@/lib/text";
 import type { Recommendation, RecRequest } from "@/lib/recommend/types";
 
-const CHIPS = ["Something relaxing", "A puzzle game", "Something to play with friends", "Strategy"];
+const ALL_CHIPS = ["Something relaxing", "A puzzle game", "Something to play with friends", "Strategy", "A shooter", "Role-playing"];
 
 export default function Home() {
   const { rec, error } = useRecommender(); const p = useProfile(); const [draft, setDraft] = useState("");
   useEffect(() => setDraft(p.intent), [p.intent]);
   const vocab = useMemo(() => new Set(rec?.model.vocab ?? []), [rec]);
   const intent = useMemo(() => parseIntent(p.intent, vocab), [p.intent, vocab]);
+  const CHIPS = useMemo(() => (rec ? ALL_CHIPS.filter((c) => parseIntent(c, vocab).matched.length > 0).slice(0, 4) : ALL_CHIPS.slice(0, 4)), [rec, vocab]);
   const tags = intent.tags.filter((t) => !p.removedTags.includes(t));
   const filtered = p.removedTags.length > 0;
   const base: RecRequest = useMemo(() => ({ liked: p.liked, hidden: p.hidden, intent_tags: tags, any_specs: intent.anySpecs, required_specs: intent.requiredSpecs }), [p.liked, p.hidden, tags.join("|"), intent.anySpecs.join("|"), intent.requiredSpecs.join("|")]); // eslint-disable-line
@@ -29,9 +30,9 @@ export default function Home() {
   const different = useMemo<Recommendation[]>(() => (rec && (p.liked.length || tags.length) ? rec.recommend({ ...base, seen: [...shown, ...because.flatMap((x) => x.recs.map((r) => r.game_id))], limit: 3, mmr_lambda: 0.25, cold_slots: 0 }) : []), [rec, sig, because]); // eslint-disable-line
   const requestId = useMemo(() => Math.random().toString(36).slice(2, 10), [sig]);
   useEffect(() => { if (rec) actions.log({ type: "recommendation_requested", surface: "home", request_id: requestId, model_version: rec.model.model_version }); }, [requestId, rec]);
-  const night = useMemo(() => (rec ? gameNight(rec, { players: 4, where: "local", style: "coop", hidden: p.hidden, limit: 3 }) : null), [rec, p.hidden.join("|")]); // eslint-disable-line
+  const night = useMemo(() => { if (!rec) return null; const a = gameNight(rec, { players: 4, where: "local", style: "coop", hidden: p.hidden, limit: 3 }); return a.confirmed.length ? { r: a, where: "in one room" } : { r: gameNight(rec, { players: 4, where: "either", style: "coop", hidden: p.hidden, limit: 3 }), where: "anywhere" }; }, [rec, p.hidden.join("|")]); // eslint-disable-line
   const g = (id: string) => rec!.model.games[rec!.index(id)!];
-  const cold = main[0]?.mode === "popularity_fallback";
+  const cold = main[0]?.mode === "popularity_fallback"; const notab = rec?.model.meta?.popularity === "notability";
   const hero = main[0];
 
   return (
@@ -53,8 +54,8 @@ export default function Home() {
             <p className="font-semibold">What I understood {filtered && <span className="font-normal text-muted">(edited)</span>}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {p.surprise && <span className="rounded-full bg-raised px-3 py-1">Wider variety (more diversity)</span>}
-              {tags.map((t) => <button key={t} onClick={() => actions.removeTag(t)} aria-label={`Remove tag ${t}`} className="rounded-full bg-raised px-3 py-1 hover:line-through">{t} ✕</button>)}
-              {intent.anySpecs.length > 0 && <span className="rounded-full bg-raised px-3 py-1">Must list: {intent.anySpecs.slice(0, 3).join(" / ")}{intent.anySpecs.length > 3 ? "…" : ""} (confirmed in source)</span>}
+              {tags.map((t) => <button key={t} onClick={() => actions.removeTag(t)} aria-label={`Remove tag ${t}`} className="rounded-full bg-raised px-3 py-1 hover:line-through">{t.replace(/_/g, " ")} ✕</button>)}
+              {intent.anySpecs.length > 0 && <span className="rounded-full bg-raised px-3 py-1">Must list: {intent.anySpecs.slice(0, 3).join(" / ")}{intent.anySpecs.length > 3 ? "…" : ""} (recorded in {rec?.model.meta?.listing_noun ?? "source"})</span>}
               {!tags.length && !intent.anySpecs.length && !p.surprise && <span className="text-muted">Nothing usable yet.</span>}
             </div>
             {p.liked.length > 0 && tags.length > 0 && <p className="mt-2 text-muted">Your likes also steer these results, so a game can appear because of them even if it doesn’t match every tag.</p>}
@@ -66,12 +67,12 @@ export default function Home() {
         {!rec && !error && <p className="mt-10 text-muted">Loading the catalog…</p>}
 
         {rec && hero && (<>
-          {cold && <p className="mt-10 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]"><strong>Start here.</strong> These are popular in the historical data and not personalised. Like a few games, or describe a mood above, and the list will change.</p>}
+          {cold && <p className="mt-10 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]"><strong>Start here.</strong> {notab ? "These are widely documented on Wikipedia. That is not personalised and not a measure of how many people play them." : "These are popular in the historical data and not personalised."} Like a few games, or describe a mood above, and the list will change.</p>}
           {main.length === 0 && <p className="mt-10">No games match. Remove a filter above.</p>}
           <section className="mt-10 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2 fade-in" key={hero.game_id} aria-label="Top pick">
             <Link href={`/game/${hero.game_id}`} aria-label={`Open ${g(hero.game_id).title}`}><GameArt id={hero.game_id} genre={g(hero.game_id).genres[0]} className="h-64 w-full md:h-full" /></Link>
             <div className="flex flex-col gap-3 p-8">
-              <p className="text-xs font-semibold uppercase tracking-[.12em] text-lav">{cold ? "Popular in the data" : "Top pick for you right now"}</p>
+              <p className="text-xs font-semibold uppercase tracking-[.12em] text-lav">{cold ? (notab ? "Widely documented" : "Popular in the data") : "Top pick for you right now"}</p>
               <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl"><Link href={`/game/${hero.game_id}`} className="hover:underline">{g(hero.game_id).title}</Link></h2>
               <p className="text-muted">{g(hero.game_id).genres.slice(0, 3).join(" · ")}{g(hero.game_id).release ? ` · ${g(hero.game_id).release!.slice(0, 4)}` : ""}</p>
               <Modes g={g(hero.game_id)} />
@@ -81,7 +82,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="mt-14" aria-labelledby="foryou"><h2 id="foryou" className="font-display text-3xl font-bold">{cold ? "Popular right now in the data" : "Recommended for you"}</h2>
+          <section className="mt-14" aria-labelledby="foryou"><h2 id="foryou" className="font-display text-3xl font-bold">{cold ? (notab ? "Widely documented games" : "Popular right now in the data") : "Recommended for you"}</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{main.slice(1, 9).map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_for_you" compact tags={tags} />)}</div></section>
 
           {because.filter((b) => b.recs.length).map((b) => (
@@ -91,20 +92,20 @@ export default function Home() {
           {different.length > 0 && (<section className="mt-14" aria-labelledby="diff"><h2 id="diff" className="font-display text-3xl font-bold">Discover something different</h2>
             <p className="text-muted">Re-ranked for variety: still related to your taste, but less similar to the picks above.</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-3">{different.map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_different" compact />)}</div></section>)}
-          {night && night.confirmed.length > 0 && (
+          {night && night.r.confirmed.length > 0 && (
             <section className="-mx-6 mt-16 bg-[#1b1326] px-6 py-12" aria-label="Game Night">
               <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-2">
                 <div><p className="text-xs font-semibold uppercase tracking-[.12em] text-[#f0b07a]">Games for a night with friends</p>
                   <h2 className="mt-2 font-display text-4xl font-bold leading-tight">Good games. Better together.</h2>
                   <p className="mt-3 text-[#cbbbd9]">Tell us who is playing and where. We only call a game a match when the store listing says it fits, and we say what we can’t confirm.</p>
                   <Link href="/game-night" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-[#f0b07a] px-6 font-semibold text-[#1b1326]">Plan a Game Night →</Link></div>
-                <ul className="space-y-3">{night.confirmed.map((r) => { const gg = g(r.game_id); return (<li key={r.game_id}><Link href={`/game/${gg.id}`} className="flex overflow-hidden rounded-2xl border border-[#4a3568] bg-[#261a35] hover:bg-[#31224a]"><GameArt id={gg.id} genre={gg.genres[0]} className="h-20 w-28 shrink-0" /><span className="p-3"><span className="block font-display text-lg font-bold">{gg.title}</span><span className="text-sm text-[#f7cfa6]">✓ Same-room co-op listed on the store page</span></span></Link></li>); })}
-                  <li className="text-sm text-[#cbbbd9]">Example for 4 players in one room, co-op.</li></ul>
+                <ul className="space-y-3">{night.r.confirmed.map((r) => { const gg = g(r.game_id); return (<li key={r.game_id}><Link href={`/game/${gg.id}`} className="flex overflow-hidden rounded-2xl border border-[#4a3568] bg-[#261a35] hover:bg-[#31224a]"><GameArt id={gg.id} genre={gg.genres[0]} className="h-20 w-28 shrink-0" /><span className="p-3"><span className="block font-display text-lg font-bold">{gg.title}</span><span className="text-sm text-[#f7cfa6]">✓ Co-op {rec.model.meta?.evidence_phrase ?? "listed on the store page"}</span></span></Link></li>); })}
+                  <li className="text-sm text-[#cbbbd9]">Example for 4 players {night.where}, co-op.</li></ul>
               </div>
             </section>)}
         </>)}
       </main>
-      <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical, no player availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games. <Link href="/behind" className="underline">Behind the recommendations</Link></div></footer>
+      <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: {rec?.model.meta?.dataset === "wikidata" ? "Wikidata structured data (CC0), retrieved 2026-12-20; no play data" : "UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical"}, no availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games. <Link href="/behind" className="underline">Behind the recommendations</Link></div></footer>
     </>
   );
 }

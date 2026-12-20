@@ -57,3 +57,11 @@ Implemented in `web/lib/recommend/gamenight.ts` (TypeScript only; the Python eng
 - **Group ranking.** Per-person content fit (optional tag picks), blended 0.5 x mean + 0.5 x minimum, then 0.8 x that rank + 0.2 x popularity rank, MMR lambda 0.8. Hard filters are applied first and never traded for taste.
 - **No-match flow** lists the most common exclusion reasons and offers only relaxations that would actually produce matches.
 - On the 1,500-game subset (4 players, one room, co-op): 895 list or tag multiplayer, 209 same-room, 184 co-op; 87 confirmed and 97 partly confirmed. Not evaluated offline: there is no labeled group data.
+
+## Public catalog (Wikidata)
+Built by `recommender/wikidata_catalog.py` and `recommender/export_public.py` from a Wikidata snapshot (CC0), 1,224 games.
+- **Content-only.** No play data, so no collaborative component. "Popularity" is replaced by Wikipedia sitelink notability, labelled as documentation breadth, not play.
+- **Untuned weights** (content 0.45, popularity 0.15). **Not evaluated offline**: the Steam results do not transfer.
+- **Game Night** gains real ESRB filtering (958 of 1,224 rated; the strictest value is used when records conflict, 11 games). Same-room (8 games) and online (2) modes are sparsely recorded, so results there are thin by design. Unknown is never a match.
+- Platforms are shown as recorded compatibility, not cloud or service availability.
+- Switch: `NEXT_PUBLIC_DATASET=steam` uses the private local Steam model.

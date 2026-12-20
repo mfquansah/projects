@@ -42,7 +42,8 @@ export default function Detail() {
             <div><h2 className="font-display text-2xl font-bold">Tags in the source data</h2>
               <ul className="mt-3 flex flex-wrap gap-2">{g.tags.slice(0, 14).map((t) => <li key={t} className="rounded-full bg-raised px-3 py-1 text-[15px]">{t}</li>)}</ul>
               <h3 className="mt-6 text-xs font-semibold uppercase tracking-[.1em] text-muted">Source</h3>
-              <p className="text-[15px] text-muted">UCSD Steam Video Game and Bundle Data, record {g.id}. {g.url && <a className="underline" href={g.url} target="_blank" rel="noreferrer noopener">Store page recorded in the dataset (may have changed)</a>}</p></div>
+              <p className="text-[15px] text-muted">{rec!.model.meta?.dataset === "wikidata" ? <>Wikidata record {g.id} (structured data, CC0; community-maintained). {g.url && <a className="underline" href={g.url} target="_blank" rel="noreferrer noopener">View the Wikidata record</a>}</> : <>UCSD Steam Video Game and Bundle Data, record {g.id}. {g.url && <a className="underline" href={g.url} target="_blank" rel="noreferrer noopener">Store page recorded in the dataset (may have changed)</a>}</>}</p>
+              {g.platforms && g.platforms.length > 0 && <p className="mt-2 text-[15px] text-muted">Platforms recorded: {g.platforms.slice(0, 8).join(", ")}. This is platform compatibility, not cloud or service availability.</p>}</div>
             <div><h2 className="font-display text-2xl font-bold">Why recommended?</h2>
               {why ? (<div className="mt-3 rounded-2xl border border-line bg-surface p-5"><p className="text-lav">✦ {reasonLine(why.reasons)}</p>
                 {allReasonLines(why.reasons).map((l) => <p key={l} className="mt-2 text-[15px] text-muted">{l}</p>)}

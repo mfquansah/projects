@@ -3,18 +3,21 @@ import Link from "next/link";
 import { GameArt } from "./GameArt";
 import { ActionBar } from "./Actions";
 import { reasonLine, verifiedModes } from "@/lib/text";
+import { getMeta } from "@/lib/useRecommender";
 import type { Game, Recommendation } from "@/lib/recommend/types";
 import type { Profile } from "@/lib/store";
 
 export function TagNote({ g, tags }: { g: Game; tags: string[] }) {
   if (!tags.length) return null;
-  const has = new Set([...g.tags, ...g.genres].map((t) => t.toLowerCase()));
-  const miss = tags.filter((t) => !has.has(t));
-  return miss.length === tags.length ? <p className="text-sm text-warn">Not tagged {tags.join(" or ")} in the source. Shown because of your likes.</p> : null;
+  const sl = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_");
+  const has = new Set([...g.tags, ...g.genres].map(sl));
+  const miss = tags.filter((t) => !has.has(sl(t)));
+  return miss.length === tags.length ? <p className="text-sm text-warn">Not tagged {tags.map((t) => t.replace(/_/g, " ")).join(" or ")} in the source. Shown because of your likes.</p> : null;
 }
 export function Modes({ g }: { g: Game }) {
   const m = verifiedModes(g);
-  return (<p className="text-sm text-muted">{m.length ? m.map((x) => `✓ ${x}`).join("  ·  ") : "Play modes not listed in source"}<span className="block text-xs opacity-80">Player count and ratings: not in source data</span></p>);
+  const meta = getMeta(); const rated = meta.has_ratings ? (g.esrb?.length ? `Rated ${g.esrb.join(" / ")} (ESRB, ${meta.evidence_phrase})` : "Rating: not recorded") : null;
+  return (<p className="text-sm text-muted">{m.length ? m.map((x) => `✓ ${x}`).join("  ·  ") : "Play modes not listed in source"}{rated && <span className="block">{rated}</span>}<span className="block text-xs opacity-80">{meta.has_ratings ? "Player count: not in source data" : "Player count and ratings: not in source data"}</span></p>);
 }
 export function GameCard({ g, rec, p, surface, compact = false, tags = [] }: { g: Game; rec: Recommendation; p: Profile; surface: string; compact?: boolean; tags?: string[] }) {
   const ctx = { surface, request_id: undefined, rank: rec.rank, model_version: rec.model_version };

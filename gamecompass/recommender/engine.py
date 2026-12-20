@@ -45,9 +45,16 @@ def load_catalog(path):
 
 class Popularity:
     """score = log(1 + distinct positive users) over the TRAIN window only."""
+    reason_code = "popular_in_training_window"
     def __init__(self, user, item, n_items):
         self.users = np.bincount(item, minlength=n_items)   # interactions already deduped per (user,item)
         self.score = np.log1p(self.users).astype(np.float32)
+
+class NotabilityPopularity(Popularity):
+    """Public catalog has NO play data. Uses a catalog-provided measure (Wikipedia sitelink count), labelled as notability, never as popularity."""
+    reason_code = "documented_notability"
+    def __init__(self, sitelinks):
+        self.users = np.asarray(sitelinks, dtype=np.int64); self.score = np.log1p(self.users).astype(np.float32)
 
 class ItemItemCF:
     """Sparse item-item cosine on a binary user x item matrix with co-occurrence support + shrinkage; top-K per item."""
@@ -202,7 +209,7 @@ class Recommender:
     def _reasons(self, i, r, liked_ix, content, cf_av, mode):
         c = self.cat; out = []
         if mode == "popularity_fallback":
-            return [{"code": "popular_in_training_window", "users": int(self.pop.users[i])}]
+            return [{"code": self.pop.reason_code, "users": int(self.pop.users[i])}]
         if liked_ix:
             sims = (c.X[i] @ c.X[liked_ix].T).toarray().ravel(); j = int(np.argmax(sims))
             if sims[j] > 0:
@@ -213,7 +220,8 @@ class Recommender:
                 m = np.nonzero(self.cf.nbr[g] == i)[0]
                 if len(m): out.append({"code": "liked_by_overlapping_players", "via": c.games[g]["title"],
                                        "co_count": int(self.cf.support[g][m[0]])}); break
-        hit = sorted(c.tagsets[i] & set(t.lower() for t in r.intent_tags))
+        want = {re.sub(r"\W+", "_", t.lower()) for t in r.intent_tags}
+        hit = sorted(t for t in c.tagsets[i] if re.sub(r"\W+", "_", t) in want)
         if hit: out.append({"code": "matches_requested_tags", "tags": hit})
         for s in r.required_specs + r.any_specs:
             if s in c.specs[i]: out.append({"code": "verified_spec", "spec": s})

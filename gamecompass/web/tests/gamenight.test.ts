@@ -49,3 +49,25 @@ describe("Game Night", () => {
     const c = r.funnel.map((f) => f.count); for (let k = 1; k < c.length; k++) expect(c[k]).toBeLessThanOrEqual(c[k - 1]);
   });
 });
+
+describe("Game Night with recorded ESRB ratings (synthetic)", () => {
+  const rated = (id: string, esrb?: string[]) => ({ ...(G.find((x) => x.id === id) as any), esrb });
+  const m2: Model = { ...model, meta: { dataset: "wikidata", source_name: "x", popularity: "notability", has_collaborative: false, has_ratings: true, listing_noun: "Wikidata record", evidence_phrase: "recorded in Wikidata", banner: "", record_label: "" },
+    games: [rated("0", ["E"]), rated("1"), rated("2", ["E10+"]), rated("3", ["T", "M"]), rated("4"), rated("5"), rated("6", ["M"]), rated("7"), rated("8", ["E"])].map(({ v, ...x }: any) => x as Game) };
+  const rec2 = new Recommender(m2);
+  it("age limit keeps only games whose recorded ratings all pass; unrated games are left out", () => {
+    const r = gameNight(rec2, { players: 4, where: "either", style: "coop", age: "E10" });
+    expect(ids([...r.confirmed, ...r.partial])).toEqual(["0", "2", "8"]);       // 6 is M, 3 has a conflicting T/M, 1/7 have no rating
+  });
+  it("conflicting recorded ratings are judged by the strictest", () => { const r = gameNight(rec2, { players: 4, where: "local", style: "coop", age: "T", allowCommunity: true }); expect(ids([...r.confirmed, ...r.partial])).not.toContain("3"); });
+  it("rating requirement produces a rating funnel step and an 'ignore age' relaxation only when it helps", () => {
+    const r = gameNight(rec2, { players: 4, where: "local", style: "coop", age: "E" });
+    expect(r.funnel.some((f) => /Rated Everyone/.test(f.label))).toBe(true);
+    expect(r.relaxations.map((x) => x.id)).toContain("age"); expect(r.relaxations.find((x) => x.id === "age")!.would_match).toBeGreaterThan([...r.confirmed, ...r.partial].length);
+  });
+  it("shows the recorded rating on cards, or says it is not recorded", () => {
+    const r = gameNight(rec2, { players: 4, where: "either", style: "either" }); const all = [...r.confirmed, ...r.partial];
+    expect(all.find((x) => x.game_id === "0")!.evidence.find((e) => e.label === "Content rating")!.detail).toMatch(/E \(ESRB\), recorded in Wikidata/);
+    expect(all.find((x) => x.game_id === "7")!.evidence.find((e) => e.label === "Content rating")!.tier).toBe("none");
+  });
+});

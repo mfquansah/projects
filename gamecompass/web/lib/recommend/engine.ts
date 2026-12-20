@@ -140,13 +140,13 @@ export class Recommender {
   }
   private reasons(i: number, r: RecRequest, likedIx: number[], cfAv: boolean[], mode: string): Reason[] {
     const m = this.model, out: Reason[] = [];
-    if (mode === "popularity_fallback") return [{ code: "popular_in_training_window", users: m.games[i].train_users }];
+    if (mode === "popularity_fallback") return [{ code: m.meta?.popularity === "notability" ? "documented_notability" : "popular_in_training_window", users: m.games[i].train_users }];
     if (likedIx.length) {
       let j = 0, best = -1; likedIx.forEach((l, k) => { const s = this.cos(i, l); if (s > best) { best = s; j = k; } });
       if (best > 0) { const lj = likedIx[j]; out.push({ code: "similar_to_liked", liked: m.games[lj].title, shared_tags: [...this.tagsets[i]].filter((t) => this.tagsets[lj].has(t)).sort().slice(0, 3) }); }
     }
     if (cfAv[i]) for (const g of likedIx) { const k = m.cf.nbr[g].indexOf(i); if (k >= 0) { out.push({ code: "liked_by_overlapping_players", via: m.games[g].title, co_count: m.cf.support[g][k] }); break; } }
-    const want = new Set((r.intent_tags ?? []).map((t) => t.toLowerCase())); const hit = [...this.tagsets[i]].filter((t) => want.has(t)).sort();
+    const want = new Set((r.intent_tags ?? []).map((t) => slug(t))); const hit = [...this.tagsets[i]].filter((t) => want.has(slug(t))).sort();
     if (hit.length) out.push({ code: "matches_requested_tags", tags: hit });
     for (const s of [...(r.required_specs ?? []), ...(r.any_specs ?? [])]) if (this.specs[i].has(s)) out.push({ code: "verified_spec", spec: s });
     return out;

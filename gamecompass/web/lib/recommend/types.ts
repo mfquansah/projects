@@ -2,9 +2,14 @@ export type SparseVec = [number, number][];
 export interface Game {
   id: string; title: string; release: string | null; genres: string[]; tags: string[]; specs: string[];
   url: string | null; developer: string | null; train_users: number;
+  esrb?: string[]; pegi?: string[]; platforms?: string[];
+}
+export interface Meta {
+  dataset: string; source_name: string; retrieved?: string; popularity: "historical" | "notability"; has_collaborative: boolean; has_ratings: boolean;
+  listing_noun: string; evidence_phrase: string; banner: string; record_label: string;
 }
 export interface Model {
-  model_version: string;
+  model_version: string; meta?: Meta;
   config: { weights: { content: number; cf: number; pop: number }; mmr_lambda: number; cold_slots: number; cold_threshold: number; candidate_pool: number; limit: number };
   vocab: string[]; games: Game[]; vecs: SparseVec[]; pop: number[];
   cf: { nbr: number[][]; sim: number[][]; support: number[][] };
@@ -17,6 +22,7 @@ export interface RecRequest {
 }
 export type Reason =
   | { code: "popular_in_training_window"; users: number }
+  | { code: "documented_notability"; users: number }
   | { code: "similar_to_liked"; liked: string; shared_tags: string[] }
   | { code: "liked_by_overlapping_players"; via: string; co_count: number }
   | { code: "matches_requested_tags"; tags: string[] }

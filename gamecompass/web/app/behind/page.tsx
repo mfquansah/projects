@@ -6,6 +6,7 @@ import { TradeoffChart } from "@/components/Trade";
 import { Inspector } from "@/components/Inspector";
 import { useRecommender } from "@/lib/useRecommender";
 import { R, findings, rowsFor, f3, pct } from "@/lib/findings";
+import W from "@/lib/wikidata_coverage.json";
 
 const COHORTS: [string, string][] = [["returning", "Returning (5+ prior)"], ["sparse", "Sparse (1 to 4 prior)"], ["new", "New (no history)"], ["item_cold", "Cold items (≤5 train users)"]];
 const Sec = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (<section id={id} className="mt-16"><h2 className="font-display text-3xl font-bold">{title}</h2><div className="mt-4 space-y-4 text-[17px] text-muted">{children}</div></section>);
@@ -23,7 +24,7 @@ export default function Behind() {
         <h1 className="mt-2 font-display text-4xl font-bold leading-[1.05] sm:text-6xl">Behind the recommendations</h1>
         <p className="mt-5 max-w-3xl text-xl text-muted">I wanted to explore what game discovery could look like for people who don’t necessarily identify as gamers. GameCompass takes real game data and a player’s preferences, context and feedback to recommend relevant options. Behind the experience is a reusable personalization service that makes the ranking decisions measurable and explainable.</p>
         <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-[15px] text-muted"><b className="text-warm">Disclosure.</b> Independent prototype built with generative AI under my direction. Catalog and historical interaction sources are documented below. This is not an Amazon Luna product or a live cloud-gaming service. Offline recommendation results do not establish online customer or business impact.</p>
-        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2 text-sm">{[["pipeline", "Pipeline"], ["data", "Data"], ["results", "Results"], ["coldstart", "Cold start"], ["inspect", "Inspect a request"], ["service", "Shared service"], ["experiment", "Experiment plan"], ["limits", "Limits"]].map(([h, l]) => <a key={h} href={`#${h}`} className="rounded-full border border-line px-3 py-1 hover:bg-raised">{l}</a>)}</nav>
+        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2 text-sm">{[["pipeline", "Pipeline"], ["data", "Data"], ["public", "Public catalog"], ["results", "Results"], ["coldstart", "Cold start"], ["inspect", "Inspect a request"], ["service", "Shared service"], ["experiment", "Experiment plan"], ["limits", "Limits"]].map(([h, l]) => <a key={h} href={`#${h}`} className="rounded-full border border-line px-3 py-1 hover:bg-raised">{l}</a>)}</nav>
 
         <Sec id="pipeline" title="The pipeline in four steps">
           <div className="grid gap-4 sm:grid-cols-2">{[["01 · Retrieve", "Pull a few hundred plausible games from three sources: content similarity (TF-IDF over title, tags, genres and play modes), item-item collaborative similarity from historical play, and historical popularity. A gap in one source doesn’t empty the list."], ["02 · Rank", "Blend the sources with rank-based, bounded scores and validation-tuned weights. Hard constraints (hidden games, required play modes) are applied first and are never traded for a higher score."], ["03 · Diversify", "Maximal marginal relevance re-orders the shortlist so it isn’t five of the same thing."], ["04 · Explain", "Reasons come from the signal that actually contributed: shared tags with a liked game, co-play evidence with a count, a requested tag, or a listed play mode. No invented “92% match”."]].map(([t, b]) => (<div key={t} className="rounded-2xl border border-line bg-surface p-5"><h3 className="font-display text-xl font-bold text-warm">{t}</h3><p className="mt-2 text-[16px]">{b}</p></div>))}</div>
@@ -38,7 +39,18 @@ export default function Behind() {
             <li>Checksums: games <code className="break-all text-xs">{d.sha_games.slice(0, 16)}…</code>, reviews <code className="break-all text-xs">{d.sha_reviews.slice(0, 16)}…</code> (SHA-256).</li></ul>
         </Sec>
 
-        <Sec id="results" title="What the offline evaluation found">
+        <Sec id="public" title="The public catalog: Wikidata, and what it cannot do">
+          <p>The Steam research data has no stated redistribution license, so it can’t power a public site. The public build uses a separate catalog from <b className="text-warm">Wikidata</b> (structured facts are CC0), fetched on {W.retrieved} with documented, rate-limited queries: video games that have a Steam application ID, the {W.candidates.toLocaleString()} best documented, of which {W.kept_with_english_label.toLocaleString()} have an English label. No images, article text or third-party assets are used.</p>
+          <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-[15px] text-warm"><caption className="mb-2 text-left text-sm text-muted">Field coverage across the {W.kept_with_english_label.toLocaleString()} public-catalog games. Missing means unknown, never “no”.</caption>
+            <thead className="text-xs uppercase tracking-[.08em] text-muted"><tr><th className="py-2 pr-3">Field</th><th className="pr-3">Games</th><th>Share</th></tr></thead>
+            <tbody>{([["Genre", W.coverage.genre], ["Release date", W.coverage.release_date], ["Single-player recorded", W.coverage.single_player], ["Multiplayer or co-op recorded", W.coverage.multiplayer_or_coop], ["Co-op recorded", W.coverage.co_op], ["Same-room play recorded", W.coverage.same_room_listed], ["Online play recorded", W.coverage.online_listed], ["ESRB rating recorded", W.coverage.esrb], ["PEGI rating recorded", W.coverage.pegi]] as [string, number][]).map(([l, v]) => (<tr key={l} className="border-t border-line"><td className="py-2 pr-3">{l}</td><td className="pr-3">{v.toLocaleString()}</td><td>{pct(v / W.kept_with_english_label, 0)}</td></tr>))}</tbody></table></div>
+          <ul className="list-disc space-y-1 pl-6"><li>This is a <b className="text-warm">content-only</b> recommender. There are no play or review records for these games, so there is no collaborative signal and no popularity. For cold starts it shows games ordered by Wikipedia sitelink count, labelled as “widely documented”, which is not a measure of how many people play them.</li>
+            <li>The hybrid weights are the brief’s untuned initial hypotheses. <b className="text-warm">The public model has not been evaluated offline</b>, because there is no behavioural data to evaluate it on. The results below are for the Steam research data and are not claims about this catalog.</li>
+            <li>Game Night uses recorded ESRB ratings for the age filter and leaves out games with no recorded rating. Wikidata is community-maintained, so ratings are guidance: check them before you play. Same-room play is recorded for very few games, so expect short lists.</li>
+            <li>Platforms are compatibility metadata, not cloud or service availability. Player counts and session lengths are not in Wikidata.</li></ul>
+        </Sec>
+
+        <Sec id="results" title="What the offline evaluation found (Steam research data, run locally)">
           <ul className="space-y-2 text-warm">{F.map((f) => <li key={f.id} className="rounded-xl border border-line bg-surface p-3 text-[16px]">{f.text}</li>)}</ul>
           <div role="tablist" aria-label="Cohort" className="flex flex-wrap gap-2 pt-2">{COHORTS.map(([k, l]) => (<button key={k} role="tab" aria-selected={cohort === k} onClick={() => setCohort(k)} className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${cohort === k ? "border-violet bg-violet text-ground" : "border-line hover:bg-raised"}`}>{l}</button>))}</div>
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[15px] text-warm"><caption className="mb-2 text-left text-sm text-muted">Test window, K=10. {rows[0].users.toLocaleString()} sampled users of {c.eligible_users[cohort as keyof typeof c.eligible_users].toLocaleString()} eligible (deterministic sample, seed {R.protocol.seed}). Intervals are 95% user-bootstrap.</caption>
@@ -55,8 +67,8 @@ export default function Behind() {
         </Sec>
 
         <Sec id="inspect" title="Inspect a request">
-          <p>This runs the real engine in your browser on a 1,500-game subset. Change the inputs and watch every stage change.</p>
-          {rec ? <Inspector rec={rec} /> : <p className="rounded-2xl border border-line bg-surface p-4 text-[15px]">The interactive inspector needs the local model file (<code>web/public/data/model.json</code>), which is not published because the source data has no stated redistribution license.</p>}
+          <p>This runs the real engine in your browser on {rec ? `the ${rec.model.meta?.source_name} catalog (${rec.model.games.length.toLocaleString()} games)` : "the loaded catalog"}. Change the inputs and watch every stage change. {rec?.model.meta?.dataset === "wikidata" ? "The public catalog has no collaborative component, so that stage is empty here." : ""}</p>
+          {rec ? <Inspector rec={rec} /> : <p className="rounded-2xl border border-line bg-surface p-4 text-[15px]">The interactive inspector needs the local model file (<code>web/public/data/model.json</code>), which is generated by <code>recommender/export_public.py</code>.</p>}
         </Sec>
 
         <Sec id="service" title="One service, several surfaces">

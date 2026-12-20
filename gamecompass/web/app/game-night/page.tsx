@@ -9,7 +9,7 @@ import { gameNight, type GroupResult, type Style, type Where } from "@/lib/recom
 
 const TASTES = ["puzzle", "funny", "relaxing", "strategy", "shooter", "racing", "platformer", "building", "horror", "adventure", "rpg", "sports"];
 const ICON = { listed: "✓", community: "~", none: "?" } as const;
-const TIER = { listed: "Listed on the store page", community: "Community tag (weaker evidence)", none: "Not in the source data" } as const;
+const TIER = (phrase: string) => ({ listed: phrase[0].toUpperCase() + phrase.slice(1), community: "Community tag (weaker evidence)", none: "Not in the source data" }) as const;
 
 function Seg<T extends string>({ legend, hint, value, set, opts }: { legend: string; hint?: string; value: T; set: (v: T) => void; opts: [T, string][] }) {
   return (
@@ -23,8 +23,10 @@ function Seg<T extends string>({ legend, hint, value, set, opts }: { legend: str
 
 export default function GameNight() {
   const { rec } = useRecommender(); const p = useProfile();
-  const [players, setPlayers] = useState(4); const [where, setWhere] = useState<Where>("local"); const [style, setStyle] = useState<Style>("coop");
+  const [players, setPlayers] = useState(4); const [where, setWhere] = useState<Where>("either"); const [style, setStyle] = useState<Style>("coop");
   const [age, setAge] = useState<"any" | "E" | "E10" | "T">("any"); const [people, setPeople] = useState<string[][]>([]); const [open, setOpen] = useState(false); const [allowCommunity, setAllowCommunity] = useState(true);
+  const meta = rec?.model.meta; const noun = meta?.listing_noun ?? "store listing", phrase = meta?.evidence_phrase ?? "listed on the store page", wd = meta?.dataset === "wikidata";
+  useEffect(() => { if (rec && !wd) setWhere("local"); }, [rec, wd]);   // Wikidata records same-room play for very few games, so it starts at "Either"
   const n = Math.min(players, 6); const ppl = Array.from({ length: n }, (_, i) => people[i] ?? []);
   const vocab = useMemo(() => new Set(rec?.model.vocab ?? []), [rec]); const tastes = TASTES.filter((t) => vocab.has(`t:${t}`) || vocab.has(`g:${t}`) || !rec);
   const res = useMemo(() => (rec ? gameNight(rec, { players, where, style, age, allowCommunity, hidden: p.hidden, participants: open ? ppl.map((tags) => ({ tags })) : [], limit: 12 }) : null), [rec, players, where, style, age, allowCommunity, p.hidden.join("|"), open, JSON.stringify(ppl)]); // eslint-disable-line
@@ -39,7 +41,7 @@ export default function GameNight() {
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="text-xs font-semibold uppercase tracking-[.1em] text-[#cbbbd9]">{g.genres.slice(0, 2).join(" · ")}</p>
           <h3 className="font-display text-2xl font-bold leading-tight"><Link href={`/game/${g.id}`} className="hover:underline">{g.title}</Link></h3>
-          <ul className="space-y-1 text-[15px]">{r.evidence.map((e) => (<li key={e.label} className={e.tier === "none" ? "text-[#cbbbd9]" : "text-[#f7cfa6]"}><span aria-hidden>{ICON[e.tier]}</span> <span className="sr-only">{TIER[e.tier]}: </span>{e.label}: {e.detail}</li>))}</ul>
+          <ul className="space-y-1 text-[15px]">{r.evidence.map((e) => (<li key={e.label} className={e.tier === "none" ? "text-[#cbbbd9]" : "text-[#f7cfa6]"}><span aria-hidden>{ICON[e.tier]}</span> <span className="sr-only">{TIER(phrase)[e.tier]}: </span>{e.label}: {e.detail}</li>))}</ul>
           {r.match.length > 0 && <p className="text-sm text-[#cbbbd9]">{r.match.map((m) => `Person ${m.person}: ${m.tags.length ? m.tags.join(", ") : "no tag match"}`).join(" · ")}</p>}
           <button type="button" onClick={() => actions.hide(g.id, { surface: "game_night", rank: r.rank, model_version: rec!.model.model_version })} className="mt-auto self-start rounded-full border border-[#4a3568] px-4 py-2 text-sm text-[#cbbbd9] hover:bg-[#31224a]">Not for us</button>
         </div>
@@ -59,9 +61,9 @@ export default function GameNight() {
               <button aria-label="Fewer players" onClick={() => setPlayers((x) => Math.max(2, x - 1))} className="h-11 w-11 rounded-full border border-[#4a3568] text-xl hover:bg-[#31224a]">−</button>
               <output aria-live="polite" aria-labelledby="pl" className="min-w-8 text-center font-display text-3xl font-bold">{players}</output>
               <button aria-label="More players" onClick={() => setPlayers((x) => Math.min(8, x + 1))} className="h-11 w-11 rounded-full border border-[#4a3568] text-xl hover:bg-[#31224a]">+</button></div>
-            <Seg legend="Where are you playing?" hint="Same room means the store page lists local or split-screen play." value={where} set={setWhere} opts={[["local", "In one room"], ["online", "Online"], ["either", "Either"]]} />
-            <Seg legend="How do you like to play?" hint="Co-op is listed on store pages. Competitive is only a community tag, so it is never shown as confirmed." value={style} set={setStyle} opts={[["coop", "Cooperative"], ["competitive", "Competitive"], ["either", "Either"]]} />
-            <Seg legend="Content and age" hint="Ratings aren’t in this data. Choosing one returns no matches by design; we won’t guess." value={age} set={setAge} opts={[["any", "Any rating"], ["E", "Everyone"], ["E10", "Up to 10+"], ["T", "Up to Teen"]]} />
+            <Seg legend="Where are you playing?" hint={`Same room means the ${noun} lists local or split-screen play.${wd ? " Wikidata records this for very few games, so expect short lists." : ""}`} value={where} set={setWhere} opts={[["local", "In one room"], ["online", "Online"], ["either", "Either"]]} />
+            <Seg legend="How do you like to play?" hint={`Co-op is recorded in the ${noun}. Competitive is only a tag or community-labelled, so it is never shown as confirmed.`} value={style} set={setStyle} opts={[["coop", "Cooperative"], ["competitive", "Competitive"], ["either", "Either"]]} />
+            <Seg legend="Content and age" hint={meta?.has_ratings ? "Uses ESRB ratings recorded in Wikidata. Games with no recorded rating are left out, and we never guess from genre or art." : "Ratings aren’t in this data. Choosing one returns no matches by design; we won’t guess."} value={age} set={setAge} opts={[["any", "Any rating"], ["E", "Everyone"], ["E10", "Up to 10+"], ["T", "Up to Teen"]]} />
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-6 rounded-full border border-[#4a3568] px-4 py-2 text-[15px] hover:bg-[#31224a]">{open ? "Hide" : "Add"} what each person likes (optional)</button>
             {open && <div className="mt-4 space-y-4">{ppl.map((sel, i) => (
               <fieldset key={i}><legend className="text-sm font-semibold text-[#f7cfa6]">Person {i + 1}</legend>
@@ -80,11 +82,11 @@ export default function GameNight() {
                   <p className="mt-2 text-[#cbbbd9]">{Object.keys(res.excluded).length ? `Most common reasons games were left out: ${Object.entries(res.excluded).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join("; ")}.` : "We would rather show nothing than guess."}</p>
                   {res.relaxations.length ? (<><p className="mt-4 font-semibold">You could:</p><div className="mt-2 flex flex-wrap gap-2">{res.relaxations.map((x) => (<button key={x.id} onClick={() => relax(x.id)} className="min-h-11 rounded-full bg-[#f0b07a] px-5 py-2 font-semibold text-[#1b1326]">{x.label} ({x.would_match} games)</button>))}</div></>) : <p className="mt-4 text-[#cbbbd9]">Try changing the number of players or where you are playing.</p>}
                 </div>) : (<>
-                {res.confirmed.length > 0 && (<section className="mt-6"><h2 className="font-display text-3xl font-bold">{res.totals.confirmed} {res.totals.confirmed === 1 ? "game" : "games"} confirmed by the store listing</h2>
-                  <p className="text-[#cbbbd9]">Every requirement you set is listed on the game’s store page. Player limits and ratings are not in the source, so check them before you play.{res.totals.confirmed > res.confirmed.length ? ` Showing the top ${res.confirmed.length}.` : ""}</p>
+                {res.confirmed.length > 0 && (<section className="mt-6"><h2 className="font-display text-3xl font-bold">{res.totals.confirmed} {res.totals.confirmed === 1 ? "game" : "games"} confirmed by the {noun}</h2>
+                  <p className="text-[#cbbbd9]">Every requirement you set is {phrase}. Player limits are not in the source{meta?.has_ratings ? "" : ", and neither are ratings"}, so check them before you play.{res.totals.confirmed > res.confirmed.length ? ` Showing the top ${res.confirmed.length}.` : ""}</p>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">{res.confirmed.map((r) => <Card key={r.game_id} r={r} />)}</div></section>)}
                 {res.partial.length > 0 && (<section className="mt-10"><h2 className="font-display text-3xl font-bold">{res.totals.partial} partly confirmed</h2>
-                  <p className="text-[#cbbbd9]">Nothing here contradicts your requirements, but some of the evidence is a community tag rather than a store listing. Treat these as likely, not certain.{res.totals.partial > res.partial.length ? ` Showing the top ${res.partial.length}.` : ""}</p>
+                  <p className="text-[#cbbbd9]">Nothing here contradicts your requirements, but some of the evidence is a tag rather than a {noun}. Treat these as likely, not certain.{res.totals.partial > res.partial.length ? ` Showing the top ${res.partial.length}.` : ""}</p>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">{res.partial.map((r) => <Card key={r.game_id} r={r} />)}</div></section>)}
               </>)}
             </>)}
