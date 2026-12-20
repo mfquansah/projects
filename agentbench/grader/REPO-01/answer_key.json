@@ -1,0 +1,7 @@
+{"entrypoint": {"file": "service/app.py", "symbol": "handle_request"},
+ "flow": [{"file": "service/app.py", "symbol": "handle_request"},
+          {"file": "service/router.py", "symbol": "parse_request"},
+          {"file": "service/queries.py", "symbol": "run_metric"},
+          {"file": "service/formatters.py", "symbol": "to_json"}],
+ "live_modules": ["service/app.py", "service/router.py", "service/queries.py", "service/formatters.py", "service/config.py"],
+ "decoys": [{"file": "service/legacy.py", "symbol": "handle_request_v1"}]}

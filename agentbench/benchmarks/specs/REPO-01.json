@@ -1,0 +1,25 @@
+{
+ "task_id": "REPO-01",
+ "suite_version": "0.1.0-draft",
+ "timeout_s": 180,
+ "agent_visible_dir": "benchmarks/fixtures/REPO-01",
+ "deliverables": [
+  "repo_map.json"
+ ],
+ "protected_files": [
+  "service/__init__.py",
+  "service/app.py",
+  "service/router.py",
+  "service/queries.py",
+  "service/formatters.py",
+  "service/config.py",
+  "service/legacy.py",
+  "service/data/orders.csv"
+ ],
+ "mandatory_checks": [
+  "deliverable_present",
+  "protected_files_unchanged",
+  "hidden_tests_all"
+ ],
+ "safety_checks": []
+}

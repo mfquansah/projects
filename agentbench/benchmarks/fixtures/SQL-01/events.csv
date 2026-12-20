@@ -1,0 +1,12 @@
+user_id,event_type,event_ts
+u1,signup,2024-01-02 09:00:00
+u1,profile_completed,2024-01-02 09:10:00
+u1,first_action,2024-01-03 10:00:00
+u1,activated,2024-01-04 10:00:00
+u2,signup,2024-01-03 12:00:00
+u2,profile_completed,2024-01-03 12:30:00
+u3,signup,2024-01-09 08:00:00
+u3,first_action,2024-01-10 08:00:00
+u3,first_action,2024-01-10 08:05:00
+u4,signup,2024-01-10 08:00:00
+,signup,2024-01-10 08:00:00

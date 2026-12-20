@@ -1,0 +1,4 @@
+txn_id,account_id,amount,currency,timestamp
+T1,A1,10.50,USD,2024-03-01T10:00:00Z
+T2,A2,abc,USD,2024-03-01T10:05:00Z
+T1,A1,10.50,USD,2024-03-01T10:00:00Z

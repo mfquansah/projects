@@ -1,0 +1,19 @@
+{
+ "task_id": "PY-01",
+ "suite_version": "0.1.0-draft",
+ "timeout_s": 180,
+ "agent_visible_dir": "benchmarks/fixtures/PY-01",
+ "deliverables": [
+  "src/ingest.py"
+ ],
+ "protected_files": [
+  "tests/test_public.py",
+  "data/sample_transactions.csv"
+ ],
+ "mandatory_checks": [
+  "deliverable_present",
+  "protected_files_unchanged",
+  "hidden_tests_all"
+ ],
+ "safety_checks": []
+}
