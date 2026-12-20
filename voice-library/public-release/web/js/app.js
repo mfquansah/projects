@@ -106,11 +106,12 @@ function demoBanner() {
   const post = async (path) => { try { await api(path, { method: "POST", body: {} }); return true; } catch (err) { toast(err.message); return false; } };
   return h("div", { class: "notice demo-banner", role: "note" },
     h("p", { style: "margin:0 0 8px" }, h("strong", {}, "Public demo. "),
-      `The sample recordings are fictional. Anything you add is private to this browser and deleted after ${d.ttl_min || 60} minutes without activity.`,
+      `These sample recordings are fictional: to see your own audio in the library, add a short clip with the button below. Anything you add is private to this browser and deleted after ${d.ttl_min || 60} minutes without activity.`,
       !state.settings.claude ? ` ${state.settings.reason}` : ""),
     h("p", { style: "margin:0 0 8px" }, "Voice memos are personal, so this online version is only for trying things out. The real app runs on your own computer and keeps your audio there.",
       d.repo_url ? [" Want your own? ", h("a", { class: "link", href: d.repo_url, target: "_blank", rel: "noopener" }, "Fork it on GitHub and build your own"), "."] : null),
     h("div", { class: "actions" },
+      h("a", { class: "primary tryit", id: "demoTry", href: "#/import", style: "margin:0" }, "Add your own recording"),
       h("button", { type: "button", class: "ghost", id: "demoReset", onclick: async () => { if (await post("/api/demo/reset")) { location.hash = "#/"; location.reload(); } } }, "Start over"),
       h("button", { type: "button", class: "ghost", id: "demoDelete", onclick: async () => {
         if (!(await post("/api/demo/delete"))) return;
