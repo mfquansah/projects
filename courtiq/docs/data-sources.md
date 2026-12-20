@@ -16,7 +16,7 @@ Status: **Phase 0 — local evaluation only. Public redistribution is NOT cleare
 |---|---|
 | License of the repository | Apache-2.0 (`LICENSE` in the repo). This covers the author's code/compilation. |
 | Does that license the underlying game data? | **No — not established.** The records originate from NBA endpoints; the NBA's own terms govern them. Per the brief, a software license is not assumed to cover underlying data. |
-| NBA terms of use reviewed? | **Not yet.** The terms page could not be fetched from this environment (host not allowed by the network policy). |
+| NBA terms of use reviewed? | **Not yet.** The environment network policy now allows www.nba.com, but the site returns 403 Access Denied to automated clients, so the terms must be read and confirmed by the owner. Not circumvented. |
 | Public display / derived metrics permitted? | **Unknown.** |
 | Attribution requirements | Unknown for upstream; credit the dataset author regardless. |
 
