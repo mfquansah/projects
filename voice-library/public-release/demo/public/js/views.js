@@ -13,11 +13,6 @@ export const EXAMPLES = [
   "What did I say about teaching my children Twi?",
 ];
 
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode: fine */ } },
-};
-
 // ---------- search runner (shared by Library and Search) ----------
 export async function runSearch(ctx, q, allowed = null) {
   const t0 = performance.now();
@@ -50,9 +45,11 @@ const prefs = { topic: null, month: null, sort: "newest" };
 export function libraryView(ctx, params) {
   const tag = params.get("tag");
   const recs = ctx.lib.recordings;
-  const banner = store.get("kasa-demo-banner") === "1" ? null : h("div", { class: "banner", role: "note" },
-    h("span", {}, icons.info(16)), h("p", {}, h("strong", {}, "Sample library. "), "Every recording here is fictional: scripts written for this demo and spoken by synthetic voices. Nothing is yours, and nothing is saved."),
-    h("button", { type: "button", class: "ghost icon-btn", "aria-label": "Dismiss this notice", onclick: (e) => { store.set("kasa-demo-banner", "1"); e.currentTarget.closest(".banner").remove(); } }, icons.x(14)));
+  const banner = h("div", { class: "banner", role: "note" },
+    h("span", {}, icons.info(16)),
+    h("p", {}, h("strong", {}, "This is a demo. "), "Kasa Adaka is a searchable library for voice memos. Every recording here is fictional: scripts written for this demo and spoken by synthetic voices. Nothing is yours, and nothing is saved. Voice memos are personal, so the real app runs on your own computer and keeps your audio there. ",
+      h("a", { class: "link", href: "#/about" }, "About the project"), " · ",
+      h("a", { class: "link", href: REPO, target: "_blank", rel: "noopener" }, "Fork it on GitHub and build your own"), "."));
   const sb = searchBox(ctx);
   const listBox = h("div", {});
   const topics = [...new Set(recs.map((r) => r.topic))];
@@ -269,7 +266,7 @@ export function aboutView() {
     h("h2", {}, "Privacy: what is processed where"),
     h("ul", {}, [
       "Your searches are processed in your browser. The search model is served from this site and runs on your device; your query text is not sent to any AI service and is not stored by the demo.",
-      "The demo has no accounts, no uploads, no cookies and no analytics. It remembers only whether you dismissed the sample-library notice, in your browser's local storage.",
+      "The demo has no accounts, no uploads, no cookies and no analytics. It remembers nothing about you.",
       "The page is hosted on Vercel, which, like any web host, keeps ordinary request logs (such as IP address and the files requested). Those are the host's, not the demo's.",
       "No personal recordings are used anywhere in this demo.",
     ].map((t) => h("li", {}, t))),

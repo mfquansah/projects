@@ -46,7 +46,7 @@ try {
   const first = await p.locator(".rows .row .row-meta span:nth-child(2)").first().textContent();
   check(/min/.test(first), "longest first shows a long recording first");
   await p.selectOption("select[aria-label=Sort]", "newest");
-  await p.click(".banner button"); check(await p.locator(".banner").count() === 0, "banner can be dismissed");
+  check(/This is a demo/.test(await p.textContent(".banner")) && await p.locator(".banner a[href*='github.com/mfquansah/kasa-adaka']").count() === 1, "library page says it is a demo and links to GitHub");
   await p.goto(base + "#/?tag=solar"); await p.waitForSelector(".rows .row");
   const tagged = await p.locator(".rows .row").count();
   check(tagged >= 2 && tagged < 11, `tag filter via link (${tagged})`);

@@ -28,7 +28,7 @@ It is separate from the original app (everything else in this repository). Nothi
 ## Privacy: what is processed where
 
 - Searches are processed in the browser. The model and its runtime are static files on this site; **query text is not sent to any AI service and is not stored.**
-- No accounts, uploads, cookies or analytics. The only thing remembered (in local storage) is whether the sample-library notice was dismissed.
+- No accounts, uploads, cookies or analytics. Nothing about the visitor is remembered.
 - The page is hosted on Vercel, which keeps ordinary request logs like any host.
 - A strict Content-Security-Policy (`vercel.json`) allows only this site's own scripts, media and connections.
 - No personal recordings are used anywhere. `make_public.py` scans the published copy for personal data.
