@@ -91,6 +91,9 @@ class Request:
     weights: dict = None
     use_cf: bool = True
     candidate_pool: int = 200
+    pop_min_support: int = 0                           # popularity treated as UNAVAILABLE (not zero) below this many train users
+    cold_slots: int = 0                                # last N slots reserved for content-matched new/low-support titles
+    cold_threshold: int = 5
     universe: object = None                            # optional precomputed boolean eligibility mask (as-of universe)
 
 def rank_pct(x, mask):
@@ -155,22 +158,29 @@ class Recommender:
         if has_f: pool[topn(cf, ok & cf_av)] = True
         if not (has_c or has_f): mode = "popularity_fallback"
         pool[topn(self.pop.score, ok)] = True                      # popularity retrieval source (low weight)
-        comp = {"content": pool & has_c, "cf": pool & cf_av, "pop": pool}
+        popav = pool & (self.pop.users >= r.pop_min_support) if (r.pop_min_support and mode == "personalized") else pool
+        comp = {"content": pool & has_c, "cf": pool & cf_av, "pop": popav}
         # bounded rank transform WITHIN the retrieved pool (never raw scores across components)
-        s_c = rank_pct(content, comp["content"]); s_f = rank_pct(cf, comp["cf"]); s_p = rank_pct(self.pop.score, pool)
+        s_c = rank_pct(content, comp["content"]); s_f = rank_pct(cf, comp["cf"]); s_p = rank_pct(self.pop.score, comp["pop"])
         total = np.zeros(c.n, np.float32); wsum = np.zeros(c.n, np.float32)
         for name, s in (("content", s_c), ("cf", s_f), ("pop", s_p)):
             if mode == "popularity_fallback" and name != "pop": continue
             total += W[name] * s * comp[name]; wsum += W[name] * comp[name]
         score = np.where(wsum > 0, total / np.maximum(wsum, 1e-9), 0).astype(np.float32); score[~pool] = -1
         top = np.lexsort((np.arange(c.n), -score))[: r.candidate_pool]; top = top[score[top] >= 0]
-        chosen = self._mmr(top, score, r.mmr_lambda, r.limit)
+        n_cold = r.cold_slots if (mode == "personalized" and has_c) else 0
+        chosen = self._mmr(top, score, r.mmr_lambda, r.limit - n_cold)
+        cold_ids = set()
+        if n_cold:
+            m = ok & (content > 0) & (self.pop.users <= r.cold_threshold); m[chosen] = False
+            extra = topn(content, m)[:n_cold]; chosen = chosen + [int(i) for i in extra]; cold_ids = set(int(i) for i in extra)
+            for i in extra: s_c[i] = rank_pct(content, comp["content"] | m)[i]
         out = []
         for rank, i in enumerate(chosen, 1):
             out.append({"game_id": c.ids[i], "title": c.games[i]["title"], "rank": rank, "score": float(score[i]),
                         "components": {"content": float(s_c[i]) if (comp["content"][i]) else None,
-                                       "cf": float(s_f[i]) if comp["cf"][i] else None, "pop": float(s_p[i])},
-                        "reasons": self._reasons(i, r, liked_ix, content, cf_av, mode), "mode": mode,
+                                       "cf": float(s_f[i]) if comp["cf"][i] else None, "pop": float(s_p[i]) if comp["pop"][i] else None},
+                        "reasons": self._reasons(i, r, liked_ix, content, cf_av, mode) + ([{"code": "new_title_content_match", "train_users": int(self.pop.users[i])}] if i in cold_ids else []), "mode": mode,
                         "model_version": self.version})
         return out
 

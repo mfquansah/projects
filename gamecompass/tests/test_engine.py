@@ -85,3 +85,14 @@ def test_reasons_match_scores():
     for o in out:
         codes = [r["code"] for r in o["reasons"]]
         assert "liked_by_overlapping_players" in codes if o["components"]["cf"] is not None else True
+
+def test_pop_min_support_marks_pop_unavailable():
+    rec = build(); out = rec.recommend(Request(liked=["0"], pop_min_support=3, limit=8))
+    by = {o["game_id"]: o for o in out}
+    assert by and all(o["components"]["pop"] is None for o in out if rec.pop.users[int(o["game_id"])] < 3)
+
+def test_cold_slots_labelled_and_low_support():
+    rec = build(use_cf=False); out = rec.recommend(Request(liked=["0"], cold_slots=2, cold_threshold=2, limit=5))
+    cold = [o for o in out if any(r["code"] == "new_title_content_match" for r in o["reasons"])]
+    assert len(cold) == 2 and all(rec.pop.users[int(o["game_id"])] <= 2 for o in cold)
+    assert len({o["game_id"] for o in out}) == len(out)
