@@ -37,3 +37,13 @@ Other: catalog coverage@10 across 2,000 returning users: popularity 0.2%, CF 3.0
 - 2,000-user samples per cohort; cohort users are those who reviewed in the window, so they are active reviewers.
 - Test windows use train-only history; no refit on train+validation.
 - The catalog has no player counts or age ratings, so Game Night can verify play mode only.
+
+## Cold-item fix (follow-up)
+The hybrid scored ~0 on cold items because a low-support item's popularity rank counted as a near-zero component. Seven predeclared variants
+were compared on **validation only** (rule: maximise item-cold NDCG@10 provided returning and sparse NDCG@10 keep >= 95% of the unmodified hybrid).
+Treating popularity as unavailable below 5 train users found many more cold items (val item-cold NDCG 0.040) but roughly halved returning/sparse NDCG, so
+it was inadmissible. Chosen: **1 reserved result slot** for the best content-matched low-support title, labelled "new_title_content_match".
+
+Test rerun (same samples; not pristine, since the weakness was first seen on test), NDCG@10 before -> after:
+returning 0.0312 -> 0.0315; sparse 0.0381 -> 0.0380; item-cold 0.000 -> 0.0051 (recall@10 0.0175). Still below the content-only model on cold items (0.011).
+This is a trade-off, not a solution: more cold exposure costs warm relevance. Details: `data/manifests/evaluation_report_v2.json`.
