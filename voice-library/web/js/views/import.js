@@ -32,12 +32,27 @@ const STATE_TEXT = {
 
 export async function importView({ main }) {
   let timer = null, alive = true;
+  const demo = state.settings?.demo ? (state.settings.demo_info || {}) : null;   // public demo: limits, and files must be uploaded
+  const consent = demo ? h("input", { type: "checkbox", id: "demoConsent", onchange: () => paintDrop() }) : null;
   const live = h("div", {});
   const drop = h("section", { class: "drop", "aria-label": "Add recordings" });
   const fileInput = h("input", { type: "file", multiple: true, accept: "audio/*,.m4a,.mp3,.wav,.aac,.caf,.qta", class: "sr", tabindex: "-1", onchange: (e) => start([...e.target.files]) });
   const dirInput = h("input", { type: "file", webkitdirectory: true, class: "sr", tabindex: "-1", onchange: (e) => start([...e.target.files]) });
 
   function paintDrop(text) {
+    const locked = demo && !consent.checked;   // the demo needs a yes to the privacy note before anything is uploaded
+    if (demo) {
+      put(drop, icons.upload(26), h("div", { class: "big-t" }, text || "Drop a short recording here"),
+        h("label", { class: "small", style: "display:flex;gap:8px;align-items:flex-start;max-width:520px;text-align:left" }, consent,
+          h("span", {}, "I understand my audio is processed on this demo server and the transcript text is sent to Anthropic's Claude to write a title. It is deleted after ",
+            `${demo.ttl_min} minutes without activity, or when I press “Delete my data now”.`)),
+        h("div", { class: "btns" },
+          h("button", { type: "button", class: "primary", disabled: locked, onclick: () => fileInput.click() }, "Choose files")),
+        h("p", { class: "small", style: "max-width:460px;margin:0" },
+          `.m4a, .mp3 or .wav. Up to ${demo.max_files} files at a time, ${demo.max_mb} MB and ${Math.round(demo.max_seconds / 60 * 10) / 10} minutes each, ${demo.max_uploads} uploads per session. Don't upload anything you wouldn't want a stranger to hear: use a short, harmless clip.`),
+        fileInput);
+      return;
+    }
     put(drop, icons.upload(26), h("div", { class: "big-t" }, text || "Drop audio files or a folder here"),
       h("div", { class: "btns" },
         h("button", { type: "button", class: "primary", onclick: () => fileInput.click() }, "Choose files"),
@@ -160,12 +175,21 @@ export async function importView({ main }) {
     h("p", { class: "small", style: "margin:0" }, "Tip: dragging straight out of the Voice Memos app doesn't work in a browser. Drag the recordings into a Finder folder first and import that folder here, or use the Voice Memos option above once macOS gives this app access."));
 
   main.append(h("div", { class: "col", style: "gap:28px" },
-    h("header", { style: "display:flex;flex-direction:column;gap:8px" }, h("h1", { class: "h1" }, "Import"),
-      h("p", { class: "muted", style: "margin:0" }, "Add voice notes you already have. Each one is transcribed, titled and sorted into a collection, then checked for sounds like a baby laughing.")),
-    drop, dropNote, local, live, reportBox));
+    h("header", { style: "display:flex;flex-direction:column;gap:8px" }, h("h1", { class: "h1" }, demo ? "Try it with your own audio" : "Import"),
+      h("p", { class: "muted", style: "margin:0" }, demo
+        ? "Add a short recording. It is transcribed, titled and sorted into a collection, then checked for sounds, and you can search it alongside the samples. The free server is small, so a minute of audio can take a minute or more."
+        : "Add voice notes you already have. Each one is transcribed, titled and sorted into a collection, then checked for sounds like a baby laughing.")),
+    drop, dropNote, demo ? null : local, live, reportBox));
 
   function start(files) {
     say("");
+    if (demo) {
+      if (!consent.checked) { say("Please tick the box about how your audio is handled first."); return; }
+      files = files.filter((f) => AUDIO.test(f.name));
+      if (files.length > demo.max_files) { say(`The demo takes up to ${demo.max_files} files at a time. Please pick fewer.`); return; }
+      const big = files.find((f) => f.size > demo.max_mb * 1024 * 1024);
+      if (big) { say(`${big.name} is larger than ${demo.max_mb} MB, which is the limit in the demo.`); return; }
+    }
     if (!files.length) {
       say("Nothing came through. Browsers can't receive files dragged straight out of Voice Memos. Use “Import” under Voice Memos below, or drag the recordings into a Finder folder first and drop that folder here.");
       return;
@@ -183,7 +207,7 @@ export async function importView({ main }) {
       if (xhr.status >= 200 && xhr.status < 300) { paintDrop(); poll(body.job_id, body.rejected || []); }
       else paintDrop(body.detail || "That upload didn't work. Please try again.");
     };
-    xhr.onerror = () => paintDrop("The upload failed. Is the app still running?");
+    xhr.onerror = () => paintDrop(demo ? "The upload failed. The demo server may be waking up or busy: please try again in a minute." : "The upload failed. Is the app still running?");
     xhr.send(fd);
   }
 
@@ -195,7 +219,7 @@ export async function importView({ main }) {
     else if (f.state === "removed") status = h("span", { class: "muted" }, "Skipped: you deleted this recording earlier");
     else if (f.state === "error") status = h("span", {}, f.error || "Something went wrong");
     else if (f.state === "transcribing") status = h("div", {}, `Transcribing · ${f.pct}%`, h("div", { class: "mini" }, h("div", { style: `width:${f.pct}%` })));
-    else status = h("span", { class: "muted" }, STATE_TEXT[f.state] || f.state);
+    else status = h("span", { class: "muted" }, demo && f.state === "queued" ? "Waiting in line (the free demo server handles one recording at a time)" : (STATE_TEXT[f.state] || f.state));
     return h("div", { class: "frow" }, h("div", { class: "fname" }, f.name), h("div", { class: `fstate${f.state === "error" ? " err" : ""}` }, status));
   }
 
@@ -230,8 +254,8 @@ export async function importView({ main }) {
     } catch (err) { live.replaceChildren(h("div", { class: "sysnote" }, err.message)); }
   }
 
-  loadSources();
-  if (SHOW_SYNC_PANEL) paintSync();
+  if (!demo) loadSources();
+  if (SHOW_SYNC_PANEL && !demo) paintSync();
   // coming back to this screen: show the latest import (and keep following it if it's still running)
   try { const r = await api("/api/import/latest"); if (r.job) poll(r.job.id); } catch (_) { /* no import manager: nothing to show */ }
   return () => { alive = false; clearTimeout(timer); };

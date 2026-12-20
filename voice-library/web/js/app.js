@@ -1,5 +1,5 @@
 // Starts the app: sidebar, routing between screens, and the "Claude isn't connected" notice.
-import { $, h, api, bus, shared, put, icons } from "./util.js";
+import { $, h, api, bus, shared, put, icons, toast } from "./util.js";
 import { state, refreshHome, refreshSync, ago } from "./core.js";
 import { library, collection } from "./views/library.js";
 import { allRecordings } from "./views/list.js";
@@ -94,8 +94,29 @@ function renderSide() {
       h("a", { href: "#/attention", class: `attn${home && home.attention_count ? "" : " none"}` }, h("span", { class: "dot", "aria-hidden": "true" }), h("span", {}, "Needs attention"),
         home && home.attention_count ? h("span", { class: "n" }, home.attention_count) : null),
       syncLine(),
-      h("a", { class: "manual-link", href: "/manual", target: "_blank", rel: "noopener" }, "Manual: start, stop, settings ↗"),
-      h("p", { class: "privacy" }, h("span", { class: "ico" }, icons.lock(16)), h("span", {}, "Audio stays on this computer. Transcript text is sent to Claude to write titles and answer questions."))));
+      state.settings?.demo ? null : h("a", { class: "manual-link", href: "/manual", target: "_blank", rel: "noopener" }, "Manual: start, stop, settings ↗"),
+      h("p", { class: "privacy" }, h("span", { class: "ico" }, icons.lock(16)), h("span", {}, state.settings?.demo
+        ? "Demo: your uploads sit in a private copy on this server and are deleted after an hour. Transcript text is sent to Claude to write titles."
+        : "Audio stays on this computer. Transcript text is sent to Claude to write titles and answer questions."))));
+}
+
+// Public demo only: says what this is, what happens to uploads, and lets a visitor reset or delete their data.
+function demoBanner() {
+  const d = state.settings.demo_info || {};
+  const post = async (path) => { try { await api(path, { method: "POST", body: {} }); return true; } catch (err) { toast(err.message); return false; } };
+  return h("div", { class: "notice demo-banner", role: "note" },
+    h("p", { style: "margin:0 0 8px" }, h("strong", {}, "Public demo. "),
+      `The sample recordings are fictional. Anything you add is private to this browser and deleted after ${d.ttl_min || 60} minutes without activity.`,
+      !state.settings.claude ? ` ${state.settings.reason}` : ""),
+    h("div", { class: "actions" },
+      h("button", { type: "button", class: "ghost", id: "demoReset", onclick: async () => { if (await post("/api/demo/reset")) { location.hash = "#/"; location.reload(); } } }, "Start over"),
+      h("button", { type: "button", class: "ghost", id: "demoDelete", onclick: async () => {
+        if (!(await post("/api/demo/delete"))) return;
+        document.body.replaceChildren(h("main", { class: "col", style: "max-width:560px;margin:15vh auto;padding:0 16px", id: "demoGone" },
+          h("h1", { class: "h1" }, "Your data is deleted"),
+          h("p", {}, "Everything you added to this demo, and your private copy of the samples, has been removed from the server."),
+          h("p", {}, h("a", { class: "link", href: "/", onclick: () => { location.hash = "#/"; } }, "Start a new demo session"))));
+      } }, "Delete my data now")));
 }
 
 async function route() {
@@ -106,7 +127,8 @@ async function route() {
   const main = $("#main");
   main.replaceChildren();
   main.className = "main";
-  if (state.settings && !state.settings.claude) {
+  if (state.settings && state.settings.demo) main.append(demoBanner());
+  if (state.settings && !state.settings.claude && !state.settings?.demo) {
     main.append(h("div", { class: "notice" }, `${state.settings.reason}. Titles, summaries and full questions need it, so for now searches are basic.`));
   }
   for (const [rx, name, view] of routes) {
@@ -127,7 +149,9 @@ window.addEventListener("hashchange", route);
 (async () => {
   try { state.settings = await api("/api/settings"); } catch (_) { /* the notice just won't show */ }
   try { await refreshHome(); } catch (_) { /* sidebar renders without counts */ }
-  await refreshSync();
-  setInterval(refreshSync, 15000);   // keeps "Synced 3 min ago" honest while the page is open
+  if (!state.settings?.demo) {
+    await refreshSync();
+    setInterval(refreshSync, 15000);   // keeps "Synced 3 min ago" honest while the page is open
+  }
   route();
 })();
