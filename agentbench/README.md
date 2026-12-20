@@ -45,3 +45,21 @@ Codex is not installed in the dev environment; Claude Code is installed but has 
 - Hidden tests and reference solutions live in this repo; agent workspaces must be built only via `materialize()`.
 - Sealing uses file permissions; when running as root they are not enforced, so the seal is not a security boundary here.
 - In API-key mode any run with unknown cost (including a failed launch) blocks further runs until the owner reviews: the spend cap cannot be verified.
+
+## Dashboard (`web/`)
+
+A static, read-only Next.js export. It reads only `web/public/evidence/export.json`
+(written by `python runner/export.py`) and has no execution endpoint.
+
+```bash
+cd web && npm install
+npm run build        # static site in web/out; with the real export it shows empty states
+npx vitest run       # TS/Python parity + logic tests
+```
+
+- With 0 runs every view shows an explicit empty state. Nothing is simulated.
+- `tests/make_synthetic_fixtures.py` generates synthetic `TEST-` fixtures for the web tests only.
+  Setting `AGENTBENCH_EXPORT_PATH` to one of them renders the UI under a red "SYNTHETIC TEST DATA" banner.
+  Never use it for a deploy.
+- Bars show the min–max of per-task success rates ("range"), not a confidence interval.
+- Not done: Vercel deploy (the Vercel connector failed to connect here) and redaction of published artifacts.
