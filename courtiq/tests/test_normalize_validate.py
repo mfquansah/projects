@@ -18,7 +18,7 @@ def test_overtime_elapsed_and_lengths():
 def _fixture():
     r = lambda n, p, clk, typ, sub, tid, tri, pid, res, sh, sa: dict(
         gameId=1, actionNumber=n, orderNumber=n * 10, period=p, clock=clk, actionType=typ, subType=sub,
-        teamId=tid, teamTricode=tri, personId=pid, shotResult=res, scoreHome=sh, scoreAway=sa,
+        teamId=tid, teamTricode=tri, personId=pid, playerNameI=None, shotResult=res, scoreHome=sh, scoreAway=sa,
         xLegacy=None, yLegacy=None, possession=0, edited="x", shotDistance=None)
     return pd.DataFrame([
         r(1, 1, "PT12M00.00S", "period", "start", None, None, 0, None, 0, 0),

@@ -67,6 +67,7 @@ def normalize_game(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     ev["team_id"] = df.teamId.astype("Int64")
     ev["team_abbr"] = df.teamTricode
     ev["player_id"] = df.personId.where(df.personId > 0).astype("Int64")
+    ev["player_name"] = df.playerNameI.where(df.personId > 0)
     ev["shot_result"] = df.shotResult.map({"Made": "made", "Missed": "missed"})
     is_fg = df.actionType.isin(["2pt", "3pt"])
     is_ft = df.actionType.eq("freethrow")
