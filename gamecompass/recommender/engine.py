@@ -173,7 +173,11 @@ class Recommender:
         cold_ids = set()
         if n_cold:
             m = ok & (content > 0) & (self.pop.users <= r.cold_threshold); m[chosen] = False
-            extra = topn(content, m)[:n_cold]; chosen = chosen + [int(i) for i in extra]; cold_ids = set(int(i) for i in extra)
+            extra = topn(content, m)[:n_cold]
+            if len(extra) < n_cold:                         # no (or too few) cold candidates: give the slot back to the main list
+                chosen = self._mmr(top, score, r.mmr_lambda, r.limit - len(extra))
+                extra = [i for i in extra if i not in chosen]
+            chosen = chosen + [int(i) for i in extra]; cold_ids = set(int(i) for i in extra)
             for i in extra: s_c[i] = rank_pct(content, comp["content"] | m)[i]
         out = []
         for rank, i in enumerate(chosen, 1):
