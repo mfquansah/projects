@@ -1,0 +1,218 @@
+{
+  "game": {
+    "game_id": 22400826,
+    "home_team_id": 1610612760,
+    "home_abbr": "OKC",
+    "away_team_id": 1610612750,
+    "away_abbr": "MIN",
+    "periods": 5,
+    "final_home_score_source": 128,
+    "final_away_score_source": 131,
+    "normalization_version": "0.1.0",
+    "game_date": "20250224"
+  },
+  "counts": {
+    "events": 673,
+    "by_type": {
+      "substitution": 138,
+      "rebound": 125,
+      "2pt": 122,
+      "3pt": 81,
+      "freethrow": 68,
+      "foul": 53,
+      "turnover": 24,
+      "timeout": 17,
+      "steal": 16,
+      "block": 13,
+      "period": 10,
+      "violation": 3,
+      "jumpball": 2,
+      "game": 1
+    },
+    "periods": 5,
+    "first_event": {
+      "event_id": "22400826-0002",
+      "period": "1",
+      "clock_remaining_s": 720.0,
+      "event_type": "period"
+    },
+    "last_event": {
+      "event_id": "22400826-0806",
+      "period": "5",
+      "clock_remaining_s": 0.0,
+      "event_type": "game"
+    }
+  },
+  "missing_rate_canonical": {
+    "game_id": 0.0,
+    "sequence": 0.0,
+    "event_id": 0.0,
+    "source_action_number": 0.0,
+    "period": 0.0,
+    "clock_remaining_s": 0.0,
+    "elapsed_s": 0.0,
+    "event_type": 0.0,
+    "event_subtype": 0.043,
+    "team_id": 0.016,
+    "team_abbr": 0.016,
+    "player_id": 0.071,
+    "shot_result": 0.597,
+    "shot_value": 0.597,
+    "points": 0.783,
+    "home_score_after": 0.0,
+    "away_score_after": 0.0,
+    "x": 0.698,
+    "y": 0.698,
+    "coordinate_system": 0.698,
+    "possession_team_id": 0.004,
+    "possession_id": 1.0,
+    "source_edited_at": 0.0
+  },
+  "capabilities": {
+    "scoring_state": "supported",
+    "player_attribution": "625/673 events have player_id",
+    "shot_coordinates": "203/203 field goals located",
+    "possession_ids": "NOT in source (only possession_team_id indicator)",
+    "substitutions": "138 events (in/out per player); starters not listed -> lineups NOT reliably derivable from this file alone"
+  },
+  "checks": [
+    {
+      "name": "unique_event_ids",
+      "severity": "hard",
+      "passed": true,
+      "detail": "673 events"
+    },
+    {
+      "name": "sequence_contiguous",
+      "severity": "hard",
+      "passed": true,
+      "detail": "sequence 0..n-1"
+    },
+    {
+      "name": "period_monotonic",
+      "severity": "hard",
+      "passed": true,
+      "detail": "periods 1..5"
+    },
+    {
+      "name": "clock_nonincreasing_within_period",
+      "severity": "hard",
+      "passed": true,
+      "detail": "0 violations"
+    },
+    {
+      "name": "clock_in_range_incl_overtime",
+      "severity": "hard",
+      "passed": true,
+      "detail": "0 out of range"
+    },
+    {
+      "name": "elapsed_monotonic_with_sequence",
+      "severity": "hard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scores_nondecreasing",
+      "severity": "hard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "single_side_moves_per_event",
+      "severity": "hard",
+      "passed": true,
+      "detail": "0 events move both sides"
+    },
+    {
+      "name": "score_delta_equals_points_on_every_event",
+      "severity": "hard",
+      "passed": true,
+      "detail": "0 mismatches"
+    },
+    {
+      "name": "scoring_team_matches_score_side",
+      "severity": "hard",
+      "passed": true,
+      "detail": "146 scoring events"
+    },
+    {
+      "name": "recomputed_score_equals_source_score",
+      "severity": "hard",
+      "passed": true,
+      "detail": "cumulative from made FG/FT"
+    },
+    {
+      "name": "game_end_marker_present",
+      "severity": "hard",
+      "passed": true,
+      "detail": "last=game"
+    },
+    {
+      "name": "coords_only_on_field_goals",
+      "severity": "hard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "zero_zero_coords_consistent_with_rim",
+      "severity": "warn",
+      "passed": true,
+      "detail": "5 shots at (0,0), 0 inconsistent with source shotDistance"
+    },
+    {
+      "name": "coords_within_court_extents",
+      "severity": "warn",
+      "passed": true,
+      "detail": "203 located shots; 0 outside x[-250,250] y[-52.5,940] (tenths ft)"
+    },
+    {
+      "name": "coord_units_vs_shotDistance_feet",
+      "severity": "warn",
+      "passed": true,
+      "detail": "n=203 median abs err 0.02 ft, p95 0.05 ft"
+    },
+    {
+      "name": "final_score_matches_stats_nba_feed",
+      "severity": "hard",
+      "passed": true,
+      "detail": "stats feed last SCORE '131 - 128' (visitor-home) vs cdn 131-128"
+    },
+    {
+      "name": "stats_feed_event_count_info",
+      "severity": "info",
+      "passed": true,
+      "detail": "stats feed rows=563 vs cdn rows=673 (feeds differ in granularity)"
+    },
+    {
+      "name": "home_away_matches_shotdetail_HTM_VTM",
+      "severity": "hard",
+      "passed": true,
+      "detail": "shotdetail OKC(H) v MIN(A); inferred OKC(H) v MIN(A)"
+    },
+    {
+      "name": "fga_count_matches_shotdetail",
+      "severity": "warn",
+      "passed": true,
+      "detail": "cdn FGA=203 shotdetail=203"
+    },
+    {
+      "name": "fgm_count_matches_shotdetail",
+      "severity": "warn",
+      "passed": true,
+      "detail": "cdn FGM=89 shotdetail=89"
+    },
+    {
+      "name": "coords_agree_with_shotdetail",
+      "severity": "warn",
+      "passed": true,
+      "detail": "203 joined on event id; exact agreement 1.000"
+    }
+  ],
+  "hard_failures": [],
+  "provenance": {
+    "source_file": "cdnnba_2024.tar.xz",
+    "extracted_csv_sha256": "d80a32d76d0e95e9e7d6463d219162ce66014899e77386414ea854f24beaa133",
+    "normalization_version": "0.1.0"
+  }
+}
