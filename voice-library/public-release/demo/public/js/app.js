@@ -28,7 +28,7 @@ function collectionsNav(route) {
 }
 
 function nav(route) {
-  const items = [["#/", "Library", icons.library, "library"], ["#/search", "Search", icons.search, "search"], ["#/about", "About", icons.info, "about"]];
+  const items = [["#/about", "About", icons.info, "about"], ["#/", "Library", icons.library, "library"], ["#/search", "Search", icons.search, "search"]];
   const brand = h("a", { class: "brand", href: "#/", "aria-label": "Kasa Adaka, home" }); brand.innerHTML = LOGO;
   put(side, brand,
     h("nav", { class: "nav", "aria-label": "Main" }, items.map(([href, label, icon, key]) =>
