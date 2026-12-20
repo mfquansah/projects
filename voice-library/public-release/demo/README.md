@@ -33,30 +33,13 @@ It is separate from the original app (everything else in this repository). Nothi
 - A strict Content-Security-Policy (`vercel.json`) allows only this site's own scripts, media and connections.
 - No personal recordings are used anywhere. `make_public.py` scans the published copy for personal data.
 
-## Evaluation
+## Search quality check (private, not part of the site)
 
-`content/eval-queries.json` holds 35 labeled queries: exact, paraphrase, ambiguous (several recordings could be right) and no-evidence (nothing in the library should match). Each is tagged `dev` (used to choose the similarity cut-off and ranking weight) or `test` (held out).
+`content/eval-queries.json` holds 35 labeled queries (exact, paraphrase, ambiguous, no-evidence), each tagged `dev` or `test`. `node tools/eval.mjs` runs them through the same search code the page uses and prints recall, precision and the misses. It is a regression check while tuning, not a benchmark: the queries were written by the person who wrote the recordings, over only 11 recordings. The site itself no longer has an Evaluation page.
 
 ```bash
-node tools/eval.mjs --write       # runs the real pipeline, writes public/data/eval-results.json
+node tools/eval.mjs               # prints the numbers; --write saves .cache/eval-results.json; --sweep compares similarity cut-offs
 ```
-
-Results for this build (keyword + meaning, 35 queries over 11 recordings and 96 segments):
-
-| Measure | Result |
-|---|---|
-| Recall@3 | 98% |
-| At least one relevant recording in the top 3 | 100% |
-| Precision@3 | 70% |
-| Mean reciprocal rank | 1.00 |
-| The recording most people would mean ranked first | 86% |
-| No-evidence queries correctly returned nothing | 75% (6 of 8) |
-
-Keyword-only search (no model) found a relevant recording in the top 3 for 77% of a 28-query earlier version of the set; the meaning half is what handles paraphrases.
-
-**Read these numbers carefully.** The queries were written by the same person who wrote the recordings, in a library of 11 recordings, so this is a regression test and a sanity check, not an independent benchmark. The two held-out no-evidence failures are real: *"notes about my trip to Japan"* returned the book recommendation and *"plans for my wedding anniversary"* returned a family and a travel recording. Loosely related recordings can still pass the similarity cut-off. They were not used to tune it.
-
-The Evaluation page in the demo shows the stored results and can re-run every query live in the visitor's browser, which also measures real search time on that device. Not yet measured: latency on the deployed site across browsers and phones, and a user test of how quickly people find a target recording.
 
 ## Run it
 
@@ -75,7 +58,7 @@ python3 -m venv .cache/venv && .cache/venv/bin/pip install piper-tts numpy     #
 .cache/venv/bin/python tools/make_audio.py       # speaks every segment, joins them, writes audio + content/timings.json
 node tools/build_data.mjs                        # library.json, embeddings.bin, related recordings
 python3 tools/validate.py                        # audio, timestamps and transcripts must agree
-node tools/eval.mjs --write                      # retrieval evaluation
+node tools/eval.mjs                              # optional: private retrieval check
 ```
 
 ## Tests

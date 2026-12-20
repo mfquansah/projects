@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stem, terms, buildIndex, attachEmbeddings, search, CONFIG } from "../public/js/search.js";
-import { scoreQuery, summarise, percentile } from "../public/js/evaluate.js";
+import { scoreQuery, summarise, percentile } from "../tools/evaluate.mjs";
 
 const lib = {
   recordings: [

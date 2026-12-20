@@ -2,19 +2,19 @@
 //   node tools/eval.mjs                     use public/data (with meaning search if embeddings.bin is there)
 //   node tools/eval.mjs --keyword-only      keyword search only
 //   node tools/eval.mjs --data DIR          read library.json etc. from DIR
-//   node tools/eval.mjs --write             also write DIR/eval-results.json (shown on the Evaluation page)
+//   node tools/eval.mjs --write             also write .cache/eval-results.json (a private dev check; not part of the site)
 //   node tools/eval.mjs --sweep             print dev-set results for several similarity cut-offs (used to choose minSim)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildIndex, attachEmbeddings, search, CONFIG } from "../public/js/search.js";
-import { runEval, breakdown, scoreQuery } from "../public/js/evaluate.js";
+import { runEval, breakdown, scoreQuery } from "./evaluate.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), flag = (n) => args.includes(n), arg = (n, d) => (flag(n) ? args[args.indexOf(n) + 1] : d);
 const dataDir = path.resolve(arg("--data", path.join(root, "public/data")));
 const library = JSON.parse(fs.readFileSync(path.join(dataDir, "library.json"), "utf8"));
-const queries = JSON.parse(fs.readFileSync(path.join(dataDir, "eval-queries.json"), "utf8")).queries;
+const queries = JSON.parse(fs.readFileSync(path.join(root, "content/eval-queries.json"), "utf8")).queries;
 const index = buildIndex(library);
 
 let embed = null;
@@ -66,6 +66,7 @@ for (const r of res.rows.filter((r) => !r.ok)) console.log(`  [${r.id}] ${r.kind
 if (flag("--write")) {
   const doc = { ...res, mode, date: new Date().toISOString().slice(0, 10), queries: queries.length, recordings: library.recordings.length, segments: index.N,
     implementation: `${mode}; BM25 (k1=${CONFIG.k1}, b=${CONFIG.b}) + ${embed ? `${library.embedding.model} embeddings` : "no embeddings"}, reciprocal rank fusion (k=${CONFIG.rrfK}), minCoverage ${CONFIG.minCoverage}, minSim ${CONFIG.minSim}, simWeight ${CONFIG.simWeight}` };
-  fs.writeFileSync(path.join(dataDir, "eval-results.json"), JSON.stringify(doc, null, 1));
-  console.log(`\nWrote ${path.relative(root, path.join(dataDir, "eval-results.json"))}`);
+  fs.mkdirSync(path.join(root, ".cache"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".cache/eval-results.json"), JSON.stringify(doc, null, 1));
+  console.log("\nWrote .cache/eval-results.json");
 }

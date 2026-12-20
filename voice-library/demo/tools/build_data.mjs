@@ -58,5 +58,4 @@ if (!flag("--no-embeddings")) {
 // Related recordings: nearest neighbours by average segment embedding (shared tags when there are no embeddings), at most 3.
 for (const r of library.recordings) r.related = related(index, r.id, 3);
 fs.writeFileSync(path.join(out, "library.json"), JSON.stringify(library));
-fs.copyFileSync(path.join(root, "content/eval-queries.json"), path.join(out, "eval-queries.json"));
 console.log(`Wrote ${recordings.length} recordings, ${index.N} segments${library.embedding ? ", embeddings (" + MODEL + ")" : ", no embeddings"} to ${path.relative(root, out) || "."}`);

@@ -133,3 +133,13 @@ Status: `open` unless noted. Tick items off (and add a decision-log entry) when 
 - [ ] **Evaluation is optimistic** (same author for recordings and queries, tiny library). A user test of "time to find a target recording" is still to do.
 - [ ] **The "Read about the project" link from the brief is not on the About page** because the blog post isn't published yet; add it when it is.
 - [ ] **Repo size**: `demo/` adds about 40 MB (model 23 MB, wasm 10 MB, audio about 4 MB). Regenerating audio adds more to git history; avoid doing it casually.
+
+## M. Live demo (2026-12-20)
+- [ ] **Never run with the real models yet.** Tests used fake transcriber/enricher/embedder. Check on the Space: it builds, cold start time, a real 1 to 2 minute upload end to end (time per stage), a real Claude title, sound tags, a second browser sees an empty sandbox, memory stays under the 16 GB limit with three queued uploads.
+- [ ] **Free CPU is slow.** Whisper small was about 6 s per audio-minute on the owner's Mac; expect several times that on 2 shared vCPUs. If too slow: `DEMO_WHISPER_MODEL=base`, a lower `DEMO_MAX_SECONDS`, or a smaller queue.
+- [ ] **The Claude cap counter lives in the container**, so a restart resets it. Also set a monthly spend limit in the Anthropic console.
+- [ ] **Visitors' audio is on the server for up to an hour** and transcript text goes to Anthropic. The consent box and deletion are required, not optional; don't add logging of content.
+- [ ] **Cookies in an iframe may be blocked.** Link to the direct `*.hf.space` address, not the huggingface.co page.
+- [ ] **Abuse is limited, not prevented** (public upload): size, length, type, rate and queue limits plus deletion. Watch the first week.
+- [ ] **"Try it with your own audio" button is hidden** until `LIVE_DEMO_URL` in `demo/public/js/config.js` is set to the Space address.
+- [ ] **Possible tidy-up:** the evaluation helper moved to `demo/tools/evaluate.mjs`; the static demo no longer publishes eval results.

@@ -119,20 +119,16 @@ try {
   check(await p.locator(".player-card .ghost:visible").count() === 1, "retry button offered");
   await p.close();
 
-  section("About and Evaluation");
+  section("About");
   p = await page();
   await p.goto(base + "#/about"); await p.waitForSelector("h1");
   check(await p.locator("a[href*='github.com/mfquansah/kasa-adaka']").count() >= 1, "links to the source");
   check(await p.locator("a[href='https://michaelquansah.com']").count() >= 1, "links to the portfolio");
   check((await p.textContent("body")).includes("Not affiliated with or endorsed by Apple"), "Apple disclaimer");
-  await p.goto(base + "#/evaluation"); await p.waitForSelector("h1");
-  await p.click("button:has-text('Run the evaluation')");
-  await p.waitForSelector(".evtable tbody tr", { timeout: 60000 });
-  check(await p.locator(".evtable tbody tr").count() >= 20, "live evaluation lists at least 20 queries");
   await p.close();
 
   section("Phone layout");
-  for (const hash of ["#/", "#/search?q=launch", "#/r/r01", "#/about", "#/evaluation"]) {
+  for (const hash of ["#/", "#/search?q=launch", "#/r/r01", "#/about"]) {
     p = await page({ width: 390, height: 800 });
     await p.goto(base + hash); await p.waitForSelector("h1");
     await p.waitForTimeout(300);

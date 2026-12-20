@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import func
@@ -117,10 +117,21 @@ def create_app(session_factory, embedder=None, parser=None, reranker=None, audio
                claude_unavailable_reason: str | None = None, import_manager=None, cache_dir: Path | None = None,
                upload_dir: Path | None = None, sync_manager=None,
                max_minutes: float | None = DEFAULT_MAX_MINUTES, display_name: str = "",
-               share_dir: Path | None = None) -> FastAPI:
+               share_dir: Path | None = None, allowed_hosts: list[str] | None = None,
+               demo: dict | None = None, upload_policy=None) -> FastAPI:
+    """`demo` (public demo only): limits shown on the page; also switches off everything that reaches this computer
+    (Voice Memos, folders, sync, Mail). `upload_policy` (public demo only): see vl/demo/limits.py."""
     app = FastAPI(title="Kasa Adaka", docs_url=None, redoc_url=None)
     # defend against DNS-rebinding: only answer requests addressed to this computer
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts or ["127.0.0.1", "localhost", "testserver"])
+    if demo is not None:
+        @app.middleware("http")
+        async def _demo_blocks(request, call_next):
+            path = request.url.path
+            if (path.startswith(("/api/import/folder", "/api/import/sources", "/api/sync"))
+                    or path.endswith("/share/mail")):
+                return JSONResponse({"detail": "Not available in the public demo (it only works on your own computer)."}, status_code=403)
+            return await call_next(request)
     claude_ok = parser is not None
     dur_cache: dict = {}  # remembered recording lengths for the "too long" check
     audio_root = Path(audio_root).resolve() if audio_root else None
@@ -160,8 +171,11 @@ def create_app(session_factory, embedder=None, parser=None, reranker=None, audio
 
     @app.get("/api/settings")
     def get_settings():
-        return {"claude": claude_ok, "max_minutes": max_minutes or 0, "name": display_name,
-                "reason": None if claude_ok else (claude_unavailable_reason or "Claude isn't connected.")}
+        out = {"claude": claude_ok, "max_minutes": max_minutes or 0, "name": display_name,
+               "reason": None if claude_ok else (claude_unavailable_reason or "Claude isn't connected.")}
+        if demo is not None:
+            out.update(demo=True, demo_info=demo)
+        return out
 
     @app.get("/api/home")
     def home():
@@ -378,39 +392,56 @@ def create_app(session_factory, embedder=None, parser=None, reranker=None, audio
     async def import_files(files: list[UploadFile] = File(...), modified: list[int] = Form(default=[])):
         if import_manager is None or upload_dir is None:
             raise HTTPException(503, "Importing isn't available here.")
-        if len(files) > MAX_UPLOAD_FILES:
-            raise HTTPException(400, f"Please add at most {MAX_UPLOAD_FILES} files at a time.")
-        batch = upload_dir / uuid.uuid4().hex[:10]
-        batch.mkdir(parents=True, exist_ok=True)
-        items, rejected = [], []
-        for i, up in enumerate(files):
-            name = Path(up.filename or "").name or f"file-{i}"
-            if Path(name).suffix.lower() not in AUDIO_EXTS:
-                rejected.append({"name": name, "reason": "Not an audio file I can read (.m4a, .mp3, .wav, .aac, .caf)."})
-                continue
-            dest = batch / f"{i}-{uuid.uuid4().hex[:6]}{Path(name).suffix.lower()}"
-            size = 0
-            try:
-                with dest.open("wb") as out:
-                    while chunk := await up.read(1024 * 1024):
-                        size += len(chunk)
-                        if size > MAX_UPLOAD_BYTES:
-                            raise ValueError("too big")
-                        out.write(chunk)
-            except ValueError:
-                dest.unlink(missing_ok=True)
-                rejected.append({"name": name, "reason": "That file is larger than 2 GB."})
-                continue
-            when = None
-            if i < len(modified) and modified[i] > 0:
+        max_files = upload_policy.max_files if upload_policy else MAX_UPLOAD_FILES
+        max_bytes = upload_policy.max_bytes if upload_policy else MAX_UPLOAD_BYTES
+        if len(files) > max_files:
+            raise HTTPException(400, f"Please add at most {max_files} file{'s' if max_files != 1 else ''} at a time.")
+        if upload_policy:
+            upload_policy.check_batch(len(files))   # raises 429 when this visitor is out of uploads or the demo is busy
+        try:
+            batch = upload_dir / uuid.uuid4().hex[:10]
+            batch.mkdir(parents=True, exist_ok=True)
+            items, rejected = [], []
+            for i, up in enumerate(files):
+                name = Path(up.filename or "").name or f"file-{i}"
+                if Path(name).suffix.lower() not in AUDIO_EXTS:
+                    rejected.append({"name": name, "reason": "Not an audio file I can read (.m4a, .mp3, .wav, .aac, .caf)."})
+                    continue
+                dest = batch / f"{i}-{uuid.uuid4().hex[:6]}{Path(name).suffix.lower()}"
+                size = 0
                 try:
-                    when = dt.datetime.fromtimestamp(modified[i] / 1000)
-                except (OverflowError, OSError, ValueError):
-                    when = None
-            items.append((name, dest, when))
-        if not items:
-            shutil.rmtree(batch, ignore_errors=True)
-            raise HTTPException(400, "None of those files were audio I can import.")
+                    with dest.open("wb") as out:
+                        while chunk := await up.read(1024 * 1024):
+                            size += len(chunk)
+                            if size > max_bytes:
+                                raise ValueError("too big")
+                            out.write(chunk)
+                except ValueError:
+                    dest.unlink(missing_ok=True)
+                    rejected.append({"name": name, "reason": f"That file is larger than {max_bytes / 1024 ** 2:.0f} MB." if max_bytes < 1024 ** 3 else "That file is larger than 2 GB."})
+                    continue
+                if upload_policy:
+                    why = upload_policy.check_file(dest)   # e.g. longer than the demo allows
+                    if why:
+                        dest.unlink(missing_ok=True)
+                        rejected.append({"name": name, "reason": why})
+                        continue
+                when = None
+                if i < len(modified) and modified[i] > 0:
+                    try:
+                        when = dt.datetime.fromtimestamp(modified[i] / 1000)
+                    except (OverflowError, OSError, ValueError):
+                        when = None
+                items.append((name, dest, when))
+            if not items:
+                shutil.rmtree(batch, ignore_errors=True)
+                raise HTTPException(400, rejected[0]["reason"] if upload_policy and rejected else "None of those files were audio I can import.")
+            if upload_policy:
+                upload_policy.accepted(len(items))
+        except BaseException:
+            if upload_policy:
+                upload_policy.abandoned()
+            raise
         return {"job_id": import_manager.submit(items), "accepted": len(items), "rejected": rejected}
 
     @app.get("/api/import/sources")

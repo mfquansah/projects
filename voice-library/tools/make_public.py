@@ -57,6 +57,9 @@ ALLOWED_FILES = {"LICENSE", "BRAND.md"}
 DEMO_PREFIX = "demo/"
 DEMO_ALLOWED_WORDS = {r"mfquansah", r"Quansah", r"Michael", r"ghana", r"michaelq"}
 EMAIL = r"[\w.+-]+@[\w-]+\.[\w.]+"
+# deploy/ (the hosted demo's Dockerfile and Space README) must name the public repo it clones, and nothing else personal.
+DEPLOY_PREFIX = "deploy/"
+DEPLOY_ALLOWED_WORDS = {r"mfquansah", r"Quansah"}
 
 LICENSE = """MIT License
 
@@ -262,6 +265,7 @@ def main() -> int:
     # the final safety net: nothing personal may remain
     pat = re.compile("|".join(FORBIDDEN), re.IGNORECASE)
     demo_pat = re.compile("|".join([w for w in FORBIDDEN if w not in DEMO_ALLOWED_WORDS] + [EMAIL]), re.IGNORECASE)
+    deploy_pat = re.compile("|".join([w for w in FORBIDDEN if w not in DEPLOY_ALLOWED_WORDS] + [EMAIL]), re.IGNORECASE)
     for f in sorted(OUT.rglob("*")):
         if not f.is_file() or f.name in ALLOWED_FILES or f.suffix in (".woff2", ".png", ".pyc"):
             continue
@@ -270,7 +274,8 @@ def main() -> int:
         except UnicodeDecodeError:
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            m = (demo_pat if f.relative_to(OUT).as_posix().startswith(DEMO_PREFIX) else pat).search(line)
+            rel = f.relative_to(OUT).as_posix()
+            m = (demo_pat if rel.startswith(DEMO_PREFIX) else deploy_pat if rel.startswith(DEPLOY_PREFIX) else pat).search(line)
             if m:
                 problems.append(f"{f.relative_to(OUT)}:{n}: found {m.group(0)!r}")
     if problems:

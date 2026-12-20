@@ -1,9 +1,9 @@
-// Screens: Library, Search results, Recording, About, Evaluation.
+// Screens: Library, Search results, Recording, About.
+import { LIVE_DEMO_URL } from "./config.js";
 import { h, put, icons, clock, lengthText, dateText, monthKey, monthText, plural } from "./util.js";
 import { search, stem, words } from "./search.js";
 import { meaning } from "./model.js";
 import { player, playerCard } from "./player.js";
-import { runEval } from "./evaluate.js";
 
 export const REPO = "https://github.com/mfquansah/kasa-adaka";
 export const PORTFOLIO = "https://michaelquansah.com";
@@ -94,6 +94,7 @@ export function libraryView(ctx, params) {
       h("p", { class: "eyebrow" }, "A personal audio library · sample demo"),
       h("h1", {}, "Your memories, rediscovered."),
       h("p", { class: "lede" }, "Search what you said, not what you named the file. Open a result and play the exact moment."),
+      LIVE_DEMO_URL ? h("p", {}, h("a", { class: "primary tryit", href: LIVE_DEMO_URL, rel: "noopener" }, "Try it with your own audio ↗"), " ", h("span", { class: "muted small" }, "Opens the full app on a server: upload a short clip and watch it get transcribed and searchable.")) : null,
       sb.form, examples()),
     h("section", { "aria-label": "Recordings" },
       h("div", { class: "sechead" }, h("h2", { class: "eyebrow ul" }, "Recordings"), h("span", { class: "small muted" }, plural(recs.length, "fictional recording"))),
@@ -273,65 +274,4 @@ export function aboutView() {
       "No personal recordings are used anywhere in this demo.",
     ].map((t) => h("li", {}, t))),
     h("p", { class: "muted small" }, "Independent product exploration using fictional sample audio. Not affiliated with or endorsed by Apple."));
-}
-
-// ---------- Evaluation ----------
-export function evaluationView(ctx) {
-  const wrap = h("div", { class: "page prose" });
-  const live = h("div", {});
-  const pct = (x) => (x === null || x === undefined ? "n/a" : `${Math.round(x * 100)}%`);
-  const tiles = (s) => h("div", { class: "stats" }, [
-    ["Recall@3", pct(s.recallAt3), "of the relevant recordings found in the top 3 (capped at 3)"],
-    ["Any relevant in top 3", pct(s.hitAt3), "queries with at least one relevant recording in the top 3"],
-    ["Precision@3", pct(s.precisionAt3), "of the top 3 results that were relevant"],
-    ["Likely match ranked first", pct(s.primaryFirst), "queries where the recording most people would mean came first"],
-    ["Mean reciprocal rank", s.mrr === null ? "n/a" : s.mrr.toFixed(2), "1.0 = a relevant recording was always first"],
-    ["No-evidence queries handled", pct(s.abstainCorrect), "correctly returned nothing"],
-    s.latencyMs ? ["Search time", `${Math.round(s.latencyMs.median)} ms median`, `${Math.round(s.latencyMs.p95)} ms at the 95th percentile`] : null,
-  ].filter(Boolean).map(([k, v, d]) => h("div", { class: "stat" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), h("div", { class: "d" }, d))));
-
-  const table = (rows) => h("div", { class: "tablewrap" }, h("table", { class: "evtable" },
-    h("thead", {}, h("tr", {}, ["Query", "Kind", "Set", "Top 3 returned", "Expected", "Result"].map((x) => h("th", {}, x)))),
-    h("tbody", {}, rows.map((r) => h("tr", { class: r.ok ? "ok" : "bad" },
-      h("td", {}, r.q), h("td", {}, r.kind), h("td", {}, r.split), h("td", {}, r.returned.length ? r.returned.join(", ") : "nothing"),
-      h("td", {}, r.abstain ? "nothing" : r.relevant.join(", ")), h("td", {}, r.ok ? "pass" : "miss"))))));
-
-  const section = (title, data, note) => h("section", {}, h("h2", {}, title), note ? h("p", { class: "muted" }, note) : null,
-    tiles(data.overall),
-    h("p", { class: "small muted" }, ["exact", "paraphrase", "ambiguous", "no-evidence"].filter((k) => data.byKind[k]).map((k) => `${k}: ${data.byKind[k].queries} queries, ${k === "no-evidence" ? `${pct(data.byKind[k].abstainCorrect)} correct` : `${pct(data.byKind[k].hitAt3)} found`}`).join("  ·  ")),
-    h("p", { class: "small muted" }, "Tuning set vs held-out set: ", ["dev", "test"].filter((k) => data.bySplit[k]).map((k) => `${k} (${data.bySplit[k].queries} queries): recall@3 ${pct(data.bySplit[k].recallAt3)}, no-evidence ${pct(data.bySplit[k].abstainCorrect)}`).join("  ·  ")),
-    table(data.rows));
-
-  const stored = h("div", {});
-  fetch("data/eval-results.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
-    put(stored, section(`Results recorded at build time`, d, `Run with the real embedding model in Node. Implementation: ${d.implementation}. Run on ${d.date}. ${d.queries} labeled queries over ${d.recordings} recordings.`));
-  }).catch(() => put(stored, h("p", { class: "muted" }, "No recorded build-time results are published with this build.")));
-
-  const btn = h("button", { type: "button", class: "primary", onclick: async () => {
-    btn.disabled = true; put(live, h("p", { class: "muted", role: "status" }, "Running every labeled query in your browser…"));
-    try {
-      await ctx.startMeaning(); // wait for the model so the run uses the same path as real searches
-      const queries = await fetch("data/eval-queries.json").then((r) => r.json());
-      const res = await runEval(queries.queries, (q) => runSearch(ctx, q));
-      put(live, section(`Live run in your browser (${meaning.status.state === "ready" ? "keyword + meaning" : "keyword only"})`, res, "Measured just now on this device, so the search times are real for your machine."));
-    } catch (e) { put(live, h("p", { class: "warn", role: "alert" }, `The live run failed: ${e.message || e}`)); }
-    btn.disabled = false;
-  } }, "Run the evaluation in my browser");
-
-  put(wrap,
-    h("p", { class: "eyebrow" }, "Evaluation"),
-    h("h1", {}, "How well does search work?"),
-    h("p", { class: "lede" }, "A fixed set of labeled questions is run through the same search the page uses. The question is whether the right recording shows up, not whether the answer sounds plausible."),
-    h("div", { class: "limits" },
-      h("h2", {}, "Known limitations"),
-      h("ul", {}, [
-        "The sample library has only 11 recordings and the questions were written by the person who wrote the recordings. Scores are therefore optimistic. This is a sanity check and a regression test, not an independent benchmark.",
-        "Some questions were used to choose the similarity cut-off (the “dev” set); the rest were held out (the “test” set). Both are reported.",
-        "Timestamps are exact by construction: each sentence was synthesized as its own clip and the clips were joined. That is not a test of transcription accuracy, which this demo does not claim.",
-        "Search can return a loosely related recording for a question that has no real answer in the library (see the no-evidence rows marked “miss”). Those queries were held out, so they were not used to tune it.",
-        "Not yet measured: a user test of how quickly real people find a target recording, and search latency across browsers and phones.",
-      ].map((t) => h("li", {}, t)))),
-    stored,
-    h("section", {}, h("h2", {}, "Run it yourself"), btn, live));
-  return wrap;
 }
