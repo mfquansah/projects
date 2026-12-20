@@ -77,7 +77,7 @@ export class Recommender {
   recommend(r: RecRequest): Recommendation[] {
     const m = this.model, c = m.config, n = this.n;
     const W = { ...c.weights, ...(r.weights ?? {}) }; const limit = r.limit ?? c.limit, lam = r.mmr_lambda ?? c.mmr_lambda;
-    const coldSlots = r.cold_slots ?? c.cold_slots, N = c.candidate_pool;
+    const coldSlots = r.cold_slots ?? c.cold_slots, N = r.candidate_pool ?? c.candidate_pool;
     const ok = this.eligible(r), pv = this.profile(r);
     const content = new Float64Array(n);
     if (pv) for (let i = 0; i < n; i++) { let s = 0; for (const [j, w] of m.vecs[i]) s += w * pv[j]; content[i] = s; }

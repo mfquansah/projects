@@ -1,0 +1,97 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Header } from "@/components/Header";
+import { GameCard, Modes, TagNote } from "@/components/GameCard";
+import { GameArt } from "@/components/GameArt";
+import { ActionBar } from "@/components/Actions";
+import { useRecommender } from "@/lib/useRecommender";
+import { actions, useProfile } from "@/lib/store";
+import { parseIntent } from "@/lib/intent";
+import { reasonLine } from "@/lib/text";
+import type { Recommendation, RecRequest } from "@/lib/recommend/types";
+
+const CHIPS = ["Something relaxing", "A puzzle game", "Something to play with friends", "Strategy"];
+
+export default function Home() {
+  const { rec, error } = useRecommender(); const p = useProfile(); const [draft, setDraft] = useState("");
+  useEffect(() => setDraft(p.intent), [p.intent]);
+  const vocab = useMemo(() => new Set(rec?.model.vocab ?? []), [rec]);
+  const intent = useMemo(() => parseIntent(p.intent, vocab), [p.intent, vocab]);
+  const tags = intent.tags.filter((t) => !p.removedTags.includes(t));
+  const filtered = p.removedTags.length > 0;
+  const base: RecRequest = useMemo(() => ({ liked: p.liked, hidden: p.hidden, intent_tags: tags, any_specs: intent.anySpecs, required_specs: intent.requiredSpecs }), [p.liked, p.hidden, tags.join("|"), intent.anySpecs.join("|"), intent.requiredSpecs.join("|")]); // eslint-disable-line
+  const sig = JSON.stringify(base) + p.surprise;
+  const main = useMemo<Recommendation[]>(() => (rec ? rec.recommend({ ...base, limit: 9, ...(p.surprise ? { mmr_lambda: 0.3 } : {}) }) : []), [rec, sig]); // eslint-disable-line
+  const shown = main.map((r) => r.game_id);
+  const because = useMemo(() => (rec ? p.liked.slice(-2).reverse().map((id) => ({ id, recs: rec.recommend({ liked: [id], hidden: p.hidden, seen: [...p.liked, ...shown], limit: 4, cold_slots: 0 }) })) : []), [rec, p.liked.join("|"), p.hidden.join("|"), sig]); // eslint-disable-line
+  const different = useMemo<Recommendation[]>(() => (rec && (p.liked.length || tags.length) ? rec.recommend({ ...base, seen: [...shown, ...because.flatMap((x) => x.recs.map((r) => r.game_id))], limit: 3, mmr_lambda: 0.25, cold_slots: 0 }) : []), [rec, sig, because]); // eslint-disable-line
+  const requestId = useMemo(() => Math.random().toString(36).slice(2, 10), [sig]);
+  useEffect(() => { if (rec) actions.log({ type: "recommendation_requested", surface: "home", request_id: requestId, model_version: rec.model.model_version }); }, [requestId, rec]);
+  const g = (id: string) => rec!.model.games[rec!.index(id)!];
+  const cold = main[0]?.mode === "popularity_fallback";
+  const hero = main[0];
+
+  return (
+    <>
+      <Header rec={rec} />
+      <main className="mx-auto max-w-[1120px] px-6 pb-24">
+        <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">What are you in<br className="hidden sm:block" /> the mood to play?</h1>
+        <form className="mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl border border-line bg-surface p-2 sm:flex-row sm:items-center" onSubmit={(e) => { e.preventDefault(); actions.setIntent(draft); }} role="search">
+          <label htmlFor="intent" className="sr-only">Describe what you feel like playing</label>
+          <input id="intent" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Try “something relaxing to play with friends”" className="min-h-12 min-w-0 flex-1 bg-transparent px-4 text-lg placeholder:text-muted focus:outline-none" maxLength={120} />
+          <button className="min-h-12 rounded-xl bg-violet px-6 font-semibold text-ground">Find games</button>
+        </form>
+        <div className="mt-4 flex flex-wrap gap-2" aria-label="Quick starts">
+          {CHIPS.map((c) => <button key={c} type="button" onClick={() => actions.setIntent(c)} className="rounded-full border border-line px-4 py-2 text-[15px] hover:bg-raised">{c}</button>)}
+          <button type="button" onClick={() => actions.setSurprise(true)} aria-pressed={p.surprise} className={`rounded-full border px-4 py-2 text-[15px] hover:bg-raised ${p.surprise ? "border-lav text-lav" : "border-line"}`}>Surprise me</button>
+        </div>
+        {(p.intent || p.surprise) && (
+          <section aria-live="polite" className="mt-5 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]">
+            <p className="font-semibold">What I understood {filtered && <span className="font-normal text-muted">(edited)</span>}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {p.surprise && <span className="rounded-full bg-raised px-3 py-1">Wider variety (more diversity)</span>}
+              {tags.map((t) => <button key={t} onClick={() => actions.removeTag(t)} aria-label={`Remove tag ${t}`} className="rounded-full bg-raised px-3 py-1 hover:line-through">{t} ✕</button>)}
+              {intent.anySpecs.length > 0 && <span className="rounded-full bg-raised px-3 py-1">Must list: {intent.anySpecs.slice(0, 3).join(" / ")}{intent.anySpecs.length > 3 ? "…" : ""} (confirmed in source)</span>}
+              {!tags.length && !intent.anySpecs.length && !p.surprise && <span className="text-muted">Nothing usable yet.</span>}
+            </div>
+            {p.liked.length > 0 && tags.length > 0 && <p className="mt-2 text-muted">Your likes also steer these results, so a game can appear because of them even if it doesn’t match every tag.</p>}
+            {intent.notes.map((n) => <p key={n} className="mt-2 text-muted">{n}</p>)}
+          </section>
+        )}
+
+        {error && <p role="alert" className="mt-10 text-warn">Could not load the recommendation model: {error}. Run recommender/export.py to generate web/public/data/model.json.</p>}
+        {!rec && !error && <p className="mt-10 text-muted">Loading the catalog…</p>}
+
+        {rec && hero && (<>
+          {cold && <p className="mt-10 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]"><strong>Start here.</strong> These are popular in the historical data and not personalised. Like a few games, or describe a mood above, and the list will change.</p>}
+          {main.length === 0 && <p className="mt-10">No games match. Remove a filter above.</p>}
+          <section className="mt-10 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2 fade-in" key={hero.game_id} aria-label="Top pick">
+            <Link href={`/game/${hero.game_id}`} aria-label={`Open ${g(hero.game_id).title}`}><GameArt id={hero.game_id} genre={g(hero.game_id).genres[0]} className="h-64 w-full md:h-full" /></Link>
+            <div className="flex flex-col gap-3 p-8">
+              <p className="text-xs font-semibold uppercase tracking-[.12em] text-lav">{cold ? "Popular in the data" : "Top pick for you right now"}</p>
+              <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl"><Link href={`/game/${hero.game_id}`} className="hover:underline">{g(hero.game_id).title}</Link></h2>
+              <p className="text-muted">{g(hero.game_id).genres.slice(0, 3).join(" · ")}{g(hero.game_id).release ? ` · ${g(hero.game_id).release!.slice(0, 4)}` : ""}</p>
+              <Modes g={g(hero.game_id)} />
+              <p className="text-lav">✦ {reasonLine(hero.reasons)}</p>
+              <TagNote g={g(hero.game_id)} tags={tags} />
+              <div className="mt-auto"><ActionBar id={hero.game_id} p={p} ctx={{ surface: "home_hero", rank: 1, model_version: hero.model_version }} big /></div>
+            </div>
+          </section>
+
+          <section className="mt-14" aria-labelledby="foryou"><h2 id="foryou" className="font-display text-3xl font-bold">{cold ? "Popular right now in the data" : "Recommended for you"}</h2>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{main.slice(1, 9).map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_for_you" compact tags={tags} />)}</div></section>
+
+          {because.filter((b) => b.recs.length).map((b) => (
+            <section key={b.id} className="mt-14" aria-label={`Because you liked ${g(b.id).title}`}><h2 className="font-display text-3xl font-bold">Because you liked {g(b.id).title}</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{b.recs.map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_because" compact />)}</div></section>))}
+
+          {different.length > 0 && (<section className="mt-14" aria-labelledby="diff"><h2 id="diff" className="font-display text-3xl font-bold">Discover something different</h2>
+            <p className="text-muted">Re-ranked for variety: still related to your taste, but less similar to the picks above.</p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-3">{different.map((r) => <GameCard key={r.game_id} g={g(r.game_id)} rec={r} p={p} surface="home_different" compact />)}</div></section>)}
+        </>)}
+      </main>
+      <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical, no player availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games.</div></footer>
+    </>
+  );
+}

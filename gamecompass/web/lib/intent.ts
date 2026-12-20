@@ -1,0 +1,44 @@
+// Deterministic keyword intent parser. NOT an LLM: every extracted filter is shown to the user and editable.
+export interface Intent { tags: string[]; anySpecs: string[]; requiredSpecs: string[]; notes: string[]; matched: string[] }
+const MULTI = ["Multi-player", "Co-op", "Online Co-op", "Local Co-op", "Local Multi-Player", "Online Multi-Player"];
+const RULES: { re: RegExp; label: string; tags?: string[]; any?: string[]; req?: string[] }[] = [
+  { re: /\b(relax\w*|chill\w*|calm|cozy|cosy|peaceful|unwind)\b/i, label: "relaxing", tags: ["relaxing"] },
+  { re: /\bcasual\b/i, label: "casual", tags: ["casual"] },
+  { re: /\b(puzzl\w*|brain)\b/i, label: "puzzle", tags: ["puzzle"] },
+  { re: /\b(strateg\w*|tactic\w*)\b/i, label: "strategy", tags: ["strategy"] },
+  { re: /\b(horror|scary|spooky)\b/i, label: "horror", tags: ["horror"] },
+  { re: /\b(rac(e|ing)|driving)\b/i, label: "racing", tags: ["racing"] },
+  { re: /\b(shoot\w*|fps)\b/i, label: "shooter", tags: ["shooter", "fps"] },
+  { re: /\b(funny|comed\w*|humou?r\w*|silly)\b/i, label: "funny", tags: ["funny", "comedy"] },
+  { re: /\b(stor(y|ies)|narrative)\b/i, label: "story", tags: ["story_rich"] },
+  { re: /\b(open[- ]world|explor\w*)\b/i, label: "exploration", tags: ["open_world", "exploration"] },
+  { re: /\b(build\w*|sandbox|craft\w*)\b/i, label: "building", tags: ["building", "sandbox", "crafting"] },
+  { re: /\brpg\b/i, label: "RPG", tags: ["rpg"] },
+  { re: /\badventure\b/i, label: "adventure", tags: ["adventure"] },
+  { re: /\bsimulat\w*\b/i, label: "simulation", tags: ["simulation"] },
+  { re: /\bplatform\w*\b/i, label: "platformer", tags: ["platformer"] },
+  { re: /\b(hard|difficult|challeng\w*)\b/i, label: "challenging", tags: ["difficult"] },
+  { re: /\b(indie)\b/i, label: "indie", tags: ["indie"] },
+  { re: /\b(co-?op\w*|cooperative)\b/i, label: "co-op", any: ["Co-op", "Online Co-op", "Local Co-op"] },
+  { re: /\b(friends|together|multiplayer|multi-player|party|with others)\b/i, label: "multiplayer", any: MULTI },
+  { re: /\b(couch|same room|local)\b/i, label: "same room", any: ["Local Co-op", "Local Multi-Player"] },
+  { re: /\b(solo|alone|single[- ]player|by myself)\b/i, label: "single-player", any: ["Single-player"] },
+];
+const AGE = /\b(kids?|child\w*|famil\w*|toddler|age[ds]?\s*\d+)\b/i;
+const TIME = /\b(\d+\s*-?\s*(min|minute|minutes|hour|hours|hr)|quick|short|tonight|evening|weekend|long)\b/i;
+export function parseIntent(text: string, vocab: Set<string>): Intent {
+  const out: Intent = { tags: [], anySpecs: [], requiredSpecs: [], notes: [], matched: [] };
+  if (!text.trim()) return out;
+  for (const r of RULES) {
+    if (!r.re.test(text)) continue;
+    const known = (r.tags ?? []).filter((t) => vocab.has(`t:${t}`) || vocab.has(`g:${t}`));
+    if (r.tags && !known.length) { out.notes.push(`"${r.label}" isn't a tag in this catalog, so it was ignored.`); continue; }
+    out.matched.push(r.label); out.tags.push(...known);
+    if (r.any) out.anySpecs.push(...r.any); if (r.req) out.requiredSpecs.push(...r.req);
+  }
+  if (AGE.test(text)) out.notes.push("Age and content ratings aren't in the source data, so I can't confirm a game is suitable for children. Check ratings yourself.");
+  if (TIME.test(text)) out.notes.push("Session length isn't in the source data, so it isn't used to filter.");
+  if (!out.matched.length) out.notes.push("I couldn't map that to this catalog's tags. Try a genre or a mood, such as puzzle, relaxing or co-op.");
+  out.tags = [...new Set(out.tags)]; out.anySpecs = [...new Set(out.anySpecs)];
+  return out;
+}

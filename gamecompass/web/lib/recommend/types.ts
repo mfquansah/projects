@@ -12,7 +12,7 @@ export interface Model {
 export interface RecRequest {
   liked?: string[]; disliked?: string[]; hidden?: string[]; seen?: string[];
   intent_tags?: string[]; required_specs?: string[]; any_specs?: string[];
-  limit?: number; mmr_lambda?: number; cold_slots?: number;
+  limit?: number; mmr_lambda?: number; cold_slots?: number; candidate_pool?: number;
   weights?: Partial<{ content: number; cf: number; pop: number }>;
 }
 export type Reason =
