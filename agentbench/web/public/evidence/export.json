@@ -1,0 +1,15 @@
+{
+ "aggregates": {},
+ "configs": [],
+ "counts": {
+  "by_status": {},
+  "configurations": 0,
+  "runs_executed": 0,
+  "runs_recorded": 0
+ },
+ "generated_at": "2026-12-20T05:49:18+00:00",
+ "last_run_at": null,
+ "runs": [],
+ "schema_version": "0.1",
+ "suite_versions": []
+}

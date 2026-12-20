@@ -8,11 +8,17 @@ Spec: `docs/product-brief.md`. **Status: no coding agent has been run. No result
   separately from correctness (`pass` / `fail` / `unknown`; unknown is never pass), fixture and hidden-test hashes.
 - Control solutions in `grader/<TASK>/controls/` (`correct` must pass; every `wrong_*` and the untouched fixture must fail).
 - `runner/preflight.py` reports installed harnesses.
+- `schemas/` (run + config JSON Schemas; unavailable metrics are `null`), `runner/aggregate.py` (all public numbers
+  derived from run records; infra errors excluded from rates; macro-average; costs never defaulted to 0),
+  `runner/recommend.py` (rule-based, safety is a hard gate, unknown != pass, cites run IDs, experimental),
+  `runner/export.py` (validates private records, refuses synthetic/unreviewed/hash-mismatched evidence,
+  writes `web/public/evidence/export.json`; with zero runs it writes an empty snapshot for the UI's empty state).
+- Tests in `tests/test_pipeline.py` use records prefixed `TEST-`; they are synthetic, never outcomes, and cannot be exported.
 
 Run the grader self-tests: `python -m pytest tests -q`
 
 ## Not built yet
-Harness adapters, orchestrator, isolation container, redaction/export, dashboard.
+Harness adapters, orchestrator, isolation container, redaction, dashboard.
 Codex is not installed in the dev environment; Claude Code is installed but has not executed a benchmark run.
 
 ## Known limitations
