@@ -113,6 +113,11 @@ export function libraryView(ctx, params) {
       h("p", { class: "lede" }, "Search what you said, not what you named the file. Open a result and play the exact moment."),
       LIVE_DEMO_URL ? h("p", {}, h("a", { class: "primary tryit", href: LIVE_DEMO_URL, rel: "noopener" }, "Try it with your own audio ↗"), " ", h("span", { class: "muted small" }, "Opens the full app on a server: upload a short clip and watch it get transcribed and searchable.")) : null,
       sb.form, examples()),
+    h("section", { "aria-label": "Collections", class: "cards-block" },
+      h("h2", { class: "eyebrow ul", style: "margin-bottom:18px" }, "Collections"),
+      h("div", { class: "cards" }, collectionList(ctx.lib).filter((c) => c.name !== "Other").slice(0, 4).map((c, i) =>
+        h("a", { href: `#/?c=${encodeURIComponent(c.topic)}` },
+          h("span", { class: "n" }, String(i + 1).padStart(2, "0")), h("span", { class: "t" }, c.name), h("span", { class: "s" }, plural(c.count, "recording")))))),
     h("section", { "aria-label": "Recordings" },
       h("div", { class: "sechead" }, h("h2", { class: "eyebrow ul" }, "Recordings"), h("span", { class: "small muted" }, plural(recs.length, "fictional recording"))),
       controls, listBox));

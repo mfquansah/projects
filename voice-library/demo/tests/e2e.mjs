@@ -38,6 +38,7 @@ try {
   check((await p.getAttribute("input[name=q]", "placeholder")).startsWith("Find a conversation, idea or moment"), "search placeholder");
   const originals = await p.locator(".row .orig").allTextContents();
   check(originals.some((t) => /^New Recording \d+/.test(t)), "vague original filenames are shown next to generated titles");
+  check(await p.locator(".cards a").count() === 4 && (await p.locator(".cards a .t").first().textContent()) === "Ideas", "four collection cards, biggest first");
   await p.click(".chip:has-text('Ideas')");
   const ideas = await p.locator(".rows .row").count();
   check(ideas > 0 && ideas < 11, `topic filter narrows the list (${ideas})`);

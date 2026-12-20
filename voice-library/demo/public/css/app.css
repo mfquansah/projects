@@ -201,3 +201,12 @@ a.tryit { display: inline-block; text-align: center; text-decoration: none; marg
 .cols a[aria-current="page"] { background: var(--nav-active); font-weight: 600; }
 .cols .c { color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) { .cols { display: none; } }
+
+/* collection cards on the library page */
+.cards-block { margin: 8px 0 44px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.cards a { display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.cards a:hover { border-color: var(--accent); }
+.cards .n { font-size: 11px; letter-spacing: .14em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cards .t { font: 400 21px/1.2 var(--serif); }
+.cards .s { font-size: 13px; color: var(--muted); }
