@@ -8,7 +8,7 @@ export type FormatKey = "onair" | "editorial" | "social" | "analytical";
 export const FORMAT_LABEL: Record<FormatKey, string> = { onair: "On-air", editorial: "Editorial", social: "Social", analytical: "Analytical" };
 
 export const AUDIENCE_DEFS: Record<AudienceKey, { label: string; categories: string[] | null; weights: Record<string, number>; format: FormatKey; hint: string }> = {
-  All: { label: "All", categories: null, weights: {}, format: "onair", hint: "Every detected story, ranked by relevance." },
+  All: { label: "All", categories: null, weights: {}, format: "onair", hint: "Stories emerge and evolve as the game progresses. Select any story to explore its context, supporting evidence and publishing formats." },
   Broadcast: { label: "Broadcast", categories: ["scoring_run", "lead_change", "comeback", "late_pressure"], weights: { scoring_run: 1.1, lead_change: 1.05, comeback: 1.1, late_pressure: 1.1 }, format: "onair", hint: "Developments and talking points for commentary." },
   Journalist: { label: "Journalist", categories: null, weights: { comeback: 1.15, late_pressure: 1.1, lead_change: 1.05, player_burst: 1.05 }, format: "editorial", hint: "Turning points with fuller narrative and chronology." },
   Analyst: { label: "Team analyst", categories: ["player_burst", "scoring_run", "comeback"], weights: { player_burst: 1.15, scoring_run: 1.1 }, format: "analytical", hint: "Performance signals with supporting detail." },
