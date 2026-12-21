@@ -10,6 +10,7 @@ import { actions, useProfile } from "@/lib/store";
 import { parseIntent } from "@/lib/intent";
 import { gameNight } from "@/lib/recommend/gamenight";
 import { reasonLine } from "@/lib/text";
+import { CaseStudy, TryIt } from "@/components/CaseStudy";
 import type { Recommendation, RecRequest } from "@/lib/recommend/types";
 
 const ALL_CHIPS = ["Something relaxing", "A puzzle game", "Something to play with friends", "Strategy", "A shooter", "Role-playing"];
@@ -45,6 +46,7 @@ export default function Home() {
           <input id="intent" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Try “something relaxing to play with friends”" className="min-h-12 min-w-0 flex-1 bg-transparent px-4 text-lg placeholder:text-muted focus:outline-none" maxLength={120} />
           <button className="min-h-12 rounded-xl bg-violet px-6 font-semibold text-ground">Find games</button>
         </form>
+        <TryIt onPuzzle={() => actions.setIntent("a puzzle game to play with friends")} />
         <div className="mt-4 flex flex-wrap gap-2" aria-label="Quick starts">
           {CHIPS.map((c) => <button key={c} type="button" onClick={() => actions.setIntent(c)} className="rounded-full border border-line px-4 py-2 text-[15px] hover:bg-raised">{c}</button>)}
           <button type="button" onClick={() => actions.setSurprise(true)} aria-pressed={p.surprise} className={`rounded-full border px-4 py-2 text-[15px] hover:bg-raised ${p.surprise ? "border-lav text-lav" : "border-line"}`}>Surprise me</button>
@@ -105,6 +107,7 @@ export default function Home() {
             </section>)}
         </>)}
       </main>
+      <div className="mx-auto max-w-[1120px] px-6"><CaseStudy /></div>
       <footer className="border-t border-line px-6 py-8 text-sm text-muted"><div className="mx-auto max-w-[1120px]">GameCompass is an independent prototype built with generative AI under the owner’s direction. Data: {rec?.model.meta?.dataset === "wikidata" ? "Wikidata structured data (CC0), retrieved 2026-12-20; no play data" : "UCSD Steam Video Game and Bundle Data (Kang and McAuley, 2018), historical"}, no availability or prices shown. Offline results do not establish online customer or business impact. It does not stream or launch games. <Link href="/behind" className="underline">Behind the recommendations</Link></div></footer>
     </>
   );
