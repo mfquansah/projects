@@ -18,3 +18,7 @@ The web app is a static Next.js export. A deploy must use **Root Directory `cour
 
 ## Synthetic demo
 `python -m pipeline.synthetic` regenerates `web/public/demo/` from a fixed seed (63; `--find` searches for a seed matching the storyline). Fictional teams (Stamford Knights STF, Greenwich Cardinals GRC), jersey-number players, no real names or tricodes. It runs through the same normalize, validate, detect, rank, narrate and verify steps as real games. It exists so a public build has something to show without publishing rights-uncleared data. Tests: `tests/test_synthetic.py`.
+
+
+## Site structure
+Overview (`/`), Product Case Study (`/case-study/`), Try CourtIQ (`/game/?id=99000001`, synthetic demo), About Me (`/about/`), plus a linkable methodology page (`/method/`). The narrative follows `docs/product-brief-updated.md`: product vision first, prototype as evidence, technical detail on demand.

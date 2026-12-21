@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+export const DEMO_HREF = "/game/?id=99000001";
 const NAV = [
   { href: "/", label: "Overview" },
-  { href: "/case-study/", label: "Case study" },
-  { href: "/method/", label: "How it works" },
+  { href: "/case-study/", label: "Product Case Study" },
+  { href: DEMO_HREF, label: "Try CourtIQ" },
+  { href: "/about/", label: "About Me" },
 ] as const;
 
 export function Wordmark() {
@@ -16,9 +18,9 @@ export function Wordmark() {
   );
 }
 
-export default function SiteHeader({ demoHref }: { demoHref?: string }) {
+export default function SiteHeader() {
   const path = usePathname() ?? "/";
-  const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h.replace(/\/$/, "")));
+  const on = (h: string) => (h === "/" ? path === "/" : !h.startsWith("/game") && path.startsWith(h.replace(/\/$/, "")));
   return (
     <header className="border-b border-ink-700">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-5">
@@ -26,10 +28,9 @@ export default function SiteHeader({ demoHref }: { demoHref?: string }) {
         <nav aria-label="Primary" className="flex flex-wrap gap-x-7 gap-y-2 text-[15px]">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined}
-              className={`border-b-2 py-1 ${on(n.href) ? "border-mint text-paper" : "border-transparent text-paper-dim hover:text-paper"}`}>{n.label}</Link>
+              className={`border-b-2 py-1 ${on(n.href) ? "border-mint text-paper" : "border-transparent text-paper-dim hover:text-paper"} ${n.href === DEMO_HREF ? "text-mint" : ""}`}>{n.label}</Link>
           ))}
         </nav>
-        {demoHref && <Link href={demoHref} className="ml-auto border border-mint px-5 py-2.5 text-[15px] text-mint hover:bg-mint hover:text-ink-950">Try the live demo</Link>}
       </div>
     </header>
   );

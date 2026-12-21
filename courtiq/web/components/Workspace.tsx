@@ -109,7 +109,7 @@ export default function Workspace({ gameId, initialStory }: { gameId: string | n
             </select>
           </label>
           <span className={`rounded px-2 py-0.5 text-[11px] uppercase tracking-wider ${recap ? "bg-signal text-ink-950" : "border border-ink-600 text-paper-dim"}`}>{recap ? "Completed-game recap" : "Historical replay · not live"}</span>
-          <nav className="ml-auto flex gap-3 text-xs text-paper-dim"><button onClick={() => setQualityOpen(true)} className="rounded border border-ink-600 px-2 py-1 hover:text-paper">Source health</button><Link href="/method/" className="self-center hover:text-paper">How it works</Link></nav>
+          <nav className="ml-auto flex gap-3 text-xs text-paper-dim"><button onClick={() => setQualityOpen(true)} className="rounded border border-ink-600 px-2 py-1 hover:text-paper">Source health</button><Link href="/" className="self-center hover:text-paper">Overview</Link><Link href="/case-study/" className="self-center hover:text-paper">Case study</Link></nav>
         </div>
 
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3" aria-label="Scoreboard">
