@@ -62,4 +62,6 @@ npx vitest run       # TS/Python parity + logic tests
   Setting `AGENTBENCH_EXPORT_PATH` to one of them renders the UI under a red "SYNTHETIC TEST DATA" banner.
   Never use it for a deploy.
 - Bars show the min–max of per-task success rates ("range"), not a confidence interval.
-- Not done: Vercel deploy (the Vercel connector failed to connect here) and redaction of published artifacts.
+- Deployed as the Vercel project `agentbench` (static files from `web/out`, uploaded with the Vercel REST API): https://agentbench-silk.vercel.app
+  To redeploy after changing the export: `python runner/export.py`, `cd web && npm run build`, then upload `web/out` (or import the repo in Vercel with root directory `agentbench/web`).
+- Redaction (`runner/redact.py`) exists; nothing is published without a named reviewer approving it.
