@@ -28,7 +28,7 @@ export default function Detail() {
         <Link href="/demo" className="text-muted underline-offset-2 hover:underline">← Back to discovery</Link>
         {g && (<>
           <section className="mt-6 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2">
-            <GameVisual id={g.id} genre={g.genres[0]} className="h-64 w-full md:h-full" />
+            <GameVisual id={g.id} genre={g.genres[0]} title={g.title} eager className="h-72 w-full md:h-full md:min-h-[360px]" />
             <div className="flex flex-col gap-3 p-8">
               <p className="text-xs font-semibold uppercase tracking-[.12em] text-muted">{g.genres.slice(0, 3).join(" · ")}</p>
               <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{g.title}</h1>
@@ -54,7 +54,7 @@ export default function Detail() {
           </section>
           <section className="mt-14" aria-label="Similar games"><h2 className="font-display text-3xl font-bold">Similar games</h2>
             <p className="text-muted">Ranked by the same engine, starting from this game alone.</p>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{similar.map((r) => <GameCard key={r.game_id} g={rec!.model.games[rec!.index(r.game_id)!]} rec={r} p={p} surface="detail_similar" compact />)}</div></section>
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">{similar.map((r) => <GameCard key={r.game_id} g={rec!.model.games[rec!.index(r.game_id)!]} rec={r} p={p} surface="detail_similar" compact />)}</div></section>
         </>)}
       </main>
     </>
