@@ -6,10 +6,10 @@ export function TryIt({ onPuzzle }: { onPuzzle: () => void }) {
     <section aria-label="Try it in 30 seconds" className="mt-6 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]">
       <p className="font-semibold">Try it in 30 seconds</p>
       <ol className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
-        <li><button type="button" onClick={onPuzzle} className="rounded-full border border-line px-4 py-2 hover:bg-raised">1. Ask for “a puzzle game to play with friends”</button></li>
-        <li><Link href="/game-night" className="inline-block rounded-full border border-line px-4 py-2 hover:bg-raised">2. Plan a Game Night for 4</Link></li>
-        <li><Link href="/behind" className="inline-block rounded-full border border-line px-4 py-2 hover:bg-raised">3. See how it works and what the tests showed</Link></li>
-        <li><a href="#about" className="inline-block rounded-full border border-line px-4 py-2 hover:bg-raised">Read the case study ↓</a></li>
+        <li><button type="button" onClick={onPuzzle} className="rounded border border-line px-4 py-2 hover:bg-raised">1. Ask for “a puzzle game to play with friends”</button></li>
+        <li><Link href="/game-night" className="inline-block rounded border border-line px-4 py-2 hover:bg-raised">2. Plan a Game Night for 4</Link></li>
+        <li><Link href="/behind" className="inline-block rounded border border-line px-4 py-2 hover:bg-raised">3. See how it works and what the tests showed</Link></li>
+        <li><a href="#about" className="inline-block rounded border border-line px-4 py-2 hover:bg-raised">Read the case study ↓</a></li>
       </ol>
     </section>
   );

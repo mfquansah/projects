@@ -7,9 +7,9 @@
 **What it is.** A working recommender (popularity, content similarity, item-item collaborative filtering, hybrid ranking with diversity) behind a discovery page, a Game Night mode for groups, and a page that explains every result. Each recommendation shows its reason and its evidence.
 
 **Look at these first**
-1. Open the live demo and try the "Try it in 30 seconds" strip.
-2. Read the case study at the bottom of the home page (problem, decisions, honest results).
-3. `docs/methodology.md` for the test protocol and results, including where the model did not beat popularity.
+1. `/` Overview, then `/case-study`: a product perspective on game discovery, with the ideas, risks and how I would test them.
+2. `/demo` (discovery) and `/game-night`: the working prototype.
+3. `/behind` (Evaluation) and `docs/methodology.md`: the test protocol and results, including where the model did not beat popularity.
 
 **Honest limits.** Independent prototype built with generative AI under my direction. Not an Amazon Luna product or a live cloud-gaming service. Offline recommendation results do not establish online customer or business impact. The public site runs on a CC0 Wikidata catalog (content-only, not evaluated offline); the Steam research data and model stay private because the data has no stated license.
 

@@ -25,7 +25,7 @@ export default function Detail() {
     <>
       <Header rec={rec} />
       <main className="mx-auto max-w-[1120px] px-6 pb-24">
-        <Link href="/" className="text-muted underline-offset-2 hover:underline">← Back to discovery</Link>
+        <Link href="/demo" className="text-muted underline-offset-2 hover:underline">← Back to discovery</Link>
         {g && (<>
           <section className="mt-6 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2">
             <GameVisual id={g.id} genre={g.genres[0]} className="h-64 w-full md:h-full" />
@@ -40,7 +40,7 @@ export default function Detail() {
           </section>
           <section className="mt-10 grid gap-8 md:grid-cols-2">
             <div><h2 className="font-display text-2xl font-bold">Tags in the source data</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">{g.tags.slice(0, 14).map((t) => <li key={t} className="rounded-full bg-raised px-3 py-1 text-[15px]">{t}</li>)}</ul>
+              <ul className="mt-3 flex flex-wrap gap-2">{g.tags.slice(0, 14).map((t) => <li key={t} className="rounded bg-raised px-3 py-1 text-[15px]">{t}</li>)}</ul>
               <h3 className="mt-6 text-xs font-semibold uppercase tracking-[.1em] text-muted">Source</h3>
               <p className="text-[15px] text-muted">{rec!.model.meta?.dataset === "wikidata" ? <>Wikidata record {g.id} (structured data, CC0; community-maintained). {g.url && <a className="underline" href={g.url} target="_blank" rel="noreferrer noopener">View the Wikidata record</a>}</> : <>UCSD Steam Video Game and Bundle Data, record {g.id}. {g.url && <a className="underline" href={g.url} target="_blank" rel="noreferrer noopener">Store page recorded in the dataset (may have changed)</a>}</>}</p>
               {g.platforms && g.platforms.length > 0 && <p className="mt-2 text-[15px] text-muted">Platforms recorded: {g.platforms.slice(0, 8).join(", ")}. This is platform compatibility, not cloud or service availability.</p>}</div>

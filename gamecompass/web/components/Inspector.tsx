@@ -16,9 +16,9 @@ export function Inspector({ rec }: { rec: Recommender }) {
     <div className="rounded-3xl border border-line bg-surface p-6">
       <div className="grid gap-6 md:grid-cols-2">
         <fieldset><legend className="text-xs font-semibold uppercase tracking-[.1em] text-muted">1 · Input: pick up to 3 liked games (or none)</legend>
-          <div className="mt-2 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto pr-1">{popular.map(({ g }) => (<button key={g.id} type="button" aria-pressed={liked.includes(g.id)} onClick={() => toggle(g.id)} className={`min-h-9 rounded-full border px-3 text-sm ${liked.includes(g.id) ? "border-violet bg-violet text-ground" : "border-line hover:bg-raised"}`}>{g.title}</button>))}</div></fieldset>
+          <div className="mt-2 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto pr-1">{popular.map(({ g }) => (<button key={g.id} type="button" aria-pressed={liked.includes(g.id)} onClick={() => toggle(g.id)} className={`min-h-9 rounded border px-3 text-sm ${liked.includes(g.id) ? "border-violet bg-violet text-ground" : "border-line hover:bg-raised"}`}>{g.title}</button>))}</div></fieldset>
         <fieldset><legend className="text-xs font-semibold uppercase tracking-[.1em] text-muted">Optional intent</legend>
-          <div className="mt-2 flex flex-wrap gap-1.5">{TAGS.map((t) => (<button key={t || "none"} type="button" aria-pressed={tag === t} onClick={() => setTag(t)} className={`min-h-9 rounded-full border px-3 text-sm ${tag === t ? "border-violet bg-violet text-ground" : "border-line hover:bg-raised"}`}>{t || "none"}</button>))}</div>
+          <div className="mt-2 flex flex-wrap gap-1.5">{TAGS.map((t) => (<button key={t || "none"} type="button" aria-pressed={tag === t} onClick={() => setTag(t)} className={`min-h-9 rounded border px-3 text-sm ${tag === t ? "border-violet bg-violet text-ground" : "border-line hover:bg-raised"}`}>{t || "none"}</button>))}</div>
           <p className="mt-2 text-sm text-muted">“co-op” becomes a hard filter on listed specs; the others become content tags.</p></fieldset>
       </div>
       <ol className="mt-6 space-y-4 text-[15px]">
