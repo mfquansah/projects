@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
 import { GameCard, Modes, TagNote } from "@/components/GameCard";
-import { GameArt } from "@/components/GameArt";
+import { GameVisual } from "@/components/GameVisual";
 import { ActionBar } from "@/components/Actions";
 import { useRecommender } from "@/lib/useRecommender";
 import { actions, useProfile } from "@/lib/store";
@@ -70,7 +70,7 @@ export default function Home() {
           {cold && <p className="mt-10 rounded-2xl border border-line bg-surface/60 p-4 text-[15px]"><strong>Start here.</strong> {notab ? "These are widely documented on Wikipedia. That is not personalised and not a measure of how many people play them." : "These are popular in the historical data and not personalised."} Like a few games, or describe a mood above, and the list will change.</p>}
           {main.length === 0 && <p className="mt-10">No games match. Remove a filter above.</p>}
           <section className="mt-10 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2 fade-in" key={hero.game_id} aria-label="Top pick">
-            <Link href={`/game/${hero.game_id}`} aria-label={`Open ${g(hero.game_id).title}`}><GameArt id={hero.game_id} genre={g(hero.game_id).genres[0]} className="h-64 w-full md:h-full" /></Link>
+            <Link href={`/game/${hero.game_id}`} aria-label={`Open ${g(hero.game_id).title}`}><GameVisual id={hero.game_id} genre={g(hero.game_id).genres[0]} className="h-64 w-full md:h-full" /></Link>
             <div className="flex flex-col gap-3 p-8">
               <p className="text-xs font-semibold uppercase tracking-[.12em] text-lav">{cold ? (notab ? "Widely documented" : "Popular in the data") : "Top pick for you right now"}</p>
               <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl"><Link href={`/game/${hero.game_id}`} className="hover:underline">{g(hero.game_id).title}</Link></h2>
@@ -99,7 +99,7 @@ export default function Home() {
                   <h2 className="mt-2 font-display text-4xl font-bold leading-tight">Good games. Better together.</h2>
                   <p className="mt-3 text-[#cbbbd9]">Tell us who is playing and where. We only call a game a match when the store listing says it fits, and we say what we can’t confirm.</p>
                   <Link href="/game-night" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-[#f0b07a] px-6 font-semibold text-[#1b1326]">Plan a Game Night →</Link></div>
-                <ul className="space-y-3">{night.r.confirmed.map((r) => { const gg = g(r.game_id); return (<li key={r.game_id}><Link href={`/game/${gg.id}`} className="flex overflow-hidden rounded-2xl border border-[#4a3568] bg-[#261a35] hover:bg-[#31224a]"><GameArt id={gg.id} genre={gg.genres[0]} className="h-20 w-28 shrink-0" /><span className="p-3"><span className="block font-display text-lg font-bold">{gg.title}</span><span className="text-sm text-[#f7cfa6]">✓ Co-op {rec.model.meta?.evidence_phrase ?? "listed on the store page"}</span></span></Link></li>); })}
+                <ul className="space-y-3">{night.r.confirmed.map((r) => { const gg = g(r.game_id); return (<li key={r.game_id}><Link href={`/game/${gg.id}`} className="flex overflow-hidden rounded-2xl border border-[#4a3568] bg-[#261a35] hover:bg-[#31224a]"><GameVisual id={gg.id} genre={gg.genres[0]} className="h-20 w-28 shrink-0" /><span className="p-3"><span className="block font-display text-lg font-bold">{gg.title}</span><span className="text-sm text-[#f7cfa6]">✓ Co-op {rec.model.meta?.evidence_phrase ?? "listed on the store page"}</span></span></Link></li>); })}
                   <li className="text-sm text-[#cbbbd9]">Example for 4 players {night.where}, co-op.</li></ul>
               </div>
             </section>)}

@@ -1049,37 +1049,6 @@
 "early_access": false
 },
 {
-"game_id": "Q214232",
-"title": "Final Fantasy VII",
-"release_date": "1997-01-31",
-"genres": [
-"Cyberpunk video game",
-"Role-playing video game"
-],
-"tags": [
-"Cyberpunk video game",
-"Role-playing video game"
-],
-"specs": [
-"Single-player"
-],
-"esrb": [
-"T"
-],
-"pegi": [
-"12"
-],
-"platforms": [
-"Android",
-"Microsoft Windows"
-],
-"developer": "Square",
-"url": "https://www.wikidata.org/wiki/Q214232",
-"steam_app_id": "39140",
-"sitelinks": 49,
-"early_access": false
-},
-{
 "game_id": "Q486233",
 "title": "Call of Duty: Modern Warfare 3",
 "release_date": "2011-11-08",
@@ -2497,44 +2466,6 @@
 "developer": null,
 "url": "https://www.wikidata.org/wiki/Q2625075",
 "steam_app_id": "236850",
-"sitelinks": 40,
-"early_access": false
-},
-{
-"game_id": "Q725057",
-"title": "Mass Effect 2",
-"release_date": "2010-01-26",
-"genres": [
-"LGBT-themed video game",
-"Role-playing video game",
-"Science fiction video game",
-"Space opera video game",
-"Third-person shooter",
-"Video game with LGBT character"
-],
-"tags": [
-"LGBT-themed video game",
-"Role-playing video game",
-"Science fiction video game",
-"Space opera video game",
-"Third-person shooter",
-"Video game with LGBT character"
-],
-"specs": [
-"Single-player"
-],
-"esrb": [
-"M"
-],
-"pegi": [
-"18"
-],
-"platforms": [
-"Microsoft Windows"
-],
-"developer": "Bioware",
-"url": "https://www.wikidata.org/wiki/Q725057",
-"steam_app_id": "24980",
 "sitelinks": 40,
 "early_access": false
 },
@@ -4197,44 +4128,6 @@
 "early_access": false
 },
 {
-"game_id": "Q288811",
-"title": "Batman: Arkham City",
-"release_date": "2011-10-18",
-"genres": [
-"Action game",
-"Action-adventure game",
-"Adventure video game",
-"Beat 'em up",
-"Stealth game"
-],
-"tags": [
-"Action game",
-"Action-adventure game",
-"Adventure video game",
-"Beat 'em up",
-"Stealth game"
-],
-"specs": [
-"Single-player"
-],
-"esrb": [
-"T"
-],
-"pegi": [
-"16"
-],
-"platforms": [
-"MacOS",
-"Microsoft Windows",
-"Wii U"
-],
-"developer": "Feral Interactive",
-"url": "https://www.wikidata.org/wiki/Q288811",
-"steam_app_id": "57400",
-"sitelinks": 35,
-"early_access": false
-},
-{
 "game_id": "Q4037583",
 "title": "Dragon Age: Inquisition",
 "release_date": "2014-11-18",
@@ -5032,39 +4925,6 @@
 "developer": "5pb. Inc.",
 "url": "https://www.wikidata.org/wiki/Q482494",
 "steam_app_id": "412830",
-"sitelinks": 34,
-"early_access": false
-},
-{
-"game_id": "Q500851",
-"title": "Company of Heroes",
-"release_date": "2006-09-11",
-"genres": [
-"Action game",
-"Strategy video game"
-],
-"tags": [
-"Action game",
-"Strategy video game"
-],
-"specs": [
-"Co-op",
-"Multi-player",
-"Single-player"
-],
-"esrb": [
-"M"
-],
-"pegi": [
-"18"
-],
-"platforms": [
-"MacOS",
-"Microsoft Windows"
-],
-"developer": null,
-"url": "https://www.wikidata.org/wiki/Q500851",
-"steam_app_id": "4560",
 "sitelinks": 34,
 "early_access": false
 },
@@ -9933,44 +9793,6 @@
 "early_access": false
 },
 {
-"game_id": "Q296744",
-"title": "ARMA 2",
-"release_date": "2009-06-17",
-"genres": [
-"Action game",
-"First-person shooter",
-"Simulation video game",
-"Strategy video game",
-"Third-person shooter"
-],
-"tags": [
-"Action game",
-"First-person shooter",
-"Simulation video game",
-"Strategy video game",
-"Third-person shooter"
-],
-"specs": [
-"Co-op",
-"Multi-player",
-"Single-player"
-],
-"esrb": [
-"M"
-],
-"pegi": [
-"16"
-],
-"platforms": [
-"Microsoft Windows"
-],
-"developer": "Bohemia Interactive",
-"url": "https://www.wikidata.org/wiki/Q296744",
-"steam_app_id": "33910",
-"sitelinks": 27,
-"early_access": false
-},
-{
 "game_id": "Q372412",
 "title": "Sid Meier's Alpha Centauri",
 "release_date": "1999-02-12",
@@ -12796,43 +12618,6 @@
 "developer": "Splash Damage",
 "url": "https://www.wikidata.org/wiki/Q873037",
 "steam_app_id": "1873030",
-"sitelinks": 25,
-"early_access": false
-},
-{
-"game_id": "Q907508",
-"title": "Tom Clancy's Splinter Cell: Conviction",
-"release_date": "2010-04-13",
-"genres": [
-"Action game",
-"Action-adventure game",
-"Stealth game"
-],
-"tags": [
-"Action game",
-"Action-adventure game",
-"Stealth game"
-],
-"specs": [
-"Co-op",
-"Multi-player",
-"Single-player"
-],
-"esrb": [
-"M"
-],
-"pegi": [
-"18"
-],
-"platforms": [
-"Android",
-"MacOS",
-"Microsoft Windows",
-"Windows Phone"
-],
-"developer": null,
-"url": "https://www.wikidata.org/wiki/Q907508",
-"steam_app_id": "33220",
 "sitelinks": 25,
 "early_access": false
 },
@@ -18766,46 +18551,6 @@
 "developer": "Cavedog Entertainment",
 "url": "https://www.wikidata.org/wiki/Q951384",
 "steam_app_id": "298030",
-"sitelinks": 21,
-"early_access": false
-},
-{
-"game_id": "Q953953",
-"title": "Operation Flashpoint: Cold War Crisis",
-"release_date": "2001-06-22",
-"genres": [
-"Action game",
-"First-person shooter",
-"Shooter game",
-"Simulation video game",
-"Tactical shooter"
-],
-"tags": [
-"Action game",
-"First-person shooter",
-"Shooter game",
-"Simulation video game",
-"Tactical shooter"
-],
-"specs": [
-"Co-op",
-"Multi-player",
-"Single-player"
-],
-"esrb": [
-"M"
-],
-"pegi": [
-"16"
-],
-"platforms": [
-"Linux",
-"MacOS",
-"Microsoft Windows"
-],
-"developer": "Bohemia Interactive",
-"url": "https://www.wikidata.org/wiki/Q953953",
-"steam_app_id": "594550",
 "sitelinks": 21,
 "early_access": false
 },
@@ -25333,38 +25078,6 @@
 "early_access": false
 },
 {
-"game_id": "Q737653",
-"title": "Wasteland",
-"release_date": "1988-01-01",
-"genres": [
-"Post-apocalyptic video game",
-"Role-playing video game",
-"Science fiction video game"
-],
-"tags": [
-"Post-apocalyptic video game",
-"Role-playing video game",
-"Science fiction video game"
-],
-"specs": [
-"Single-player"
-],
-"esrb": [],
-"pegi": [],
-"platforms": [
-"Commodore 64",
-"DOS",
-"Linux",
-"MacOS",
-"Microsoft Windows"
-],
-"developer": "Interplay Entertainment",
-"url": "https://www.wikidata.org/wiki/Q737653",
-"steam_app_id": "875800",
-"sitelinks": 18,
-"early_access": false
-},
-{
 "game_id": "Q738740",
 "title": "The Nomad Soul",
 "release_date": "1999-10-29",
@@ -27100,34 +26813,6 @@
 "developer": "inXile entertainment",
 "url": "https://www.wikidata.org/wiki/Q27943180",
 "steam_app_id": "719040",
-"sitelinks": 17,
-"early_access": false
-},
-{
-"game_id": "Q2918410",
-"title": "Guild Wars",
-"release_date": "2005-04-26",
-"genres": [
-"Action role-playing game"
-],
-"tags": [
-"Action role-playing game"
-],
-"specs": [
-"Multi-player"
-],
-"esrb": [
-"T"
-],
-"pegi": [
-"12"
-],
-"platforms": [
-"Microsoft Windows"
-],
-"developer": "ArenaNet",
-"url": "https://www.wikidata.org/wiki/Q2918410",
-"steam_app_id": "29720",
 "sitelinks": 17,
 "early_access": false
 },
@@ -35208,35 +34893,6 @@
 "developer": "11 Bit Studios",
 "url": "https://www.wikidata.org/wiki/Q2067185",
 "steam_app_id": "91200",
-"sitelinks": 14,
-"early_access": false
-},
-{
-"game_id": "Q2068279",
-"title": "RailWorks",
-"release_date": "2009-07-12",
-"genres": [
-"Train simulator"
-],
-"tags": [
-"Train simulator"
-],
-"specs": [
-"Multi-player",
-"Single-player"
-],
-"esrb": [
-"E"
-],
-"pegi": [
-"3"
-],
-"platforms": [
-"Microsoft Windows"
-],
-"developer": "Dovetail Games",
-"url": "https://www.wikidata.org/wiki/Q2068279",
-"steam_app_id": "24043",
 "sitelinks": 14,
 "early_access": false
 },

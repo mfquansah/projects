@@ -10,7 +10,7 @@ Independent portfolio prototype exploring explainable game discovery: a real rec
 | Engine (Python reference + TypeScript port, golden parity) | Done |
 | Offline evaluation + cold-item fix | Done; see `docs/methodology.md` |
 | Discovery UI, detail, feedback, Game Night, "Behind the recommendations" | Done (local) |
-| Public catalog | Built from Wikidata (CC0): 1,224 games, content-only, not evaluated offline (`docs/methodology.md`) |
+| Public catalog | Built from Wikidata (CC0): 1,214 games, content-only, not evaluated offline (`docs/methodology.md`) |
 | Public deployment | **Not deployed.** Needs owner approval. The Steam-derived model must never be deployed (no stated license) |
 | Online experiment | Plan only (`docs/experiment-plan.md`) |
 
@@ -19,6 +19,8 @@ Independent portfolio prototype exploring explainable game discovery: a real rec
 python3 data/raw/wikidata/fetch2.py        # rate limited, ~15 min
 python3 recommender/wikidata_catalog.py
 python3 recommender/export_public.py
+python3 data/raw/wikidata/fetch3.py && python3 data/raw/wikidata/commons.py   # image and license metadata
+python3 recommender/build_media.py
 ```
 
 ## Reproduce (you need your own copy of the permitted data)

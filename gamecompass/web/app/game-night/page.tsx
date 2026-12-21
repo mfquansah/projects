@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
-import { GameArt } from "@/components/GameArt";
+import { GameVisual } from "@/components/GameVisual";
 import { useRecommender } from "@/lib/useRecommender";
 import { actions, useProfile } from "@/lib/store";
 import { gameNight, type GroupResult, type Style, type Where } from "@/lib/recommend/gamenight";
@@ -37,7 +37,7 @@ export default function GameNight() {
     const g = rec!.model.games[rec!.index(r.game_id)!];
     return (
       <article className="fade-in flex flex-col overflow-hidden rounded-3xl border border-[#4a3568] bg-[#261a35]" aria-label={g.title}>
-        <Link href={`/game/${g.id}`} aria-label={`Open ${g.title}`}><GameArt id={g.id} genre={g.genres[0]} className="h-36 w-full" /></Link>
+        <Link href={`/game/${g.id}`} aria-label={`Open ${g.title}`}><GameVisual id={g.id} genre={g.genres[0]} className="h-36 w-full" /></Link>
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="text-xs font-semibold uppercase tracking-[.1em] text-[#cbbbd9]">{g.genres.slice(0, 2).join(" · ")}</p>
           <h3 className="font-display text-2xl font-bold leading-tight"><Link href={`/game/${g.id}`} className="hover:underline">{g.title}</Link></h3>

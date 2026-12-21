@@ -5,7 +5,7 @@ Missing values stay missing (unknown), never false. Titles are Wikidata English 
 import json, hashlib, collections, datetime as dt, os
 RAW = "../data/raw/wikidata"; OUT = "../data/catalog_public"; MAN = "../data/manifests"
 q1 = json.load(open(f"{RAW}/q1.json"))["results"]["bindings"]
-ids = [b["item"]["value"].rsplit("/", 1)[1] for b in q1]
+ids = list(dict.fromkeys(b["item"]["value"].rsplit("/", 1)[1] for b in q1))  # an item can have several Steam IDs; keep one row per Wikidata item
 steam = {b["item"]["value"].rsplit("/", 1)[1]: b["steam"]["value"] for b in q1}; sl = {b["item"]["value"].rsplit("/", 1)[1]: int(b["sl"]["value"]) for b in q1}
 def load(n):
     d = collections.defaultdict(set)

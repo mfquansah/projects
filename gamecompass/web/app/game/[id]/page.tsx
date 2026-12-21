@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { Header } from "@/components/Header";
 import { GameCard, Modes } from "@/components/GameCard";
-import { GameArt } from "@/components/GameArt";
+import { GameVisual } from "@/components/GameVisual";
 import { ActionBar } from "@/components/Actions";
 import { useRecommender } from "@/lib/useRecommender";
 import { actions, useProfile } from "@/lib/store";
@@ -28,7 +28,7 @@ export default function Detail() {
         <Link href="/" className="text-muted underline-offset-2 hover:underline">← Back to discovery</Link>
         {g && (<>
           <section className="mt-6 grid overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-2">
-            <GameArt id={g.id} genre={g.genres[0]} className="h-64 w-full md:h-full" />
+            <GameVisual id={g.id} genre={g.genres[0]} className="h-64 w-full md:h-full" />
             <div className="flex flex-col gap-3 p-8">
               <p className="text-xs font-semibold uppercase tracking-[.12em] text-muted">{g.genres.slice(0, 3).join(" · ")}</p>
               <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{g.title}</h1>

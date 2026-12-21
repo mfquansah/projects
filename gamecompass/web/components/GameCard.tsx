@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { GameArt } from "./GameArt";
+import { GameVisual } from "./GameVisual";
 import { ActionBar } from "./Actions";
 import { reasonLine, verifiedModes } from "@/lib/text";
 import { getMeta } from "@/lib/useRecommender";
@@ -24,7 +24,7 @@ export function GameCard({ g, rec, p, surface, compact = false, tags = [] }: { g
   return (
     <article className="fade-in flex flex-col overflow-hidden rounded-3xl border border-line bg-surface" aria-label={g.title}>
       <Link href={`/game/${g.id}`} onClick={() => ({})} className="block" aria-label={`Open ${g.title}`}>
-        <GameArt id={g.id} genre={g.genres[0]} className={compact ? "h-32 w-full" : "h-44 w-full"} />
+        <GameVisual id={g.id} genre={g.genres[0]} className={compact ? "h-32 w-full" : "h-44 w-full"} />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-xs font-semibold uppercase tracking-[.1em] text-muted">{[...g.genres.slice(0, 2)].join(" · ")}</p>
