@@ -99,3 +99,9 @@ footer .container{padding-top:24px;padding-bottom:24px;font-size:14px;color:var(
 @media (prefers-reduced-motion:reduce){.cta::after,.link::after,.nav a::after{transition:none}}
 
 button.pill{background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:500;cursor:pointer}
+
+/* case studies */
+.case-list{border-top:1px solid var(--line);margin-top:8px}
+.case{padding:20px 0;border-bottom:1px solid var(--line)}
+.case h3{font-weight:600;font-size:19px;letter-spacing:-0.01em;margin-bottom:4px}
+.case p{color:var(--muted);font-size:16px;line-height:1.6;max-width:42em;text-wrap:pretty}
