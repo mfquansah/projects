@@ -13,7 +13,7 @@ export interface Snapshot {
 export interface Story { story_id: string; category: string; subject: string; created_sequence: number; start_sequence: number; snapshots: Snapshot[] }
 export interface GameFile {
   schema_version: string;
-  game: { game_id: number; home_abbr: string; away_abbr: string; game_date: string; public_export_permitted: boolean };
+  game: { game_id: number; home_abbr: string; away_abbr: string; game_date: string; public_export_permitted: boolean; synthetic?: boolean };
   versions: { detector: string; ranking: string };
   events: GameEvent[]; stories: Story[]; verification: { checked: number; failed: number };
   quality: Quality;
@@ -24,4 +24,4 @@ export interface Quality {
   recap: { checks: Check[]; n_events: number; events_by_type: Record<string, number>; missing_rate: Record<string, number>; player_attribution: string; fg_located: string };
   source: { dataset: string; commit: string; retrieved: string; sha256: Record<string, string>; license: string; rights: string; season_sweep: string; cross_feed: string; unavailable: string[] };
 }
-export interface IndexEntry { game_id: number; game_date: string; home: string; away: string; selection_recap_only: string; public_export_permitted: boolean }
+export interface IndexEntry { game_id: number; game_date: string; home: string; away: string; selection_recap_only: string; public_export_permitted: boolean; base?: "games" | "demo"; synthetic?: boolean }

@@ -20,24 +20,28 @@ SOURCE = {
     "unavailable": ["Possession IDs (only a possession team indicator)", "Lineups/stints and minutes (starters not listed)", "Plus/minus", "Official box-score reconciliation (checked only against other feeds from the same provider)", "Tracking or player-movement data"],
 }
 
+def payload_from_derived(d, source):
+    """Web payload for one derived game. Result fields are removed; counts/details travel as recap-only."""
+    ver = d["verification"]
+    if ver["failed"] or not ver["checked"]: raise SystemExit(f"{d['game'].get('game_id')}: verification not clean; refusing export")
+    g = dict(d["game"])
+    for k in ("final_home_score_source", "final_away_score_source", "periods"): g.pop(k, None)  # no result/overtime field in replay payload
+    q = d["quality"]
+    quality = {"checks": [{"name": c["name"], "severity": c["severity"], "passed": c["passed"]} for c in q["checks"]],
+               "recap": {"checks": q["checks"], "n_events": q["n_events"], "events_by_type": q["events_by_type"], "missing_rate": q["missing_rate"],
+                         "player_attribution": q["player_attribution"], "fg_located": q["fg_located"]},
+               "source": source}
+    return {"schema_version": d["schema_version"], "game": g, "versions": d["versions"], "events": d["events"], "stories": d["stories"],
+            "verification": {"checked": ver["checked"], "failed": ver["failed"]}, "quality": quality}
+
 def export(derived_dir, out_dir, game_ids):
     os.makedirs(out_dir, exist_ok=True); index = []
     for gid in game_ids:
         d = json.load(open(os.path.join(derived_dir, f"{gid}.json")))
-        ver = d["verification"]
-        if ver["failed"] or not ver["checked"]: raise SystemExit(f"{gid}: verification not clean; refusing export")
-        g = dict(d["game"])
-        for k in ("final_home_score_source", "final_away_score_source", "periods"): g.pop(k, None)  # no result/overtime field in replay payload
-        q = d["quality"]
-        # Replay-safe quality: pass/fail only. Counts and details are full-game statistics (and may reveal result/overtime), so they travel as recap-only.
-        quality = {"checks": [{"name": c["name"], "severity": c["severity"], "passed": c["passed"]} for c in q["checks"]],
-                   "recap": {"checks": q["checks"], "n_events": q["n_events"], "events_by_type": q["events_by_type"], "missing_rate": q["missing_rate"],
-                             "player_attribution": q["player_attribution"], "fg_located": q["fg_located"]},
-                   "source": SOURCE}
-        payload = {"schema_version": d["schema_version"], "game": g, "versions": d["versions"], "events": d["events"], "stories": d["stories"],
-                   "verification": {"checked": ver["checked"], "failed": ver["failed"]}, "quality": quality}
+        payload = payload_from_derived(d, SOURCE); g = payload["game"]
         json.dump(payload, open(os.path.join(out_dir, f"{gid}.json"), "w"), separators=(",", ":"))
-        index.append({"game_id": gid, "game_date": g["game_date"], "home": g["home_abbr"], "away": g["away_abbr"], "selection_recap_only": SELECTION.get(gid, ""), "public_export_permitted": g["public_export_permitted"]})
+        index.append({"game_id": gid, "game_date": g["game_date"], "home": g["home_abbr"], "away": g["away_abbr"], "base": "games", "synthetic": False,
+                      "selection_recap_only": SELECTION.get(gid, ""), "public_export_permitted": g["public_export_permitted"]})
     json.dump({"games": index}, open(os.path.join(out_dir, "index.json"), "w"), indent=1)
     return index
 

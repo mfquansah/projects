@@ -13,4 +13,8 @@ See `docs/phase2-report.md`. `web/public/games/` (real game JSON) is gitignored 
 Five real games are registered in `docs/games.md` (selected from computed signals). The public case study is at `/case-study/` and contains no game data.
 
 ## Deployment (not done)
-The web app is a static Next.js export. A deploy must use **Root Directory `courtiq/web`**, framework Next.js, no environment variables or secrets. `web/public/games/` is gitignored, so a git-based deploy ships **no game data** and shows an honest "no game data in this build" state with the case-study and method pages. Do not publish real game files until data rights are cleared (`docs/data-sources.md`).
+The web app is a static Next.js export. A deploy must use **Root Directory `courtiq/web`**, framework Next.js, no environment variables or secrets. `web/public/games/` is gitignored, so a git-based deploy ships **no real game data**. It does ship the committed **synthetic demo** (`web/public/demo/`), a fictional generated game with a persistent SYNTHETIC banner, plus the case-study and method pages. Do not publish real game files until data rights are cleared (`docs/data-sources.md`).
+
+
+## Synthetic demo
+`python -m pipeline.synthetic` regenerates `web/public/demo/` from a fixed seed (63; `--find` searches for a seed matching the storyline). Fictional teams (VEX, NOV), jersey-number players, no real names or tricodes. It runs through the same normalize, validate, detect, rank, narrate and verify steps as real games. It exists so a public build has something to show without publishing rights-uncleared data. Tests: `tests/test_synthetic.py`.
