@@ -21,15 +21,19 @@ print("Multiplayer table fields:", json.dumps(fields)[:600], flush=True)
 names = [k for k in (fields.get("cargofields") or {}).keys()] or []
 want = [n for n in names if not n.startswith("_")]
 if not want: sys.exit("could not read the Multiplayer table fields; paste the output above to Claude")
-select = ",".join(["Infobox_game.Steam_AppID=Steam_AppID", "Infobox_game._pageName=Page"] + [f"Multiplayer.{n}={n}" for n in want])
-rows, offset = [], 0
-while True:
-    d = call({"action": "cargoquery", "tables": "Infobox_game,Multiplayer", "join_on": "Infobox_game._pageID=Multiplayer._pageID", "fields": select, "limit": 500, "offset": offset})
-    if "error" in d: sys.exit("API error: " + json.dumps(d["error"])[:400])
-    batch = [x["title"] for x in d.get("cargoquery", [])]
-    rows += batch; print(f"offset {offset}: +{len(batch)} (total {len(rows)})", flush=True)
-    if len(batch) < 500: break
-    offset += 500; time.sleep(2)
+def read_table(table, flds):
+    out, offset = [], 0
+    while True:
+        d = call({"action": "cargoquery", "tables": table, "fields": ",".join(flds), "limit": 500, "offset": offset})
+        if "error" in d: sys.exit(f"API error on {table}: " + json.dumps(d["error"])[:400])
+        batch = [x["title"] for x in d.get("cargoquery", [])]
+        out += batch; print(f"{table} offset {offset}: +{len(batch)} (total {len(out)})", flush=True)
+        if len(batch) < 500: return out
+        offset += 500; time.sleep(2)
+mp = read_table("Multiplayer", ["_pageName=Page"] + want)
+info = read_table("Infobox_game", ["_pageName=Page", "Steam_AppID"])
+steam_by_page = {r["Page"]: r.get("Steam AppID") or r.get("Steam_AppID") or "" for r in info}
+rows = [{**r, "Steam_AppID": steam_by_page.get(r["Page"], "")} for r in mp]
 keep = []
 for r in rows:
     ids = [s.strip() for s in str(r.get("Steam AppID") or r.get("Steam_AppID") or "").replace(";", ",").split(",") if s.strip()]
