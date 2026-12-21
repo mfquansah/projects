@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { GameArt } from "@/components/GameArt";
 import { Diagram, Eyebrow, SiteFooter, SiteNav, repoUrl } from "@/components/Marketing";
 
-export const metadata: Metadata = { title: "GameCompass: rethinking game discovery", description: "An independent prototype for game discovery and personalization, with a case study and honest test results. Not affiliated with Amazon or Luna." };
+export const metadata: Metadata = { title: "GameCompass: Reimagining game discovery through intelligent personalization", description: "An independent prototype for game discovery and personalization, with a case study and honest test results. Not affiliated with Amazon or Luna." };
 
 const Step = ({ t, d, c }: { t: string; d: string; c: string }) => (
   <div className="rounded-[16px] bg-surface p-5"><div className="text-[15px] font-extrabold" style={{ color: c }}>{t}</div><p className="mt-2 text-base leading-relaxed text-[#C3C9DD]">{d}</p></div>
@@ -29,7 +29,7 @@ export default function Overview() {
         <section className="relative mx-auto max-w-[1120px] px-6 pb-24 pt-16 md:pt-24">
           <div className="max-w-[720px]">
             <Eyebrow>Independent product exploration</Eyebrow>
-            <h1 className="mt-4 font-display text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-[60px]">Finding your next favorite game shouldn’t be difficult.</h1>
+            <h1 className="mt-4 font-display text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-[60px]">Reimagining game discovery through intelligent personalization</h1>
             <p className="mt-6 text-lg leading-relaxed text-[#D3D7E8] sm:text-xl">An exploration of how personalized discovery can make gaming more accessible, helping people find experiences that match their interests, circumstances and the people they want to play with.</p>
             <div className="mt-9 flex flex-wrap gap-3.5">
               <Link href="/demo" className="rounded bg-violet px-7 py-4 text-[17px] font-extrabold text-ground hover:brightness-110">Try GameCompass →</Link>
