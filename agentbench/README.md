@@ -55,6 +55,7 @@ A static, read-only Next.js export. It reads only `web/public/evidence/export.js
 cd web && npm install
 npm run build        # static site in web/out; with the real export it shows empty states
 npx vitest run       # TS/Python parity + logic tests
+node e2e/empty-states.mjs   # browser test of the static build (needs Playwright with Chromium; NODE_PATH must reach it)
 ```
 
 - With 0 runs every view shows an explicit empty state. Nothing is simulated.
@@ -65,3 +66,6 @@ npx vitest run       # TS/Python parity + logic tests
 - Deployed as the Vercel project `agentbench` (static files from `web/out`, uploaded with the Vercel REST API): https://agentbench-silk.vercel.app
   To redeploy after changing the export: `python runner/export.py`, `cd web && npm run build`, then upload `web/out` (or import the repo in Vercel with root directory `agentbench/web`).
 - Redaction (`runner/redact.py`) exists; nothing is published without a named reviewer approving it.
+
+
+See `docs/methodology.md` and `docs/limitations.md`. Redeploy with `python scripts/deploy_vercel.py` after `npm run build` (needs `VERCEL_TOKEN`).

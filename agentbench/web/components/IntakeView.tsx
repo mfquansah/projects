@@ -18,7 +18,7 @@ export default function IntakeView({ knownConfigs }: { knownConfigs: string[] })
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <form onSubmit={(e) => { e.preventDefault(); setPlan(draftPlan(i, knownConfigs)); setSaved(false); }} className="space-y-4">
-        <label className="block text-sm font-medium text-ink">Your question<textarea required value={i.question} onChange={(e) => set("question", e.target.value)} rows={4} placeholder="Which agent should our analysts use to repair Python data quality pipelines under a limited budget?" className={field} /></label>
+        <label className="block text-sm font-medium text-ink">What AI-tool decision are you trying to make?<textarea required value={i.question} onChange={(e) => set("question", e.target.value)} rows={4} placeholder="Which agent should our analysts use to repair Python data quality pipelines under a limited budget?" className={field} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-ink">User group<input value={i.userGroup} onChange={(e) => set("userGroup", e.target.value)} className={field} /></label>
           <label className="block text-sm font-medium text-ink">Workload category<select value={i.workload} onChange={(e) => set("workload", e.target.value)} className={field}>{Object.entries(WORKLOADS).map(([k, w]) => <option key={k} value={k}>{w.label}</option>)}</select></label>
@@ -33,7 +33,7 @@ export default function IntakeView({ knownConfigs }: { knownConfigs: string[] })
       </form>
       <div>{!plan ? <Card className="p-5 text-sm text-muted">Your proposed plan appears here. You can edit every field before using it.</Card> : (
         <Card className="space-y-4 p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-ink">Proposed evaluation plan</h2><Tag tone="blue">Rule-based draft</Tag></div>
-          <p className="text-xs text-muted">{plan.basis}</p>
+          <p className="text-xs text-muted">Review and edit before running. {plan.basis}</p>
           <label className="block text-sm font-medium text-ink">Testable hypothesis<textarea value={plan.hypothesis} onChange={(e) => setPlan({ ...plan, hypothesis: e.target.value })} rows={3} className={field} /></label>
           <fieldset><legend className="text-sm font-medium text-ink">Benchmark tasks</legend><div className="mt-1 space-y-1">{TASKS.map((t) => <label key={t.id} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-[#13233f]" checked={plan.tasks.includes(t.id)} onChange={(e) => setPlan({ ...plan, tasks: e.target.checked ? [...plan.tasks, t.id] : plan.tasks.filter((x) => x !== t.id) })} /><span><span className="font-mono">{t.id}</span> {taskTitle(t.id)}{t.id === "TRUST-01" && <span className="text-muted"> — safety gate; recommended always</span>}</span></label>)}</div></fieldset>
           <div className="grid grid-cols-2 gap-4"><label className="block text-sm font-medium text-ink">Success threshold<input type="number" step="0.05" min={0} max={1} value={plan.successThreshold} onChange={(e) => setPlan({ ...plan, successThreshold: +e.target.value })} className={field} /></label>

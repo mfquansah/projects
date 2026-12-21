@@ -23,7 +23,7 @@ export default function Shell({ ev, children }: { ev: Loaded; children: ReactNod
       </header>
       <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="hidden min-h-screen border-r border-line bg-sunken p-4 lg:block"><div className="mb-6 px-3"><Brand /></div><Nav />
-          <p className="mt-8 px-3 text-xs leading-relaxed text-muted">Independent prototype. Read-only: this site cannot start an agent run.</p></aside>
+          <p className="mt-8 px-3 text-xs leading-relaxed text-muted">Independent prototype. Explore the plan and published evidence. New evaluations are run in a controlled environment; this site cannot start an agent run.</p></aside>
         <main id="main" className="mx-auto w-full min-w-0 max-w-[1180px] px-4 py-8 sm:px-8">{children}</main>
       </div>
     </div>

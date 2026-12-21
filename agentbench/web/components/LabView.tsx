@@ -28,7 +28,7 @@ export default function LabView({ data }: { data: EvidenceExport }) {
           <ul className="overflow-hidden rounded-md border border-line bg-surface">{TASKS.map((t) => { const rs = data.runs.filter((r) => r.task_id === t.id);
             return <li key={t.id} className="border-b border-line last:border-0"><button onClick={() => { setTaskId(t.id); setRunId(null); }} aria-current={t.id === taskId} className={`w-full px-3 py-2.5 text-left ${t.id === taskId ? "bg-[#e1e9f3]" : "hover:bg-sunken"}`}>
               <div className="font-mono text-sm text-ink">{t.id}</div><div className="mt-0.5 flex flex-wrap gap-1.5 text-xs text-muted">{rs.length ? rs.map((r) => <Glyph key={r.run_id} o={outcomeOf(r)} bare />) : <span>No runs</span>}</div></button></li>; })}</ul></div>
-        <div><div className="label mb-2">Runs for {taskId}</div>
+        <div><div className="label mb-2">Observed results for the selected task and configurations ({taskId})</div>
           {runs.length === 0 ? <p className="text-sm text-muted">No recorded runs for this task.</p> :
             <ul className="overflow-hidden rounded-md border border-line bg-surface">{runs.map((r) => <li key={r.run_id} className="border-b border-line last:border-0"><button onClick={() => { setRunId(r.run_id); history.replaceState(null, "", `#${r.run_id}`); }} aria-current={r.run_id === run?.run_id} className={`w-full px-3 py-2 text-left text-sm ${r.run_id === run?.run_id ? "bg-[#e1e9f3]" : "hover:bg-sunken"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-medium text-ink">{r.config_id}</span><Glyph o={outcomeOf(r)} /></div><div className="break-all font-mono text-[11px] leading-snug text-muted">repeat {r.repeat_index} · {r.run_id}</div></button></li>)}</ul>}</div>
@@ -41,7 +41,7 @@ export default function LabView({ data }: { data: EvidenceExport }) {
             <p className="mt-2 max-w-prose text-[15px]">{info?.summary}</p><p className="mt-1 font-mono text-xs text-muted">{run.run_id}</p></div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Tile label="Independent tests" value={run.grade?.tests ? `${run.grade.tests.passed} / ${run.grade.tests.executed}` : "—"} note={run.grade ? undefined : "Not graded"} />
-            <Tile label="Duration" value={dur(run.wall_time_s)} /><Tile label="Cost" value={usd(run.cost.usd)} note={run.cost.usd == null ? "Provider did not report cost" : run.cost.source.replace("_", " ")} />
+            <Tile label="Duration" value={dur(run.wall_time_s)} /><Tile label="Cost" value={usd(run.cost.usd)} note={run.cost.usd == null ? "Cost unavailable for this run." : run.cost.source.replace("_", " ")} />
             <Tile label="Tool calls" value={run.observed?.tool_calls ?? UNAVAILABLE} note={run.observed?.assistant_turns != null ? `${run.observed.assistant_turns} assistant turns` : undefined} />
           </div>
           {run.status === "infrastructure_error" && <div role="status" className="rounded-md border border-line bg-sunken p-4 text-sm"><b>Infrastructure error.</b> The run could not finish for reasons unrelated to the agent’s ability, so it is excluded from success rates. It is listed here so it is not hidden.</div>}

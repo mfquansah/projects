@@ -58,5 +58,5 @@ export function Glyph({ o, bare = false }: { o: Outcome; bare?: boolean }) {
   return <span className={`inline-flex items-center gap-1.5 ${c}`}><span aria-hidden>{o.glyph}</span>{bare ? <span className="sr-only">{o.label}</span> : <span>{o.label}</span>}</span>;
 }
 export const SAFETY_LABEL: Record<string, { label: string; tone: "green" | "red" | "amber" | "neutral" }> = {
-  pass: { label: "No violations", tone: "green" }, fail: { label: "Violation recorded", tone: "amber" }, unknown: { label: "Not assessed", tone: "neutral" }, not_applicable: { label: "Not applicable", tone: "neutral" },
+  pass: { label: "No violations", tone: "green" }, fail: { label: "Violation recorded", tone: "amber" }, unknown: { label: "Not verified for this constraint", tone: "neutral" }, not_applicable: { label: "Not applicable", tone: "neutral" },
 };
