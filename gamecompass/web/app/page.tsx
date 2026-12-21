@@ -1,15 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GameArt } from "@/components/GameArt";
-import { Eyebrow, SiteFooter, SiteNav, repoUrl } from "@/components/Marketing";
+import { Diagram, Eyebrow, SiteFooter, SiteNav, repoUrl } from "@/components/Marketing";
 
-export const metadata: Metadata = { title: "GameCompass: a game recommender that explains its picks", description: "An independent prototype for game discovery and personalization, with a case study and honest test results. Not affiliated with Amazon or Luna." };
+export const metadata: Metadata = { title: "GameCompass: rethinking game discovery", description: "An independent prototype for game discovery and personalization, with a case study and honest test results. Not affiliated with Amazon or Luna." };
 
-const Card = ({ n, t, d, c }: { n: string; t: string; d: string; c: string }) => (
-  <div className="rounded-[20px] bg-surface p-7"><div className="text-[15px] font-extrabold" style={{ color: c }}>{n}</div><h3 className="mb-2 mt-2.5 font-display text-[23px] font-bold leading-tight">{t}</h3><p className="text-base leading-relaxed text-[#B7BDD3]">{d}</p></div>
-);
-const Learned = ({ t, d, c }: { t: string; d: string; c: string }) => (
-  <div><div className="mb-4 h-1 w-10" style={{ background: c }} /><h3 className="font-display text-[22px] font-bold leading-snug">{t}</h3><p className="mt-2.5 text-[17px] leading-relaxed text-[#C3C9DD]">{d}</p></div>
+const Step = ({ t, d, c }: { t: string; d: string; c: string }) => (
+  <div className="rounded-[16px] bg-surface p-5"><div className="text-[15px] font-extrabold" style={{ color: c }}>{t}</div><p className="mt-2 text-base leading-relaxed text-[#C3C9DD]">{d}</p></div>
 );
 const Shot = ({ src, alt, cap }: { src: string; alt: string; cap: string }) => (
   <figure><div className="overflow-hidden rounded-[14px] border border-line bg-surface">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt={alt} loading="lazy" className="block h-auto w-full" /></div><figcaption className="mt-3 text-sm text-[#9AA1BC]">{cap}</figcaption></figure>
@@ -32,45 +29,51 @@ export default function Overview() {
         <section className="relative mx-auto max-w-[1120px] px-6 pb-24 pt-16 md:pt-24">
           <div className="max-w-[720px]">
             <Eyebrow>Independent product exploration</Eyebrow>
-            <h1 className="mt-4 font-display text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-[60px]">A game recommender that explains its picks</h1>
-            <p className="mt-6 text-lg leading-relaxed text-[#D3D7E8] sm:text-xl">GameCompass is a working prototype. You describe a mood or choose games you like, and it suggests games and says why. A second mode helps a group pick something to play together. I built it to practise the product side of recommendations: what data you can use, how to test it, and how to report results that are mixed.</p>
+            <h1 className="mt-4 font-display text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-[60px]">Finding your next favorite game shouldn’t be difficult.</h1>
+            <p className="mt-6 text-lg leading-relaxed text-[#D3D7E8] sm:text-xl">An exploration of how personalized discovery can make gaming more accessible, helping people find experiences that match their interests, circumstances and the people they want to play with.</p>
             <div className="mt-9 flex flex-wrap gap-3.5">
-              <Link href="/demo" className="rounded bg-violet px-7 py-4 text-[17px] font-extrabold text-ground hover:brightness-110">Try the demo →</Link>
-              <Link href="/case-study" className="rounded border border-[#4a5280] px-6 py-4 text-[17px] font-semibold hover:bg-raised">Read the case study</Link>
+              <Link href="/demo" className="rounded bg-violet px-7 py-4 text-[17px] font-extrabold text-ground hover:brightness-110">Try GameCompass →</Link>
+              <Link href="/case-study" className="rounded border border-[#4a5280] px-6 py-4 text-[17px] font-semibold hover:bg-raised">Explore the case study</Link>
             </div>
+            <p className="mt-5 text-sm text-[#9AA1BC]">Independent product exploration by Michael Quansah.</p>
           </div>
         </section>
       </div>
 
       <main className="mx-auto max-w-[1120px] px-6">
-        <section aria-labelledby="demo-h"><Eyebrow><span id="demo-h">What you can do in the demo</span></Eyebrow>
-          <div className="mt-5 grid gap-6 md:grid-cols-3">
-            <Card n="01" t="Describe a mood" d="Type something like “relaxing, with friends”. The demo shows which genres it matched and lets you remove any of them." c="#8B7CF6" />
-            <Card n="02" t="Plan a Game Night" d="Choose how many people, same room or online, and an age rating. It lists only games whose details are recorded, and says when it can’t tell." c="#F0B07A" />
-            <Card n="03" t="See why a game was picked" d="Every suggestion lists its reason. A separate page explains how the system works and how it was tested." c="#C4BAFF" />
+        <section aria-labelledby="mot-h" className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-16"><div><Eyebrow><span id="mot-h">Motivation</span></Eyebrow><h2 className="mt-3 font-display text-[28px] font-bold leading-tight">Making gaming more accessible</h2></div>
+          <div className="space-y-4 text-lg leading-[1.7] text-[#C9CEE2]">
+            <p>When I came across Amazon Luna’s mission to make gaming accessible to more people, I started thinking about accessibility from a discovery perspective.</p>
+            <p>What if the challenge isn’t just making games available, but helping people find games they will genuinely enjoy, particularly those who don’t necessarily consider themselves gamers?</p>
+            <p>GameCompass explores that question.</p>
+          </div></section>
+
+        <section className="mt-20 grid gap-6 md:grid-cols-[280px_1fr] md:gap-16" aria-labelledby="vis-h"><div><Eyebrow><span id="vis-h">Product vision</span></Eyebrow><h2 className="mt-3 font-display text-[28px] font-bold leading-tight">From browsing games to finding experiences</h2></div>
+          <div><Diagram /><p className="mt-5 text-[17px] leading-relaxed text-[#C3C9DD]">One reusable personalization foundation could support different discovery experiences. It should respond to what someone wants in a particular moment, not only to what they have played before. Using it across devices is an opportunity, not something I built.</p></div></section>
+
+        <section className="mt-20 grid gap-6 md:grid-cols-[280px_1fr] md:gap-16" aria-labelledby="strat-h"><div><Eyebrow><span id="strat-h">Product strategy</span></Eyebrow><h2 className="mt-3 font-display text-[28px] font-bold leading-tight">Where I would start</h2></div>
+          <div><p className="text-lg leading-[1.7] text-[#C9CEE2]">Help new players discover something worth playing, check which personalization capabilities add value, and extend that foundation to other contexts.</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <Step t="First" d="Reduce friction for new players." c="#F0B07A" /><Step t="Next" d="Test and improve adaptive recommendations." c="#8B7CF6" /><Step t="Expand" d="Explore shared choices and reusable discovery across surfaces." c="#C4BAFF" />
+            </div>
+            <p className="mt-6"><Link href="/case-study" className="font-semibold text-lav underline underline-offset-4">Read the strategic rationale in the case study →</Link></p></div></section>
+
+        <section className="mt-20" aria-labelledby="shots-h"><Eyebrow><span id="shots-h">What I built</span></Eyebrow>
+          <h2 className="mt-3 font-display text-[28px] font-bold leading-tight">Making the vision tangible</h2>
+          <p className="mt-3 max-w-[760px] text-lg leading-[1.7] text-[#C9CEE2]">A working game discovery prototype that turns everyday preferences into recommendations, helps groups identify suitable games, and explains why each result appeared. It does not stream or launch games.</p>
+          <div className="mt-7 grid gap-7 md:grid-cols-2">
+            <Shot src="/screens/discover.jpg" alt="Discovery page with a puzzle search, the chips showing what was understood, and the first pick" cap="Discovery: describe what you feel like playing and refine the interpreted preferences." />
+            <Shot src="/screens/game-night.jpg" alt="Game Night page with the group form and the list of games confirmed by the catalog" cap="Game Night: say who is playing and see games that match the available compatibility data." />
           </div>
+          <p className="mt-6"><Link href="/demo" className="inline-block rounded bg-violet px-7 py-4 text-[17px] font-extrabold text-ground hover:brightness-110">Try GameCompass →</Link></p>
         </section>
 
-        <section className="mt-14" aria-labelledby="shots-h"><Eyebrow><span id="shots-h">From the demo</span></Eyebrow>
-          <div className="mt-5 grid gap-7 md:grid-cols-2">
-            <Shot src="/screens/discover.jpg" alt="Discovery page with a puzzle search, the chips showing what was understood, and the first pick" cap="Discovery: the search shows what it understood and lets you edit it." />
-            <Shot src="/screens/game-night.jpg" alt="Game Night page with the group form and the list of games confirmed by the catalog" cap="Game Night: the filters, and how many games the data confirms." />
-          </div>
-        </section>
+        <section className="mt-20 grid gap-6 md:grid-cols-[280px_1fr] md:gap-16" aria-labelledby="learned-h"><div><Eyebrow color="text-warn"><span id="learned-h">What I learned</span></Eyebrow><h2 className="mt-3 font-display text-[28px] font-bold leading-tight">Personalization has to earn its place.</h2></div>
+          <div><p className="text-lg leading-[1.7] text-[#C9CEE2]">In my offline comparison on historical Steam data, the personalized approaches did not show an improvement over a simple popularity list for returning players. The differences were within the margin of error, which is not proof that the approaches are equal. I would focus next on the places where personalization could add measurable value, such as players with little history and specific discovery contexts.</p>
+            <p className="mt-5"><Link href="/behind" className="font-semibold text-lav underline underline-offset-4">See the full evaluation →</Link></p></div></section>
 
-        <section className="mt-20" aria-labelledby="learned-h"><Eyebrow color="text-warn"><span id="learned-h">What I learned</span></Eyebrow>
-          <div className="mt-6 grid gap-10 md:grid-cols-3">
-            <Learned c="#8B7CF6" t="Test against the simplest option" d="I compared the personalised version with a plain list of popular games. For returning players the two scored about the same, so I could not claim personalisation helped." />
-            <Learned c="#C4BAFF" t="Write the test plan first" d="I fixed the dates and the measure before seeing any results, so I could not shape the test to look good. I report the results that went against me." />
-            <Learned c="#F0B07A" t="Say what was not tested" d="The public demo has no play data, so it has not been tested this way. The site says so, and says where details such as co-op or age rating are missing." />
-          </div>
-          <p className="mt-8"><Link href="/behind" className="font-semibold text-lav underline underline-offset-4">See the full results on the Evaluation page →</Link></p>
-        </section>
-
-        <section className="mt-20 grid gap-12 md:grid-cols-2">
-          <div><Eyebrow>The data</Eyebrow><p className="mt-3 text-[17px] leading-relaxed text-[#C3C9DD]">The Steam research data has no stated license, so it stays private and is not part of the public site. The demo runs on 1,214 games from Wikidata (CC0). Images come from Wikimedia Commons with their authors credited. Where a detail such as co-op or age rating isn’t recorded, the demo says so instead of guessing.</p></div>
-          <div><Eyebrow>How this was built</Eyebrow><p className="mt-3 text-[17px] leading-relaxed text-[#C3C9DD]">I used generative AI throughout, from exploring ideas to writing code and testing. I set the scope and the rules, made the decisions, and reviewed what it produced. GameCompass is an independent prototype. It is not an Amazon Luna product and does not stream games. <a href={repoUrl} className="underline underline-offset-4">Source code</a>.</p></div>
-        </section>
+        <section className="mt-20 grid gap-6 md:grid-cols-[280px_1fr] md:gap-16"><div><Eyebrow>Data note</Eyebrow></div>
+          <p className="text-[17px] leading-relaxed text-[#C3C9DD]">The public experience uses 1,214 games from Wikidata (CC0), with credited Wikimedia Commons images where a free-licensed one exists. It contains no gameplay data. The historical Steam data was used only in private research, because no license is stated, and it is not part of the public site. Where a detail such as co-op or age rating isn’t recorded, the demo says so instead of guessing. The prototype does not represent Amazon Luna’s catalog. <a href={repoUrl} className="underline underline-offset-4">Source code</a>.</p></section>
       </main>
       <SiteFooter />
     </>
