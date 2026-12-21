@@ -1,6 +1,6 @@
 """SYNTHETIC demo game generator.
 
-Everything here is fictional: teams VEX/NOV, players are jersey numbers, events are produced by a seeded
+Everything here is fictional: teams STF/GRC, players are jersey numbers, events are produced by a seeded
 random process. It exists so the product can be demonstrated publicly without any third-party data.
 It is never presented as real basketball. The raw rows follow the same schema as the real feed so the game
 goes through the *identical* normalize -> validate -> detect -> rank -> narrate -> verify pipeline.
@@ -19,20 +19,21 @@ from .narrate import verify_all
 
 GENERATOR_VERSION = "0.1.0"
 GAME_ID = 99000001
-HOME, AWAY = ("VEX", 9000001), ("NOV", 9000002)
+HOME, AWAY = ("STF", 9000001), ("GRC", 9000002)
+TEAM_NAMES = {"STF": "Stamford Knights", "GRC": "Greenwich Cardinals"}  # fictional clubs; not any real organization
 DEMO_SEED = 63  # first seed meeting meets_story_criteria(), found with `python -m pipeline.synthetic --find`
 REAL_NBA_TRICODES = set("ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS".split())
 
 ROSTER = {  # jersey numbers and usage weights (no names)
-    "VEX": ([3, 11, 7, 23, 15, 5, 9, 30], [0.24, 0.20, 0.17, 0.15, 0.10, 0.06, 0.05, 0.03]),
-    "NOV": ([1, 8, 14, 22, 4, 12, 31, 0], [0.26, 0.19, 0.16, 0.14, 0.10, 0.07, 0.05, 0.03]),
+    "STF": ([3, 11, 7, 23, 15, 5, 9, 30], [0.24, 0.20, 0.17, 0.15, 0.10, 0.06, 0.05, 0.03]),
+    "GRC": ([1, 8, 14, 22, 4, 12, 31, 0], [0.26, 0.19, 0.16, 0.14, 0.10, 0.07, 0.05, 0.03]),
 }
 
-def pid(team, num): return (900100 if team == "VEX" else 900200) + num + 1
+def pid(team, num): return (900100 if team == "STF" else 900200) + num + 1
 
 def heat(team, period, rem):
-    """Shooting-probability offset that scripts the storyline (home VEX leads early, NOV surges, VEX comes back late)."""
-    if team == "VEX":
+    """Shooting-probability offset that scripts the storyline (home STF leads early, GRC surges, STF comes back late)."""
+    if team == "STF":
         if period == 1: return 0.10 if rem > 360 else 0.0
         if period == 2: return -0.04
         if period == 3: return -0.12
@@ -59,15 +60,15 @@ def _shot_xy(rng, kind):
     phi = math.radians(rng.uniform(-75, 75)); r = rng.uniform(85, 215); return r * math.sin(phi), r * math.cos(phi)
 
 def generate_raw(seed: int) -> pd.DataFrame:
-    rng = random.Random(seed); rows = []; n = 0; sc = {"VEX": 0, "NOV": 0}
+    rng = random.Random(seed); rows = []; n = 0; sc = {"STF": 0, "GRC": 0}
 
     def add(period, rem, typ, sub=None, team=None, num=None, result=None, xy=None, poss=0):
         nonlocal n; n += 1
         t = team; rows.append(dict(
             gameId=GAME_ID, actionNumber=n, orderNumber=n * 10, period=period, clock=_clock(rem), actionType=typ, subType=sub,
-            teamId=(HOME[1] if t == "VEX" else AWAY[1]) if t else None, teamTricode=t, personId=pid(t, num) if (t and num is not None) else 0,
+            teamId=(HOME[1] if t == "STF" else AWAY[1]) if t else None, teamTricode=t, personId=pid(t, num) if (t and num is not None) else 0,
             playerNameI=f"{t} #{num}" if (t and num is not None) else None, shotResult=result,
-            scoreHome=sc["VEX"], scoreAway=sc["NOV"], xLegacy=round(xy[0]) if xy else None, yLegacy=round(xy[1]) if xy else None,
+            scoreHome=sc["STF"], scoreAway=sc["GRC"], xLegacy=round(xy[0]) if xy else None, yLegacy=round(xy[1]) if xy else None,
             shotDistance=round(math.hypot(*xy) / 10, 1) if xy else None, possession=poss, edited="synthetic"))
 
     def shooter(team):
@@ -75,11 +76,11 @@ def generate_raw(seed: int) -> pd.DataFrame:
 
     for period in range(1, 5):
         rem = 720.0; add(period, rem, "period", "start")
-        off = "VEX" if period in (1, 4) else "NOV"
+        off = "STF" if period in (1, 4) else "GRC"
         while rem > 0.5:
             d = rng.uniform(7, 23)
             if rem - d < 0.5: d = rem
-            rem = max(0.0, rem - d); de = "NOV" if off == "VEX" else "VEX"; poss = HOME[1] if off == "VEX" else AWAY[1]
+            rem = max(0.0, rem - d); de = "GRC" if off == "STF" else "STF"; poss = HOME[1] if off == "STF" else AWAY[1]
             r = rng.random(); num = shooter(off)
             if r < 0.12:
                 add(period, rem, "turnover", rng.choice(["bad pass", "lost ball", "traveling"]), off, num, poss=poss); off = de
@@ -148,7 +149,7 @@ def build_demo(out_dir: str, seed: int = DEMO_SEED):
     payload = payload_from_derived(d, SYNTHETIC_SOURCE)
     os.makedirs(out_dir, exist_ok=True)
     json.dump(payload, open(os.path.join(out_dir, f"{GAME_ID}.json"), "w"), separators=(",", ":"))
-    index = {"games": [{"game_id": GAME_ID, "game_date": "synthetic", "home": HOME[0], "away": AWAY[0], "base": "demo", "synthetic": True,
+    index = {"games": [{"game_id": GAME_ID, "game_date": "synthetic", "home": HOME[0], "away": AWAY[0], "base": "demo", "synthetic": True, "home_name": TEAM_NAMES[HOME[0]], "away_name": TEAM_NAMES[AWAY[0]],
                         "selection_recap_only": SELECTION_TEXT, "public_export_permitted": True}]}
     json.dump(index, open(os.path.join(out_dir, "index.json"), "w"), indent=1)
     return d, ver

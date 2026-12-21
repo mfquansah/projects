@@ -24,4 +24,4 @@ export interface Quality {
   recap: { checks: Check[]; n_events: number; events_by_type: Record<string, number>; missing_rate: Record<string, number>; player_attribution: string; fg_located: string };
   source: { dataset: string; commit: string; retrieved: string; sha256: Record<string, string>; license: string; rights: string; season_sweep: string; cross_feed: string; unavailable: string[] };
 }
-export interface IndexEntry { game_id: number; game_date: string; home: string; away: string; selection_recap_only: string; public_export_permitted: boolean; base?: "games" | "demo"; synthetic?: boolean }
+export interface IndexEntry { game_id: number; game_date: string; home: string; away: string; selection_recap_only: string; public_export_permitted: boolean; base?: "games" | "demo"; synthetic?: boolean; home_name?: string; away_name?: string }

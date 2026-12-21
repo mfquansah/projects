@@ -25,7 +25,7 @@ def test_demo_is_fictional():
     raw = generate_raw(DEMO_SEED); ev, meta = normalize_game(raw)
     assert not ({meta["home_abbr"], meta["away_abbr"]} & REAL_NBA_TRICODES)
     # players are jersey-number labels, never names
-    assert all(re.fullmatch(r"(VEX|NOV) #\d+", n) for n in ev.player_name.dropna().unique())
+    assert all(re.fullmatch(r"(STF|GRC) #\d+", n) for n in ev.player_name.dropna().unique())
     assert "synthetic" in SYNTHETIC_SOURCE["dataset"].lower() and "fictional" in SYNTHETIC_SOURCE["rights"].lower()
 
 

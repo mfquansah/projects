@@ -3,10 +3,12 @@
   {
    "game_id": 99000001,
    "game_date": "synthetic",
-   "home": "VEX",
-   "away": "NOV",
+   "home": "STF",
+   "away": "GRC",
    "base": "demo",
    "synthetic": true,
+   "home_name": "Stamford Knights",
+   "away_name": "Greenwich Cardinals",
    "selection_recap_only": "Generated storyline: the home team leads early, trails by a large margin in the third quarter, then comes back late. The seed was searched until the generated game showed that pattern. It is fictional.",
    "public_export_permitted": true
   }

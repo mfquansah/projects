@@ -2,9 +2,9 @@ import type { Config } from "tailwindcss";
 export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: { extend: { colors: {
-    ink: { 950: "#0b0d10", 900: "#10141a", 800: "#171c24", 700: "#222a35", 600: "#313b49" },
-    paper: { DEFAULT: "#f2efe8", dim: "#b9b6ad", faint: "#7d7b75" },
-    home: "#f0b429", away: "#4cc2d9", signal: "#e8553d",
-  }, fontFamily: { display: ["ui-serif", "Georgia", "Cambria", "serif"], sans: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"], mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] } } },
+    ink: { 950: "#0d1238", 900: "#121947", 800: "#1a2259", 700: "#27316b", 600: "#3b4688" },
+    paper: { DEFAULT: "#f4f5ff", dim: "#c0c6ee", faint: "#98a0d4" },
+    home: "#f0b429", away: "#4cc2d9", signal: "#ff8a5c", mint: "#6df2c9",
+  }, fontFamily: { display: ["Outfit Variable", "ui-sans-serif", "system-ui", "sans-serif"], sans: ["Outfit Variable", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"], mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] } } },
   plugins: [],
 } satisfies Config;

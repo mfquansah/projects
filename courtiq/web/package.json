@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "next": "15.5.31",
     "react": "19.1.1",
     "react-dom": "19.1.1"

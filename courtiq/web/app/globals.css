@@ -1,8 +1,9 @@
+@import "@fontsource-variable/outfit";
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { color-scheme: dark; }
-html { background: #0b0d10; }
+html { background: #0d1238; }
 body { @apply bg-ink-950 text-paper font-sans antialiased; font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid #e8553d; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #6df2c9; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 [hidden] { display: none !important; }
