@@ -65,3 +65,6 @@ Built by `recommender/wikidata_catalog.py` and `recommender/export_public.py` fr
 - **Game Night** gains real ESRB filtering (949 of 1,214 rated; the strictest value is used when records conflict, 11 games). Same-room (8 games) and online (2) modes are sparsely recorded, so results there are thin by design. Unknown is never a match.
 - Platforms are shown as recorded compatibility, not cloud or service availability.
 - Switch: `NEXT_PUBLIC_DATASET=steam` uses the private local Steam model.
+
+## Search wording (intent parsing)
+The parser is a keyword dictionary, not an LLM. Where the catalog has no tag for a mood word (Wikidata has no "relaxing", "casual", "funny" or "story"), it falls back to a short list of genres people often pair with it, tells the user it is a guess, and shows each genre as a removable chip. "Challenging" has no such fallback and is reported as ignored. The mapping is a judgment call, was not tuned or evaluated, and is not used when the catalog has the mood tag itself.

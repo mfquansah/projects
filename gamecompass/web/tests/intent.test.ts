@@ -10,4 +10,11 @@ describe("intent parser (deterministic, not an LLM)", () => {
   it("refuses to infer child suitability", () => expect(parseIntent("a game for my kids", vocab).notes.join(" ")).toMatch(/can't confirm/));
   it("drops tags absent from the catalog and reports it", () => { const i = parseIntent("horror", vocab); expect(i.tags).toEqual([]); expect(i.notes.join(" ")).toMatch(/isn't a tag|couldn't map/); });
   it("empty text yields nothing", () => expect(parseIntent("  ", vocab).tags).toEqual([]));
+  it("uses labelled genre proxies only when the mood tag is absent from the catalog", () => {
+    const v = new Set(["g:casual_game", "g:puzzle_video_game"]);
+    const i = parseIntent("something relaxing", v);
+    expect(i.tags).toEqual(["casual_game", "puzzle_video_game"]); expect(i.matched).toEqual(["relaxing"]); expect(i.notes.join(" ")).toMatch(/guess/);
+    const real = parseIntent("something relaxing", new Set(["t:relaxing", "g:casual_game"])); expect(real.tags).toEqual(["relaxing"]); expect(real.notes.join(" ")).not.toMatch(/guess/);
+  });
+  it("still ignores a mood with no tag and no usable proxy", () => { const i = parseIntent("relaxing", new Set(["t:puzzle"])); expect(i.tags).toEqual([]); expect(i.notes.join(" ")).toMatch(/isn't a tag/); });
 });
