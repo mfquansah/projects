@@ -4,6 +4,7 @@ export default function Method() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-14 leading-relaxed">
       <p><Link href="/" className="text-paper-dim underline">← CourtIQ</Link></p>
+      <p className="mt-2 text-sm"><Link href="/case-study/" className="text-paper-dim underline">Read the case study</Link></p>
       <h1 className="mt-4 font-display text-4xl">How it works</h1>
       <p className="mt-4 text-paper-dim">A data product with a storytelling layer, not a model guessing what happened. Every number in a story is computed from game events, and every story links to the events behind it.</p>
       <h2 className="mt-8 font-display text-2xl">Pipeline</h2>

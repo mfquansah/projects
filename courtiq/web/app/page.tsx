@@ -18,6 +18,7 @@ export default function Landing() {
         ) : (
           <span className="rounded bg-ink-700 px-5 py-3 font-semibold text-paper-dim" aria-disabled>{games === null ? "Loading…" : "Explore a game"}</span>
         )}
+        <Link href="/case-study/" className="text-paper-dim underline underline-offset-4">Case study</Link>
         <Link href="/method/" className="text-paper-dim underline underline-offset-4">How it works</Link>
       </div>
 

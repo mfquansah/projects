@@ -3,9 +3,12 @@
 from __future__ import annotations
 import argparse, json, os
 
-SELECTION = {  # selection rationale recorded from computed signals (data/manifests/preflight_*.json, docs/preflight-report.md)
+SELECTION = {  # selection rationale recorded from computed signals (docs/games.md); shown in the recap only
     22400889: "Regulation finish decided by 2 points; computed signals show a 23-point deficit overcome by the winner.",
     22400826: "Overtime game; computed signals show a 25-point deficit overcome by the winner and 9 lead changes.",
+    22401189: "Double overtime; the largest comeback in the 2024-25 regular-season file (a 27-point deficit overcome by the winner).",
+    22401102: "Individual performance: one player scored 61 points (derived from events); double overtime, a 1-point finish and 21 lead changes.",
+    22400786: "Back-and-forth regulation game with 32 lead changes (the most of any regulation game in the file) and no large comeback.",
 }
 
 SOURCE = {
