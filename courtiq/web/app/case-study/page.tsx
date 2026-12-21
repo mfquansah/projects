@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 
 export const metadata = {
   title: "CourtIQ case study",
@@ -16,9 +17,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function CaseStudy() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-14">
-      <p><Link href="/" className="text-paper-dim underline underline-offset-4">← CourtIQ</Link></p>
-      <p className="mt-8 text-xs uppercase tracking-[0.2em] text-paper-dim">Case study · independent portfolio prototype</p>
+    <>
+    <SiteHeader demoHref="/game/?id=99000001" />
+    <main className="mx-auto max-w-3xl px-4 pb-14 pt-10">
+      <p className="text-xs uppercase tracking-[0.2em] text-paper-dim">Case study · independent portfolio prototype</p>
       <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Finding the story inside a basketball game</h1>
       <p className="mt-6 text-lg text-paper">
         I wanted to explore how the enormous volume of information generated during a basketball game could become something more useful than a box score.
@@ -90,5 +92,6 @@ export default function CaseStudy() {
         <Link href="/method/" className="underline underline-offset-4">How the engine works in more detail</Link>
       </p>
     </main>
+    </>
   );
 }
