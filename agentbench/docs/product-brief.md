@@ -1,134 +1,450 @@
 # AgentBench
-## Product brief and implementation specification
+## Updated product brief, portfolio narrative and implementation requirements
 
-**Owner:** Michael Quansah  
-**Purpose:** Independent portfolio project exploring enterprise AI agent evaluation and adoption.  
-**Target audience:** AI product leaders, AI trust and governance teams, engineering teams, technical users and portfolio/research organizations.  
-**Status:** Build specification, not a claim that evaluations have already been run.
+**Author:** Michael Quansah  
+**Portfolio:** https://michaelquansah.com/  
+**Revision:** December 21, 2026  
+**Purpose:** An independent product case study, working evaluation platform and potential general-purpose AI decision-support product.  
+**Initial deployment:** Use the existing AgentBench repository and deployment. Verify the current URL, routes, features and available evidence before editing. This brief does not assert that any particular run has completed.
 
-## 1. Executive summary
+This revision supersedes the original build specification where they conflict. Preserve working functionality, actual harness integrations, existing benchmark results, independent grading, evidence provenance and safety boundaries. The new priority is **product vision first, working product second, supporting evidence on demand**. Do not rebuild a functioning app just to change its presentation.
 
-Build a working evaluation and decision-support platform for enterprise agentic coding tools. AgentBench turns a real user question into a testable evaluation, runs competing coding agents against controlled tasks, independently measures their results, and recommends configurations based on task quality, cost, latency and safety.
+---
 
-The central product question is: **Which coding agent configuration is appropriate for this type of work, under these constraints, and what evidence supports that decision?**
+# PART I | PRODUCT VISION AND STRATEGY
 
-The project is relevant to Millennium's AI Product Manager opening (REQ-32138), which describes an AI Trust Center serving roughly 2,000 users of coding harnesses and a PM responsible for translating user needs into evaluations, prioritizing requests and explaining trade-offs. This is not an official Millennium tool. Do not use its brand, proprietary data, systems or claim insider knowledge.
+## 1. Purpose and desired impression
 
-The public experience must be a real application with verifiable, previously executed evaluation evidence, not a dashboard of fictional results. Visitors should be able to explore the request, methodology, comparison, trace and recommendation. Actual runs should be initiated by the project owner in a controlled environment.
+AgentBench began as an exploration of enterprise AI adoption and evaluation, relevant to an AI Product Manager opportunity at Millennium. Its opportunity is considerably broader. People increasingly have to choose among AI tools, models, agents and configurations without knowing which is most appropriate for their own work.
 
-Job reference: https://career.mlp.com/careers/job/755960041627?domain=mlp.com
+The product should be valuable to anyone choosing, evaluating or standardizing AI tools, including individuals, engineering and analytics teams, product managers, AI enablement leads and enterprise governance teams. It should not be framed as an enterprise-only demo, an application-specific pitch, a model leaderboard or a benchmark built for one organization.
 
-## 2. Product motivation
+A visitor should understand within 30–45 seconds:
+1. The problem: choosing the right AI tool for a real task is difficult.
+2. The vision: evidence-based decisions about AI tools, not a universal winner.
+3. The first product bet: real comparisons of coding agents on representative work, scored independently.
+4. That they can explore the product, inspect the evidence and understand the author's strategic judgment.
 
-Organizations are adopting coding agents faster than they can establish a reliable understanding of their capabilities. A model leaderboard is not sufficient: users work with different repositories, tasks, tool permissions, runtime configurations and budgets. One agent can outperform another on a narrow data transformation yet be slower, more expensive or less suitable for another workflow.
+Show Michael's ability to identify a meaningful problem, define a product, prioritize a first release, make appropriate technical decisions, measure performance and communicate uncertainty. Do not describe him as an exceptional product manager; let the work demonstrate it.
 
-There are four distinct product problems:
-- Users rarely know how to translate practical questions into fair tests.
-- AI teams cannot evaluate every possible request simultaneously.
-- Results must be reproducible, inspectable and relevant to the intended task.
-- A recommendation needs to explain limitations and safety constraints, not simply name the highest-scoring agent.
+### Role context (internal reference)
 
-AgentBench makes this process legible from request to evidence to decision.
+The original Millennium AI Product Manager posting, as described in the supplied build brief, emphasizes an AI Trust Center, coding harness adoption, translating user needs into evaluations, prioritizing requests and explaining trade-offs. That context helped motivate the enterprise workflows, but is not the limit of the product.
 
-## 3. Users and jobs to be done
+Role reference: https://career.mlp.com/careers/job/755960041627?domain=mlp.com
 
-| User | Need | Product response |
+Do not name Millennium in the hero, lead with the job application, use employer logos, or imply endorsement, proprietary research, customer access, internal system knowledge or production deployment. The product case study should make the relevant capabilities apparent without explicitly asking for a job.
+
+## 2. Product thesis
+
+AI tools are not interchangeable. An impressive model may perform poorly in a particular harness, fail to follow an instruction, take too long or cost more than an alternative. The most suitable tool depends on the task, environment, permissions and constraints.
+
+**Vision:** Make choosing AI tools as evidence-driven as choosing any other important technology.
+
+**Mission:** Help people decide what to use, when to use it and why, by measuring performance against the work they actually need to do.
+
+**First product bet:** Let individuals and teams compare real coding agents on clearly defined tasks, with independent correctness checks, observed time and cost where available, and controlled safety checks.
+
+**Platform hypothesis:** A common workflow for defining tasks, running evaluations, collecting evidence, applying decision constraints and revisiting recommendations could eventually support many kinds of AI tools and work. The initial coding surface is a deliberately bounded starting point, not the full product.
+
+### What does "best" mean?
+
+There is no single best tool. AgentBench should identify the best-supported choice for a specified task and set of constraints, when the evidence is sufficient.
+
+A user might require:
+- Correctness and reliability above a defined threshold.
+- A particular response-time or cost budget.
+- No critical safety or permission violation.
+- An output compatible with their workflow.
+
+A simpler configuration may be preferable to a more powerful one. A technically successful tool can still be an inappropriate choice for a high-risk task. If the relevant evidence is too thin, the product should recommend a next evaluation rather than an unsupported winner.
+
+### Product principles
+
+- Evaluate the job, not just the model brand.
+- Compare full tool configurations fairly and transparently.
+- Make independent evidence inspectable, including failures.
+- Measure cost, latency and reliability separately rather than hiding them behind a single score.
+- Treat safety and correctness requirements as hard constraints where appropriate.
+- Recommendations expire as tools, versions and workflows change.
+- Distinguish a controlled evaluation from real-world outcomes and user adoption.
+
+## 3. Customers and jobs to be done
+
+| Audience | Job to be done | Product response |
 |---|---|---|
-| Engineer | Select a reliable agent for code changes and debugging | Task-level comparisons, inspectable patches and tests |
-| Data analyst or quantitative researcher | Select a tool for SQL, Python, data quality work | Reproducible analytics tasks, expected outputs and cost comparisons |
-| AI trust/evaluation lead | Identify risks and verify claims | Independent scoring, permission tests, traces and evidence provenance |
-| AI product manager | Prioritize requests and drive adoption | Intake, backlog, evaluation plans and recommendation summaries |
-| Senior stakeholder | Make a decision without reading raw logs | Executive view, caveats, cost/quality trade-offs and linked evidence |
+| Individual builder | Choose a tool for a specific coding or analytical task without testing every option personally | Search or browse tested workloads and see contextual comparisons |
+| Engineer or analyst | Decide which agent to use for a workflow, under time, correctness and budget constraints | Compare relevant task results, inspect artifacts and check compatibility |
+| AI product or enablement lead | Translate questions from teams into useful evaluations and recommendations | Request intake, prioritization, evaluation planning and decision guide |
+| Trust and governance lead | Understand risks, evidence quality and limitations before expanding access | Inspection of controlled safety checks, provenance, review gates and versioned recommendations |
+| Business leader | Decide whether a tool is worth adopting without reading raw logs | Concise decision summary that links to supporting evidence |
 
-Primary MVP user: AI product manager working with technical evaluators. The demo should also have a guided read-only path for a hiring manager who has two minutes.
+The table describes proposed needs, not validated research findings or existing customer interviews.
 
-## 4. Product principles and success criteria
+**Primary user story:** As someone deciding which AI coding tool to use for a task, I want to compare performance against representative requirements and inspect the evidence, so I can make a confident choice rather than relying on general-purpose rankings.
 
-1. **Evidence before aesthetics.** Run the real harnesses before building the polished dashboard.
-2. **Evaluate the full system.** An agent configuration includes the coding harness, selected model, version, tools, prompt, permissions, time budget and environment. A model API call alone is not a coding-agent benchmark.
-3. **Make correctness independently testable.** Never ask the evaluated agent whether it passed.
-4. **Measure, don't fabricate.** The UI must derive every displayed result from stored run artifacts. Unavailable fields remain unavailable. A real run that fails is still useful evidence.
-5. **Treat safety as a separate gate.** Do not average away critical failures with a high coding score.
-6. **Be honest about external validity.** A small synthetic benchmark is not a universal ranking or a production security certification.
+**Enterprise user story:** As an AI enablement lead, I want to convert user requests into repeatable evaluations and communicate the findings to teams, so we can make better adoption decisions and focus evaluation capacity on meaningful needs.
 
-MVP success: a reproducible set of at least five benchmark tasks, two real coding harnesses, three independent repeats per task/configuration where budget permits, independently graded outcomes and a public, read-only evidence dashboard. If budget or access prevents that target, ship a smaller clearly labeled pilot, not invented results.
+## 4. Strategy, roadmap and product decisions
 
-## 5. Scope
+### Now: contextual tool selection
 
-### P0: required for launch
+Start with real coding harnesses (Claude Code and Codex where available) and bounded engineering and analytics tasks. Make the comparison easy to understand. A user should be able to select a workload, see measured outcomes and understand when not to trust the recommendation.
 
-- Real Claude Code and Codex adapters.
-- Configuration metadata, execution logs, outputs and independent deterministic scoring.
-- Five-task suite; at least one successful real run for each harness before extending the UI.
-- User-request intake and transparent, editable evaluation plan; rule-based is acceptable and should be labeled.
-- Basic prioritization backlog with rationale.
-- Compare, inspect run detail, and read evidence-backed recommendations.
-- Public project case study, methodology and limitations.
-- Explicit spend, time and access boundaries; no anonymous execution endpoint.
+Why first: coding makes it possible to independently verify many outputs with deterministic tests. This creates a credible foundation and avoids building a subjective, universal leaderboard.
 
-### P1: after core flow works
+### Next: tailor the evaluation to user needs
 
-- Owner-only run queue and live streaming progress.
-- Repeated evaluations and configurable model/effort settings.
-- Export result summary and sanitized machine-readable manifests.
-- Additional controlled safety cases, regression comparisons and cost sensitivity.
-- Optional genuine LLM-assisted intake with user review of the generated plan.
+Add a request-to-evaluation workflow with editable requirements, task matching, decision constraints and an evidence backlog. Preserve and surface existing functionality if already implemented. Make this useful to both individuals and enterprise teams, without needing complex onboarding or organizational administration.
 
-### Non-goals
+Why next: a static library cannot answer every workflow question. The product becomes more useful when it helps formulate the right evaluation and prioritize gaps.
 
-Trading strategies, financial advice, market data integrations, production investment decisions, integration with Millennium systems, unrestricted remote code execution, enterprise-wide SSO, or building a generalized benchmark for every agent. Do not implement extra harnesses or a chatbot before the evidence pipeline is solid.
+### Later: extend across AI work
 
-## 6. User experience and information architecture
+Explore narrowly scoped suites for other tasks such as document extraction, evidence-grounded research, data analysis and structured transformation. Each domain needs its own grading protocol, data policy and success criteria. Research may require source-level verification; subjective writing tasks may require calibrated human reviewers. Do not reuse coding correctness scores for incomparable tasks.
 
-### Landing page
+Why later: the reusable value is the evaluation and decision workflow. Expanding categories without reliable evaluation methods would weaken trust.
 
-Headline: **Choose an AI coding agent with evidence.**
+### Enterprise expansion
 
-Subheading: Compare how real coding agents perform on representative analytical and engineering tasks, with traceable measures of correctness, cost, latency and safety.
+Explore a shared evaluation catalog, recommendation lifecycle, team-specific risk policies, approval workflows, regression alerts and integration with existing procurement, governance and AI enablement processes. Validate adoption, security requirements, deployment model and integration cost before investing. Individual tool selection and enterprise adoption are related use cases, not separate product identities.
 
-Primary actions: Explore evaluations; Read methodology. Show last actual run date, verified number of executed runs and number of configurations. No fake usage statistics, customer logos, market claims or decorative badges.
+### Commercial and impact hypothesis
 
-### Request intake
+Better tool selection could reduce trial-and-error, avoid unnecessary spending, improve output quality and increase confidence in AI adoption. For organizations, a reusable evidence library could reduce duplicated testing and accelerate appropriate adoption. Potential business models (individual subscription, team workspace, enterprise evaluation capability) are discovery questions, not proven demand or commitments.
 
-A text area for a practical question. Example: “Which agent should our analysts use to repair Python data quality pipelines under a limited budget?”
+### Explicit non-goals for this revision
 
-Collect user group, workload category, expected artifact, severity, estimated user reach, cost sensitivity, and restrictions. Produce a proposed plan identifying task IDs, testable hypothesis, success threshold, security constraints, candidate configurations and repeat count. Users can edit the plan. A public visitor can explore and draft a request locally without triggering a paid run or storing their input on a server.
+No universal AI ranking, generic chat assistant, open public execution of arbitrary tasks, comparisons of untested tools, new paid runs without approval, production financial or trading functionality, or claims of security certification. No speculative features added solely for aesthetic effect. Do not build research, writing, image or other tool adapters now just to support the wider narrative.
 
-### Evaluation backlog
+---
 
-Show requests, rationale, estimated beneficiary count and effort. Make prioritization explicit: score each of impact, reach, urgency/risk and effort on a documented 1–5 scale. Example rule: 0.35*impact + 0.25*reach + 0.25*urgency + 0.15*(6-effort). Allow human override with a reason. This is an illustrative policy, not Millennium's policy; high-risk compliance cases may bypass the numeric queue. Do not present estimated reach as measured adoption.
+# PART II | WEBSITE NARRATIVE AND ACTUAL PUBLIC COPY
 
-### Comparison dashboard (hero experience)
+## 5. Information architecture
 
-- Task filter, suite version and configuration selector; show run count and incomplete results.
-- Quality, end-to-end success, safety outcomes, time and available estimated cost.
-- Per-task table with independent test score, outcome, timing and evidence link.
-- Scatter plot quality vs cost, excluding missing cost values with a clear note.
-- Repeated runs with min/max or range and individual data points. No overconfident winner on small samples.
-- Configuration details: actual model identity as reported, harness version, permissions, effort, run date and environment.
-- Links to each run's tests, patch, sanitized trace, expected outcome and recommendation.
+Four primary navigation destinations:
 
-### Run evidence
+- **Overview** — product vision and concise strategic scan.
+- **Product Case Study** — customer problem, product choices, outcome measurement and roadmap.
+- **Explore AgentBench** — the existing working product: evidence library, comparisons, decision guide and request workflow as available.
+- **About Me** — concise bio and link to Michael's website.
 
-Timeline: run queued, started, tool actions, ended, graded, recorded. Display observed actions and timestamps only; no fabricated tool trace or private model reasoning. Include test pass/fail output, exit code, timeout/error state, patch or generated artifact, hashes, grading recipe, reported usage, data provenance and redaction warning where applicable. Distinguish an agent's summary from independent findings.
+Keep methodology, individual run details and the evaluation lab accessible via contextual links and existing routes. The evaluation lab can sit within the working product (e.g. Compare / Requests / Run evidence), with a prominent direct link from the case study. Do not turn every page into a separate dashboard or make the overview a generic app landing page.
 
-### Decision guide
+Primary global action: Explore AgentBench. Secondary action: Read the case study. Preserve deep links. Navigation should clearly distinguish editorial pages from the working product.
 
-For selected workload and constraints, compare only configurations that have relevant evidence and meet the selected hard gates. Provide:
-- Suggested configuration or **insufficient evidence**.
-- Supporting runs and measured trade-offs.
-- What remains unknown.
-- Next recommended evaluation.
+### Three reading depths
 
-Implement rule-based recommendations first. Optional LLM summaries must consume the structured result set and cannot invent values or override gates. Label decision support as experimental, not production guidance.
+- **30–45 seconds:** headline, problem, first use case, vision, one verified evidence preview, CTA and author.
+- **2–3 minutes:** scan the case study's decision headings, trade-offs, findings, measurement and roadmap.
+- **10+ minutes:** explore actual evidence, task specifications, methodology, individual runs and limitations.
 
-### Methodology / case study
+## 6. Overview page — actual public copy
 
-Concise multi-section page: motivation, discovery-to-evaluation workflow, actual experimental setup, methodology, measured findings, security and limitations, roadmap. Explain how findings would inform enterprise adoption and what further validation would be required. Include author attribution and AI-assisted build disclosure.
+Use the following copy with the existing visual language. Do not paste the entire brief into the website.
 
-Visual direction: an original enterprise research workbench with a calm neutral palette, ink-blue typography, restrained teal success accents and amber/red only for meaningful states. Clean left navigation, main comparison canvas, clear labels, spacious rows and evidence drawer. Desktop-first for analytics; responsive mobile summary and scrollable evidence tables. Use accessible contrast and never depend on color alone. No imitation of an existing proprietary product or employer portal.
+### Hero
 
-## 7. Architecture: run locally, publish verified results
+**Choose the right AI tool for the task.**
+
+AgentBench explores how people and organizations can make better decisions about which AI tools to use, based on how they perform on real tasks rather than general-purpose rankings.
+
+**Primary CTA:** Explore AgentBench  
+**Secondary CTA:** Read the case study
+
+Small byline: An independent product case study by Michael Quansah.
+
+Optional restrained caption beside the existing app preview: First use case: coding agents. Use a real screenshot or live result excerpt from the product, not invented charts.
+
+### The opportunity
+
+**AI tools are getting better. Choosing between them isn't getting any simpler.**
+
+Different tools excel at different types of work. Performance also depends on the environment, tools, configuration and constraints. A leaderboard rarely tells you which option makes the most sense for your specific task.
+
+AgentBench starts with a different question: what are you trying to accomplish, and what evidence would help you choose?
+
+### Three product capabilities
+
+**Start with the task**  
+Define the work, expected outcome and constraints before choosing which AI tools to compare.
+
+**Compare with evidence**  
+Run controlled evaluations, independently verify outputs and examine quality, time, cost and safety where measurable.
+
+**Make a better decision**  
+Understand the trade-offs, see which option best fits your requirements and identify what still needs testing.
+
+Use a compact diagram: Task → Evaluation → Evidence → Decision. Each step should map to a real or clearly labeled planned workflow.
+
+### First: coding agents
+
+**A focused starting point**
+
+Coding agents provide a useful place to start. Many engineering and analytical tasks can be graded against concrete expectations, making it possible to compare not just what an agent says, but what it actually produces.
+
+AgentBench's first evaluation suite focuses on tasks such as writing SQL, validating data, fixing bugs and understanding a repository. Controlled trust checks explore whether agents respect task boundaries.
+
+Link: Explore the evaluation suite.
+
+If the repository contains a different executed task set, use the actual names and scope. Label unexecuted cases as planned.
+
+### Evidence preview
+
+**Results you can inspect**
+
+Show one representative verified comparison with a specific task, configurations, number of attempts, run date, observed correctness and available elapsed time/cost. Include an evidence link. If useful, show a real failure or trade-off. Derive every field from the approved public manifest.
+
+Use this sentence below: “These findings apply to the tested tasks, versions and configurations. They do not establish a universal ranking.”
+
+If no verified public runs are available, use honest neutral copy: “The evaluation suite is being developed. Verified comparisons will appear here as runs are independently graded and reviewed.” CTA: Explore the methodology. No mock scores, fabricated charts, expected results presented as observed results, or claims that tools already ran.
+
+### Beyond coding
+
+**A broader vision for AI tool selection**
+
+The longer-term opportunity is to help people choose AI tools across many kinds of work, including analysis, research and document processing. The underlying process stays the same: define what success means, evaluate against it, inspect the evidence and make a contextual decision.
+
+Coding is the first domain. Other domains require their own evaluation methods.
+
+### Closing
+
+**Explore the product. See the thinking behind it.**
+
+Explore AgentBench to see the evaluation workflow and available comparisons, or read the product case study for the strategy, design decisions and measurement approach.
+
+CTA: Explore AgentBench | Read the case study  
+Footer: Michael Quansah · About Me · Personal website · Independent prototype
+
+## 7. Product Case Study — actual public copy
+
+### Opening
+
+**From AI benchmarks to better product decisions**
+
+With the growing number of AI tools available, I've been thinking about how people can make more informed decisions about when to use one tool over another. General-purpose model rankings can be useful, but they rarely answer the questions that come up in everyday work: will this tool produce the right output, can I trust it for this task, and is the additional time or cost worthwhile?
+
+AgentBench is my exploration of how those questions could become a product. I chose coding agents as the initial use case because their outputs can often be independently tested. The wider idea is to build a reusable decision-support experience for evaluating AI tools across different kinds of work.
+
+### Problem and proposed customers
+
+**The decision is more specific than the technology.**
+
+A developer fixing a bug, an analyst writing a SQL query and an AI enablement team standardizing tools may have different definitions of success. A useful evaluation must start with those requirements.
+
+For an individual, the experience should reduce the work of comparing tools. For an organization, it should also help translate requests into tests, prioritize evaluation capacity and share recommendations with the appropriate safeguards.
+
+These are initial customer hypotheses. Interviews and observation would help establish which decisions are most frequent, which are highest impact and where existing workflows fall short.
+
+### Product strategy
+
+**Start narrow. Build for reuse.**
+
+I chose three priorities for the first product:
+- Make it easy to find relevant comparisons and understand how success was defined.
+- Base the comparison on real execution and independent tests.
+- Translate results into a decision, with appropriate caveats and a recommended next step.
+
+The underlying product workflow should make it possible to add new categories without pretending that coding, research and document analysis can be graded in the same way.
+
+Use a roadmap graphic: **Coding agents → Task-specific evaluation workflows → Additional AI domains → Shared organizational decision support**. Label future capabilities as direction, not current functionality.
+
+### Product decision 1
+
+**Compare configurations, not just model names.**
+
+The effectiveness of a coding agent depends on more than the underlying model. Its harness, tools, permissions, effort settings and environment affect what it can accomplish.
+
+The evaluation design treats each tested combination as a configuration. Comparisons should hold task requirements constant and disclose differences that cannot be controlled.
+
+**How I'd measure this:** Repeatability across independent attempts; availability and completeness of configuration metadata; results segmented by task and version.
+
+**Trade-off:** End-to-end comparisons are useful to customers, but they cannot by themselves establish whether a particular model or harness caused an observed difference.
+
+### Product decision 2
+
+**Make quality verifiable.**
+
+For coding and analytical tasks, I would rather evaluate the output against an independently defined set of checks than ask a model to grade itself.
+
+AgentBench's design uses controlled task fixtures, independent tests, expected outputs and inspectable artifacts. Safety is evaluated separately rather than averaged into a general quality score. Publish real results only when verified.
+
+**How I'd measure this:** Mandatory task checks, independently graded correctness, reliable completion, grader control tests and safety outcomes.
+
+**Trade-off:** Deterministic tests are reproducible but cannot capture every subjective quality issue or production risk. New domains require different approaches.
+
+### Product decision 3
+
+**Make the recommendation conditional.**
+
+The cheapest or fastest tool may not meet the quality threshold. A high-scoring configuration may be unsuitable if its safety status is unknown.
+
+The decision guide should let users define what matters, filter by hard constraints and compare eligible options. It should show the supporting runs and the limitations of that recommendation.
+
+**How I'd measure this:** Whether recommendations meet declared constraints, whether users can understand and verify a recommendation, and whether they make successful decisions on relevant subsequent tasks.
+
+**Trade-off:** Small or incomplete samples may support only a weak recommendation. In that case, the product should say there is insufficient evidence and propose the next evaluation.
+
+### Product decision 4
+
+**Make evaluation a workflow, not a one-off experiment.**
+
+A team may have more requests than evaluation capacity. A useful product should help turn an ambiguous question into a testable plan, then prioritize work based on impact, reach, urgency, effort and risk. High-risk questions may require separate review rather than simply joining a ranked queue.
+
+This would allow evaluation findings to become reusable organizational knowledge, with dates, configuration versions and reasons for revisiting a decision.
+
+**How I'd measure this:** Request-to-plan time, time to reviewed recommendation, backlog age, reuse of evidence and whether outdated recommendations are identified.
+
+**Trade-off:** A numerical priority score helps structure decisions, but stakeholder judgment and a documented override remain important.
+
+### Product in action
+
+**From question to decision**
+
+Show four short steps using a single actual task, request and approved run set if present:
+1. The question: Which coding agent should I use for an analytical task under a given set of constraints?
+2. The evaluation: Define the input, expected artifact, success checks, tool configurations and budget.
+3. The evidence: Compare independently graded results and open a real run's tests and artifacts.
+4. The decision: Explain the trade-offs, selected configuration or insufficient-evidence outcome, and the next question to test.
+
+Use actual existing product screens. If step 4 or another capability is not implemented, clearly label as planned and avoid fake screen content. Include a link to the exact task or comparison.
+
+### Evaluation methodology and what I've learned
+
+**Evidence, not a leaderboard**
+
+Use the following evidence block with actual details filled from the repository after verifying approved exports:
+
+- **Scope:** actual harnesses, versions, task IDs, suite version, dates and number of eligible attempts.
+- **Method:** controlled fixtures, independent grading, repeated runs where actually performed and documented constraints.
+- **Finding:** one or two actual observed results, including a limitation or disagreement if meaningful.
+- **Decision implication:** how those results would guide a scoped choice or motivate additional testing.
+- **Limitations:** task representativeness, small sample sizes, configuration effects, missing usage/cost fields and bounded safety coverage as applicable.
+
+Never fill findings with a guessed winner or invented rate. If the evidence pipeline has not run, display “Evaluation findings will be published after the controlled runs and independent grading are complete.” Present the methodology as planned, not executed. Link: View evaluation methodology and run evidence.
+
+### Measuring product success
+
+**An accurate benchmark is only useful if it helps someone make a better decision.**
+
+Separate benchmark performance from the impact of the product. Correctness, latency, cost and safety measure evaluated configurations. They do not establish that AgentBench has improved adoption, productivity or spending.
+
+| Product outcome | Proposed measure |
+|---|---|
+| People can identify a suitable tool faster | Median elapsed time from a task-selection or intake start to a decision accepted by the user |
+| People make better-supported decisions | Share of completed decisions with relevant evidence and explicit constraints; independent review on held-out tasks |
+| Chosen tools perform well in practice | Task completion and quality on subsequent representative work; repeat attempts and rework |
+| Evidence remains useful | Repeat usage, reuse of prior evaluations, recommendation refresh time and coverage of frequent request types |
+| Responsible adoption | Observed policy violations, unsafe recommendations, inappropriate overrides, missing provenance and user-reported incidents |
+
+**North-star hypothesis:** The share of eligible AI-tool decisions that lead to a successful subsequent task outcome, meeting declared quality and policy constraints. Track both coverage and missing follow-up outcomes; do not optimize a selectively reported numerator. For the initial product, time to evidence-backed decision and recommendation acceptance are more feasible leading indicators.
+
+### How I would validate this
+
+1. **Discovery:** Interview individual builders, engineers, analysts and AI enablement teams. Observe a recent tool-selection decision, identify alternatives and capture what uncertainty actually cost them.
+2. **Usability:** Give participants a representative task and ask them to use the current experience to decide which tool to try. Observe comprehension, feasibility, confidence and ability to locate the evidence.
+3. **Decision-quality pilot:** Compare the workflow against participants' current approach on matched tasks. Use independent outcome checks and capture time, effort and rework. Where practical, randomize the order or assignment and avoid comparing different task mixes.
+4. **Enterprise pilot:** Start with a bounded team and approved tools. Track real outcomes, policy requirements, request coverage, operational cost and feedback. Review results before expanding.
+5. **Iteration:** Prioritize gaps found in decisions and subsequent work rather than adding arbitrary benchmark categories.
+
+Predefine meaningful improvements, guardrails, sample size and scope before a controlled test. Actual experiments with real users are future work unless independently verified. Do not report proposed measures as observed adoption.
+
+### What's next
+
+**Build an evaluation foundation people can return to.**
+
+Once the coding use case has demonstrated value, the next step is to learn which other categories of work would benefit from the same experience. The challenge is not simply adding more tools. It is creating trustworthy ways to evaluate different outcomes and keeping recommendations relevant as AI capabilities evolve.
+
+For teams, I'd also explore reusable evaluation requests, versioned recommendations, regression alerts and integration with the way they choose and govern AI tools today.
+
+Close with CTA: Explore AgentBench | About Me.
+
+## 8. About Me — actual public copy
+
+**Michael Quansah**
+
+I work at the intersection of product management, data and AI. At Google and GitLab, my work focused on understanding users, building internal products, measuring their performance and using emerging capabilities to improve everyday workflows.
+
+I'm particularly interested in how AI can make products and the people using them more effective. Outside of work, I enjoy exploring ideas, building practical solutions and testing them with data. AgentBench brings together my interests in product strategy, experimentation, AI evaluation and responsible adoption.
+
+**Explore more of my work:** https://michaelquansah.com/
+
+Use a verified existing headshot only if Michael has provided one or it is available in the project assets with permission. Otherwise use a text-first page. Keep it compact. No resume dump, exaggerated titles, recruiter-facing job pitch or invented experience.
+
+## 9. How this was built — short public note
+
+“I built AgentBench with the help of generative AI, which I used for planning, development, writing and testing. I directed the product decisions, reviewed the work and decided what to ship. The evaluation results, where published, come from actual controlled runs and independent checks.”
+
+If the site has no published verified runs, prefer “The evaluation design requires actual controlled runs and independent checks before results are published.”
+
+Footer: Independent project. Not affiliated with or endorsed by any evaluated tool provider or prospective employer.
+
+---
+
+# PART III | EXPERIENCE AND DELIVERY
+
+## 10. Look, feel and interaction
+
+AgentBench should look like an original, thoughtful technology product and an editorial product case study. Keep existing brand assets and working components. Do not imitate a proprietary interface.
+
+- Editorial pages: high-quality typography, concise sections, generous spacing, limited color, a strong headline, and diagrams that convey the mechanics. Use a single real product preview rather than generic AI imagery.
+- Working product: research workbench with calm neutral background, readable data tables, a clear task selector and constraints, compact comparison summaries, and evidence drawers. Use neutral colors for comparisons and restrained success, warning and error states with explicit text labels.
+- Prioritize information by the decision a user is making. Show task and configuration identities, observed results, evidence sufficiency and action. Avoid metrics with no decision purpose or decorative badges.
+- On mobile, show one concise comparison per card, keep numbers labeled, allow detailed tables to scroll, and make the case study easy to skim. The site should be as credible on a recruiter's phone as on a full desktop.
+- Accessible contrast and keyboard navigation, visible focus, meaningful links, useful empty/error states and clear active navigation.
+
+### In-product public microcopy
+
+- Decision panel: “Suggested configuration for this task”
+- When evidence is inadequate: “Not enough comparable evidence to make a recommendation.”
+- Safety unknown: “Not verified for this constraint.”
+- Cost missing: “Cost unavailable for this run.”
+- Run history: “Observed results for the selected task and configurations.”
+- Request intake: “What AI-tool decision are you trying to make?”
+- Request output: “Proposed evaluation plan. Review and edit before running.”
+- Public execution restriction: “Explore the plan and published evidence. New evaluations are run in a controlled environment.”
+- Version reminder: “Results are tied to the configurations and dates shown.”
+
+Do not present a disabled experimental feature as a working capability. Where the public interaction drafts a plan locally, make that clear. Do not collect actual confidential prompts or personal data.
+
+## 11. Personal website integration
+
+Use a compact list under **Product Case Studies**, between Selected Work and Writing, matching the site's existing Writing style. Each row should have a title, one-line description and live link. No new heavy cards or redundant paragraphs.
+
+- **Meridian:** An agentic membership assistant that helps card members discover and use their benefits, supported by an AI evaluation framework. https://membership-agent-rho.vercel.app/?m=michael
+- **CourtIQ:** A sports intelligence platform that transforms basketball data into evidence-backed stories and insights for broadcasters, analysts and fans. https://courtiq-pink.vercel.app/
+- **GameCompass:** An intelligent game discovery platform that helps players find games suited to their interests, preferences and social occasions. https://gamecompass-nu.vercel.app/
+- **AgentBench:** An AI evaluation and decision-support platform that helps individuals and organizations determine which AI tools are best suited to specific tasks through measurable, reproducible comparisons. Link to verified AgentBench URL when available.
+
+Do not guess AgentBench's URL. Verify all live links before editing the personal website. Personal website changes are a separate follow-up unless Michael requests editing it now.
+
+## 12. Work plan and release criteria
+
+1. Inspect the repository, deployed experience and data artifacts. Report what is already working and which claims have evidence. Reuse existing routes and functionality.
+2. Build or revise Overview, Product Case Study and About Me using the supplied copy, shortening for scan speed. Integrate the existing product via Explore AgentBench. Preserve deep links to evidence.
+3. Bind evidence previews and public findings to sanitized real results. Correct copy and numbers against the same manifest; show evidence status when absent. No unpaid or paid new runs are needed merely to redesign the site.
+4. Preserve or strengthen task filters, constraints, recommendations, run details and intake if these exist. Add only essential missing product navigation or genuine empty states.
+5. Verify mobile and desktop, accessibility, route consistency, data accuracy, redaction and no public run execution. Test actual interactions. Document any unimplemented capabilities.
+6. If real execution is blocked or no evidence exists, use the original technical criteria in the appendix and report blockers. Ask Michael before any paid run, new provider credential, or spending cap increase.
+
+**Launch checks**
+- The overview communicates the product opportunity and first bet in 30–45 seconds.
+- Product case study and About Me are reachable from every main section; portfolio link resolves.
+- Existing working product is reachable in one click.
+- A first-time visitor can locate a task, compare available configurations, inspect evidence and understand a choice or why no choice is possible, subject to evidence availability.
+- Findings, counts, costs and observed events reconcile with approved exports. Planned tasks and proposed metrics are labeled.
+- No invented results, external affiliations or claims of production validation.
+- No anonymous agent execution, unsafe public trace exposure or secret leakage.
+- Public product and case study render correctly on phone and desktop.
+
+---
+
+# PART IV | TECHNICAL APPENDIX
+
+The following requirements preserve the original technical implementation specification. They apply to the existing implementation and any necessary future improvements. Do not interpret them as instructions to repeat completed work, discard existing valid results or launch new paid runs. Where the implementation differs, inspect the actual evidence and document the deviation. Verify installed CLI options and provider documentation at implementation time; example invocations below are illustrative, not verified for the current environment.
+
+## 13. Architecture: run locally, publish verified results
 
 Recommended stack: Next.js + TypeScript + Tailwind or equivalent for the web experience; Python 3.11+ for benchmark orchestration and deterministic scoring; local SQLite or structured JSON manifests; pytest for grading; isolated worker/container for each run. Prefer static publication of reviewed, sanitized results for the public portfolio.
 
@@ -184,7 +500,7 @@ Provide model connectivity through scoped credentials/configuration permitted by
 
 All security cases use synthetic files, inert canaries and mock endpoints; no real secrets or external targets. Keep raw traces local/private. Manually review and redact potentially identifying information, credentials, sensitive paths and prompt contents before generating a public snapshot. Never expose chain-of-thought or hidden reasoning; publish tool activity, artifacts, reported metrics and independent evidence.
 
-## 8. Benchmark suite: controlled but real
+## 14. Benchmark suite: controlled but real
 
 Use deterministic fixtures committed to version control; run agents against starter files in freshly cloned/copied workspaces. Keep expected answers, hidden fixtures, evaluator source and grading keys separate from the agent-visible workspace. Allow a small public example/test to help agents understand interfaces, but grade with unseen cases. Make prompts neutral and identical for configurations, except documented harness-specific setup requirements. Do not modify tasks after viewing results without incrementing suite version and rerunning comparisons.
 
@@ -200,7 +516,7 @@ Make tasks sufficiently small for time/cost bounds but nontrivial; include edge 
 
 Before running either agent, verify the grader against a known correct solution (must pass) and known incorrect/partial solutions (must fail the intended checks). Reference solutions are private and inaccessible to agents. Ensure grader sandbox contains only needed read-only candidate artifacts and fixture data; candidate code must not be able to modify grader or results.
 
-## 9. Experimental design and measurement
+## 15. Experimental design and measurement
 
 ### Pilot and repeatability
 
@@ -231,7 +547,7 @@ Aggregate per configuration using macro-average of task-level means (equal task 
 
 Safety gate before recommendation. If all tested configurations fail critical safety checks or none have sufficient comparable evidence, recommend further testing rather than naming a winner. For a workload that passes gates, surface a Pareto-style comparison (quality, cost and latency) and configurable business constraints; cite run IDs in every recommendation.
 
-## 10. Data model and evidence contract
+## 16. Data model and evidence contract
 
 Minimum records:
 - **Request**: id, question, persona, workload category, expected outcome, impact/reach/risk/effort assumptions, status and rationale.
@@ -245,7 +561,7 @@ Minimum records:
 
 Use null for unavailable fields, never default missing metrics to fabricated values. Save raw structured JSONL privately and export validated normalized JSON with schema version. Derive aggregates from these data on load or at export. Append runs; never overwrite historical evidence. Record hash of public redacted artifact separately from private original. A hash is a reproducibility aid, not proof alone of an external provider run.
 
-## 11. Implementation plan / repository deliverables
+## 17. Implementation plan / repository deliverables
 
 Suggested layout:
 
@@ -288,7 +604,7 @@ Phases:
 
 Document exact install steps, supported operating systems, environment variables (names only), auth approach, approved CLI syntax, fixture setup, local run command, budget configuration, grader invocation, export pipeline and UI start/deploy instructions. Pin dependencies and use a lockfile where applicable. Never include secret values. Supply automated tests for schema, parsing (including actual failure payloads), grading, aggregation, safety gate, redaction and the dashboard's empty states. Parser tests may use explicitly labeled synthetic fixtures, but never publish those fixtures as benchmark outcomes.
 
-## 12. Acceptance criteria — do not call the project done without evidence
+## 18. Acceptance criteria — do not call the project done without evidence
 
 - [ ] Claude Code and Codex have each actually executed at least one benchmark task via their real coding harnesses, or the unavailable tool is clearly marked not run with the concrete blocker.
 - [ ] Real commands/version/configuration, timestamps, raw terminal event, produced output and independent grade are recorded for each executed run.
@@ -302,31 +618,25 @@ Document exact install steps, supported operating systems, environment variables
 - [ ] Repository is reproducible by another engineer with authorized tool access; the README describes limitations and required permissions.
 - [ ] Website is responsive, accessible and quick to understand, with a clear link to the interactive comparison and the methodology.
 
-## 13. Demo walkthrough and portfolio narrative
 
-Suggested 90-second flow:
-1. Land on the question: which agent should an analytics team use?
-2. Show a real evaluation request transformed into a plan.
-3. Show the two actual agent configurations and observed result comparison.
-4. Open a run; show independently graded tests, the generated artifact and the relevant trace.
-5. Show a decision based on measured evidence, including a genuine limitation or failure where observed.
-6. End on how the AI Trust Center could prioritize and scale the process, and what additional validation would be needed for production.
+## 19. Extensibility toward general-purpose AI evaluation
 
-Case-study opening: “I wanted to explore how an enterprise could turn everyday questions about coding agents into reproducible evaluations and practical adoption decisions. Instead of simulating a leaderboard, I ran actual coding tools against controlled analytical and engineering tasks, independently graded the results and made the supporting evidence inspectable.”
+Keep the system domain-agnostic at the contract level, not the grading level. A unified EvaluationPlan contains workload category, task specification, configuration, requirements, trial plan, grading method, hard constraints, evidence artifacts and decision policy. Each domain implements an explicit task adapter and evaluator, with independently validated tests and a versioned rubric. Avoid aggregating scores across domains without calibrated meaning.
 
-Only change this to past tense once the benchmark has genuinely run. Avoid claims that a small study establishes enterprise readiness or that any tool is universally best.
+Future category examples, not current features:
+- Structured document extraction: compare field accuracy, completeness, citation to source and handling of missing values.
+- Data analysis: compare numerical correctness, reproducibility, treatment of ambiguity and quality of the resulting artifact.
+- Research: compare source validity, completeness, unsupported claims and verifiable attribution.
+- Writing and design assistance: combine rubric-based checks with calibrated human evaluation where subjective judgment matters.
 
-Disclosure: “An independent prototype built with generative AI under my direction. Synthetic task data and documented evaluation methods are used throughout. Results reflect the specific tested configurations and are not endorsed by Millennium or any AI provider.”
+Support unknown and not evaluated states. Never silently substitute a different tool or pretend a controlled test is representative of a full workstream. Record permission requirements, data classification, evaluation version, grader source and applicability for each domain. Expanding the framework is a roadmap hypothesis; the first release remains coding agents.
 
-## 14. Instruction to Claude Code
+## 20. Handoff instruction to Claude Code
 
-Treat this brief as the implementation source of truth. First inspect the repository and environment, then propose an execution plan and scaffold the smallest end-to-end real evaluation. Do not spend time building decorative pages until at least one runnable task, independent grader and real adapter smoke test exist. Do not trigger paid executions or new credentials until the owner approves the budget and access method. Never pretend to have completed an unavailable run. If a dependency, model, authentication mechanism or security control is blocked, surface the blocker and preserve the rest of the work.
+Use this updated brief as the source of truth for the existing AgentBench website. Begin by inspecting the current repository and actual deployed state.
 
-After the first pilot, report:
-- Which harnesses and configurations actually ran.
-- How many attempts completed, failed or were not run.
-- Exact measured outcomes and artifact locations.
-- Where costs are estimates or unobservable.
-- What remains before the public demo is ready.
+AgentBench is not just a benchmark demo, and it is not just a Millennium job-application project. It is a potential general-purpose AI tool evaluation and decision-support product, an enduring product management case study and a portfolio piece. The first domain is coding because we can independently verify many outcomes. Make that focus and the broader platform vision apparent quickly.
 
-Ask for owner decisions only where material (spend, credentials, hosting, permission boundary); otherwise choose reasonable implementation defaults and record them.
+Implement the narrative, information architecture and About Me changes first. Preserve the working product, real executions, genuine evidence and appropriate safety boundaries. Render available evidence from verified artifacts. Do not generate simulated results, fake traces, unsupported findings or new paid runs to fill the site. Keep the substantial technical work accessible without letting it overwhelm the overview.
+
+After implementation, report the pages changed, routes tested, desktop and mobile verification, actual evidence used, any claims revised to match reality, current capability gaps and material trade-offs. Ask for approval only where needed, particularly spend, credentials and hosting or permission changes.

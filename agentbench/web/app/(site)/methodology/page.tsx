@@ -10,8 +10,8 @@ export default function Methodology() {
   const ev = loadEvidence(); const d = ev.status === "ok" ? ev.data : null; const ran = (d?.counts.runs_executed ?? 0) > 0;
   return (
     <article className="mx-auto max-w-[760px] px-4 py-12 text-[16px] leading-relaxed sm:px-8 [&_li]:mt-1 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
-      <div className="label">Case study</div><h1 className="mt-2 text-[34px] font-medium leading-tight text-ink">Turning questions about coding agents into reproducible evaluations</h1>
-      <p className="text-muted">By Michael Quansah. An independent portfolio project exploring enterprise AI-agent evaluation and adoption. Built with generative AI under the author’s direction.</p>
+      <div className="label">Evaluation methodology</div><h1 className="mt-2 text-[34px] font-medium leading-tight text-ink">Turning questions about coding agents into reproducible evaluations</h1>
+      <p className="text-muted">By Michael Quansah. An independent product case study. Built with generative AI under the author’s direction. For the product thinking, read the <Link className="text-blue underline" href="/case-study/">case study</Link>.</p>
       <div className={`mt-6 rounded-md border p-4 text-sm ${ran ? "border-line bg-surface" : "border-amber/30 bg-amber-bg text-amber"}`}><b>Status.</b> {ran ? `${d!.counts.runs_executed} runs have been executed and recorded; see the comparison for what they show.` : "No coding agent has been run yet. This page describes what was built and what will be measured. The Findings section stays empty until real runs exist."}</div>
 
       <H id="motivation">Motivation</H>
@@ -40,7 +40,7 @@ export default function Methodology() {
       <p>Before this could inform an enterprise adoption decision it would need a larger held-out suite on representative repositories, many more repeats, a network-isolated sandbox, reviewed redaction, a Codex adapter, and validation of the safety cases against real policies. Planned next steps: the pilot runs, repeated evaluations, effort-level sensitivity, regression comparisons, and optional LLM-assisted intake with user review.</p>
 
       <H id="disclosure">Attribution and disclosure</H>
-      <p>An independent prototype built with generative AI under my direction. Synthetic task data and documented evaluation methods are used throughout. Results reflect the specific tested configurations and are not endorsed by Millennium or any AI provider. This is not an official tool of any employer and uses no proprietary data, systems or branding.</p>
+      <p>An independent prototype built with generative AI under my direction. Synthetic task data and documented evaluation methods are used throughout. Results reflect the specific tested configurations and are not endorsed by any AI provider. This is not an official tool of any employer and uses no proprietary data, systems or branding.</p>
     </article>
   );
 }

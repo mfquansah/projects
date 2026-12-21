@@ -25,7 +25,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
   return (
     <div className="rounded-md border border-dashed border-line bg-surface p-6">
       <div className="label">No evaluations yet</div>
-      <h3 className="mt-1 text-lg font-semibold text-ink">{title}</h3>
+      <p className="mt-1 text-lg font-semibold text-ink">{title}</p>
       <div className="mt-2 max-w-prose text-[15px] leading-relaxed text-text">{children}</div>
       {action && <div className="mt-4">{action}</div>}
     </div>
