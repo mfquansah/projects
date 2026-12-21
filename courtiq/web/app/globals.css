@@ -7,3 +7,4 @@ body { @apply bg-ink-950 text-paper font-sans antialiased; font-variant-numeric:
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 [hidden] { display: none !important; }
+button, select, input[type="button"], input[type="submit"] { border-radius: 0 !important; }
