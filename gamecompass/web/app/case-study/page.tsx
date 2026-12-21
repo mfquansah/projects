@@ -60,7 +60,7 @@ export default function CaseStudy() {
           <Idea n="02" title="Plain-language discovery, to reduce friction for casual players" color="#8B7CF6" rows={[
             ["The problem", "Search by title or genre needs vocabulary that people who don’t think of themselves as gamers may not have."],
             ["The idea", "Let people say what they feel like, such as “relaxing, with friends”, show how it was understood, and let them change it. The point is less effort for the player, not AI for its own sake."],
-            ["What I built", "A search box and an editable “what I understood” row. It uses simple keyword rules, not a language model. When a mood has no matching tag it uses related genres and says that is a guess."],
+            ["What I built", "A search box and an editable “what I understood” row. Keyword rules read the phrase first. When they find nothing (for example “an emo game”), a small language model maps the phrase onto tags that exist in this catalog, and the page says so. The model only picks tags; the ranking is ordinary, non-AI code. When a mood has no matching tag, related genres are used and flagged as a guess."],
             ["How I’d measure", "Time from landing to first play, and how often people have to edit or remove the interpretation."],
             ["Risk", "Mood is rarely a data field. Without the metadata, this needs tagging work behind it."],
           ]} />

@@ -20,7 +20,19 @@ export default function Home() {
   const vocab = useMemo(() => new Set(rec?.model.vocab ?? []), [rec]);
   const intent = useMemo(() => parseIntent(p.intent, vocab), [p.intent, vocab]);
   const CHIPS = useMemo(() => (rec ? ALL_CHIPS.filter((c) => parseIntent(c, vocab).matched.length > 0).slice(0, 4) : ALL_CHIPS.slice(0, 4)), [rec, vocab]);
-  const tags = intent.tags.filter((t) => !p.removedTags.includes(t));
+  const needAi = !!rec && !!p.intent && intent.matched.length === 0 && !intent.notes.some((n) => /isn't a tag/.test(n));
+  const [ai, setAi] = useState<{ text: string; tags: string[]; why: string; state: "loading" | "done" | "failed" } | null>(null);
+  useEffect(() => {
+    if (!needAi) { setAi(null); return; }
+    const text = p.intent; let off = false; setAi({ text, tags: [], why: "", state: "loading" });
+    fetch("/api/interpret", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => { if (!off) setAi({ text, tags: (j.tags ?? []).filter((t: string) => vocab.has(`t:${t}`) || vocab.has(`g:${t}`)), why: j.why ?? "", state: "done" }); })
+      .catch(() => { if (!off) setAi({ text, tags: [], why: "", state: "failed" }); });
+    return () => { off = true; };
+  }, [needAi, p.intent]); // eslint-disable-line
+  const aiTags = ai && ai.text === p.intent && ai.state === "done" ? ai.tags : [];
+  const tags = [...intent.tags, ...aiTags].filter((t) => !p.removedTags.includes(t));
   const filtered = p.removedTags.length > 0;
   const base: RecRequest = useMemo(() => ({ liked: p.liked, hidden: p.hidden, intent_tags: tags, any_specs: intent.anySpecs, required_specs: intent.requiredSpecs }), [p.liked, p.hidden, tags.join("|"), intent.anySpecs.join("|"), intent.requiredSpecs.join("|")]); // eslint-disable-line
   const sig = JSON.stringify(base) + p.surprise;
@@ -56,10 +68,11 @@ export default function Home() {
               {p.surprise && <span className="rounded bg-raised px-3 py-1">Wider variety (more diversity)</span>}
               {tags.map((t) => <button key={t} onClick={() => actions.removeTag(t)} aria-label={`Remove tag ${t}`} className="rounded bg-raised px-3 py-1 hover:line-through">{t.replace(/_/g, " ")} ✕</button>)}
               {intent.anySpecs.length > 0 && <span className="rounded bg-raised px-3 py-1">Must list: {intent.anySpecs.slice(0, 3).join(" / ")}{intent.anySpecs.length > 3 ? "…" : ""} (recorded in {rec?.model.meta?.listing_noun ?? "source"})</span>}
-              {!tags.length && !intent.anySpecs.length && !p.surprise && <span className="text-muted">Nothing usable yet.</span>}
+              {!tags.length && !intent.anySpecs.length && !p.surprise && <span className="text-muted">{ai?.state === "loading" ? "Asking an AI model to read that…" : "Nothing usable yet."}</span>}
             </div>
             {p.liked.length > 0 && tags.length > 0 && <p className="mt-2 text-muted">Your likes also steer these results, so a game can appear because of them even if it doesn’t match every tag.</p>}
-            {intent.notes.map((n) => <p key={n} className="mt-2 text-muted">{n}</p>)}
+            {aiTags.length > 0 && <p className="mt-2 text-muted">My keyword rules didn’t recognise that, so an AI model chose these catalog tags{ai?.why ? `: ${ai.why}` : "."} It can only pick tags that exist here, but it is a guess. Remove any chip that doesn’t fit.</p>}
+            {intent.notes.filter((n) => !(aiTags.length > 0 && /couldn't map/.test(n))).map((n) => <p key={n} className="mt-2 text-muted">{n}</p>)}
           </section>
         )}
 

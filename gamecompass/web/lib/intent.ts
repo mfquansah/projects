@@ -1,5 +1,5 @@
 const sl = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_");
-// Deterministic keyword intent parser. NOT an LLM: every extracted filter is shown to the user and editable.
+// Deterministic keyword intent parser (no LLM here; the optional LLM fallback lives in app/api/interpret). Every extracted filter is shown to the user and editable.
 export interface Intent { tags: string[]; anySpecs: string[]; requiredSpecs: string[]; notes: string[]; matched: string[] }
 const MULTI = ["Multi-player", "Co-op", "Online Co-op", "Local Co-op", "Local Multi-Player", "Online Multi-Player"];
 // `proxy` = genres people often pair with a mood word, used ONLY when the catalog has no tag for the mood itself (e.g. Wikidata has no "relaxing").
