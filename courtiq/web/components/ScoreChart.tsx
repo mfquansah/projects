@@ -6,11 +6,11 @@ const W = 820, H = 300, L = 48, R = 14, T = 16, B = 30;
 
 interface Props {
   events: GameEvent[]; cursor: number; total: number; home: string; away: string; feed: FeedItem[];
-  selectedId: string | null; highlight: { start: number; end: number } | null;
+  selectedId: string | null; highlight: { start: number; end: number } | null; nowLabel?: string;
   onSeek: (t: number) => void; onSelect: (storyId: string) => void;
 }
 
-export default function ScoreChart({ events, cursor, total, home, away, feed, selectedId, highlight, onSeek, onSelect }: Props) {
+export default function ScoreChart({ events, cursor, total, home, away, feed, selectedId, highlight, nowLabel, onSeek, onSelect }: Props) {
   const series = marginSeries(events, cursor);
   const maxSeen = Math.max(10, ...series.map((p) => Math.abs(p.margin)));
   const ymax = Math.ceil(maxSeen / 5) * 5 + 0; // scale from the prefix only
@@ -61,6 +61,7 @@ export default function ScoreChart({ events, cursor, total, home, away, feed, se
         )}
         <line x1={x(curT)} x2={x(curT)} y1={T} y2={H - B} stroke="#e8553d" strokeWidth="1.6" />
         <circle cx={x(curT)} cy={y(last.margin)} r="4.5" fill="#e8553d" />
+        {nowLabel && <text x={x(curT) + (x(curT) > W - 120 ? -6 : 6)} y={T + 12} textAnchor={x(curT) > W - 120 ? "end" : "start"} fontSize="11" className="fill-paper" data-testid="chart-now">{nowLabel}</text>}
         {feed.map(({ story, snap }) => {
           const sel = story.story_id === selectedId;
           return (

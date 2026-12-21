@@ -38,3 +38,14 @@ For every eligible snapshot, numbers are recomputed from the evidence events alo
 
 ## No future leakage
 Tests (`tests/test_stories.py`): for synthetic games and one real game, the feed computed from a truncated prefix equals the full-game stories clipped to the same cursor; visible snapshots never cite later evidence. Detectors receive team identity only, never final scores.
+
+## Story Engine 2.0 (presentation layer; detection and verification unchanged)
+
+- **Audiences** (Broadcast, Journalist, Team analyst, Social, All) re-weight and filter the same detected stories and change card depth and terminology. Weights live in `web/lib/stories.ts`. Audience is separate from content format.
+- **Lifecycle** (New, Developing, Updated, Completed) is computed from the replay prefix only: New if first seen under 20 game-seconds ago; lead changes are instant events and become Completed; Completed when no material update for 90 game-seconds; Updated with at least two snapshots and a change in the last 20 seconds; otherwise Developing. These thresholds are product judgements, not validated.
+- **Relevance** is shown as a plain description; raw component scores appear only in the evidence view.
+- **Formats** (on-air, editorial, social, analytical) are deterministic templates over verified facts. Edited text that introduces numbers absent from the verified copy is flagged "not automatically verified". No language model is involved.
+- **Sharing.** Each synthetic-demo story update has a static, prerendered page at `/story/<story_id>_<as_of_sequence>/` generated at build time, with Open Graph / Twitter metadata and a `/og/<id>.png` card. Pages are immutable snapshots: they never change as the replay continues. Real-data games have no link because their source data is not cleared for public display; copy-text and PNG download work locally only. There is no server, account or analytics.
+- **Graphics** are drawn client-side on a canvas (1200x675, 1080x1080) from the verified story; synthetic graphics carry a synthetic banner.
+- **Saved stories** live in the browser's localStorage per game. Halftime reports only use stories at or before halftime; game recaps are available only after opening the completed-game recap. Compositions are templates over saved copy and add no new facts.
+- **Guided replay** fast-forwards the real data at 15x until the first real story appears; nothing is scripted.
