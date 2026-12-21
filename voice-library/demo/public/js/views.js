@@ -1,0 +1,312 @@
+// Screens: Library, Search results, Recording, About.
+import { LIVE_DEMO_URL } from "./config.js";
+import { h, put, icons, clock, lengthText, dateText, monthKey, monthText, plural } from "./util.js";
+import { search, stem, words } from "./search.js";
+import { meaning } from "./model.js";
+import { player, playerCard } from "./player.js";
+
+export const REPO = "https://github.com/mfquansah/kasa-adaka";
+export const PORTFOLIO = "https://michaelquansah.com";
+export const EXAMPLES = [
+  "What was my idea about Ghana's energy future?",
+  "Find the meeting where we discussed the launch timeline.",
+  "What did I say about teaching my children Twi?",
+];
+
+// ---------- search runner (shared by Library and Search) ----------
+export async function runSearch(ctx, q, allowed = null) {
+  const t0 = performance.now();
+  let queryVec = null, mode = "keyword";
+  if (meaning.status.state === "ready" && ctx.index.vecs) {
+    try { queryVec = await meaning.embed(q); mode = "keyword + meaning"; } catch (_) { queryVec = null; }
+  }
+  const out = search(ctx.index, q, { queryVec, allowed });
+  return { ...out, ms: performance.now() - t0 };
+}
+
+function searchBox(ctx, value = "", { autofocus = false } = {}) {
+  const input = h("input", { type: "search", name: "q", value, placeholder: "Find a conversation, idea or moment…", autocomplete: "off", "aria-label": "Search your recordings", enterkeyhint: "search" });
+  const go = (q) => { q = q.trim(); if (!q) return; location.hash = `#/search?q=${encodeURIComponent(q)}`; };
+  input.addEventListener("focus", () => ctx.startMeaning());
+  const form = h("form", { class: "searchbox", role: "search", onsubmit: (e) => { e.preventDefault(); go(input.value); } },
+    h("span", { class: "ico" }, icons.search(20)), input, h("button", { type: "submit", class: "primary" }, "Search"));
+  if (autofocus) queueMicrotask(() => input.focus());
+  return { form, input, go };
+}
+
+function examples() {
+  return h("div", { class: "tryline" }, h("span", { class: "eyebrow" }, "Try"),
+    h("div", { class: "tries" }, EXAMPLES.map((q) => h("a", { class: "try", href: `#/search?q=${encodeURIComponent(q)}` }, q))));
+}
+
+// ---------- Library ----------
+const prefs = { topic: null, month: null, sort: "newest" };
+
+// The sample data's topics are shown under the names the real app uses for its collections.
+const COLLECTION_NAMES = { Family: "Family memories", Reflections: "Personal reflections", "Home & life": "Other" };
+export const collectionName = (topic) => COLLECTION_NAMES[topic] || topic;
+// Collections with counts, biggest first and "Other" last, like the app's sidebar.
+export function collectionList(lib) {
+  const counts = new Map();
+  for (const r of lib.recordings) counts.set(r.topic, (counts.get(r.topic) || 0) + 1);
+  const other = (t) => collectionName(t) === "Other";
+  return [...counts].map(([topic, count]) => ({ topic, name: collectionName(topic), count }))
+    .sort((a, b) => other(a.topic) - other(b.topic) || b.count - a.count || a.name.localeCompare(b.name));
+}
+// Keep the sidebar in step when a filter chip is used (the address changes without a page reload).
+function showCollection(topic) {
+  prefs.topic = topic;
+  const url = location.pathname + location.search + (topic ? `#/?c=${encodeURIComponent(topic)}` : "#/");
+  if (/^#\/?(\?|$)/.test(location.hash) || !location.hash) history.replaceState(null, "", url);
+  window.dispatchEvent(new Event("collection-change"));
+}
+
+export function libraryView(ctx, params) {
+  const tag = params.get("tag");
+  const recs = ctx.lib.recordings;
+  if (params.has("c")) prefs.topic = params.get("c"); else if (/^#\/?$/.test(location.hash)) prefs.topic = null;
+  const banner = h("div", { class: "banner", role: "note" },
+    h("span", {}, icons.info(16)),
+    h("p", {}, h("strong", {}, "This is a demo. "), "Kasa Adaka is a searchable library for voice memos. Every recording here is fictional: scripts written for this demo and spoken by synthetic voices. Nothing is yours, and nothing is saved. Voice memos are personal, so the real app runs on your own computer and keeps your audio there. ",
+      h("a", { class: "link", href: "#/about" }, "About the project"), " · ",
+      h("a", { class: "link", href: REPO, target: "_blank", rel: "noopener" }, "Fork it on GitHub and build your own"), "."));
+  const sb = searchBox(ctx);
+  const listBox = h("div", {});
+  const topics = [...new Set(recs.map((r) => r.topic))];
+  const months = [...new Set(recs.map((r) => monthKey(r.recordedAt)))].sort().reverse();
+
+  const chip = (label, active, on) => h("button", { type: "button", class: "chip" + (active ? " on" : ""), "aria-pressed": String(active), onclick: on }, label);
+  const controls = h("div", { class: "filters" });
+  function drawControls() {
+    const month = h("select", { "aria-label": "Month", onchange: (e) => { prefs.month = e.target.value || null; draw(); } },
+      h("option", { value: "" }, "Any month"), months.map((m) => h("option", { value: m, selected: prefs.month === m }, monthText(m))));
+    const sort = h("select", { "aria-label": "Sort", onchange: (e) => { prefs.sort = e.target.value; draw(); } },
+      [["newest", "Newest first"], ["oldest", "Oldest first"], ["longest", "Longest first"], ["shortest", "Shortest first"]].map(([v, t]) => h("option", { value: v, selected: prefs.sort === v }, t)));
+    put(controls,
+      h("div", { class: "chips", role: "group", "aria-label": "Topic" }, chip("All", !prefs.topic, () => { showCollection(null); draw(); }),
+        topics.map((t) => chip(collectionName(t), prefs.topic === t, () => { showCollection(prefs.topic === t ? null : t); draw(); }))),
+      h("div", { class: "selects" }, tag ? h("a", { class: "pill", href: "#/", "aria-label": `Remove tag filter ${tag}` }, `Tag: ${tag} `, icons.x(12)) : null, month, sort));
+  }
+
+  function draw() {
+    drawControls();
+    let list = recs.filter((r) => (!prefs.topic || r.topic === prefs.topic) && (!prefs.month || monthKey(r.recordedAt) === prefs.month) && (!tag || r.tags.includes(tag)));
+    const by = { newest: (a, b) => b.recordedAt.localeCompare(a.recordedAt), oldest: (a, b) => a.recordedAt.localeCompare(b.recordedAt), longest: (a, b) => b.durationS - a.durationS, shortest: (a, b) => a.durationS - b.durationS }[prefs.sort];
+    list = [...list].sort(by);
+    if (!list.length) { put(listBox, h("div", { class: "empty" }, h("p", {}, "No recordings match these filters."), h("button", { type: "button", class: "ghost", onclick: () => { showCollection(null); prefs.month = null; location.hash = "#/"; draw(); } }, "Clear filters"))); return; }
+    const grouped = prefs.sort === "newest" || prefs.sort === "oldest";
+    const rows = []; let last = null;
+    for (const r of list) {
+      const key = monthKey(r.recordedAt);
+      if (grouped && key !== last) { rows.push(h("li", { class: "month" }, h("h3", {}, monthText(key)))); last = key; }
+      rows.push(h("li", {}, recordingRow(r)));
+    }
+    put(listBox, h("ul", { class: "rows" }, rows));
+  }
+  draw();
+
+  return h("div", { class: "page" },
+    banner,
+    h("section", { class: "hero", "aria-label": "Search" },
+      h("p", { class: "eyebrow" }, "A personal audio library · sample demo"),
+      h("h1", {}, "Your memories, rediscovered."),
+      h("p", { class: "lede" }, "Search what you said, not what you named the file. Open a result and play the exact moment."),
+      LIVE_DEMO_URL ? h("p", {}, h("a", { class: "primary tryit", href: LIVE_DEMO_URL, rel: "noopener" }, "Try it with your own audio ↗"), " ", h("span", { class: "muted small" }, "Opens the full app on a server: upload a short clip and watch it get transcribed and searchable.")) : null,
+      sb.form, examples()),
+    h("section", { "aria-label": "Collections", class: "cards-block" },
+      h("h2", { class: "eyebrow ul", style: "margin-bottom:18px" }, "Collections"),
+      h("div", { class: "cards" }, collectionList(ctx.lib).filter((c) => c.name !== "Other").slice(0, 4).map((c, i) =>
+        h("a", { href: `#/?c=${encodeURIComponent(c.topic)}` },
+          h("span", { class: "n" }, String(i + 1).padStart(2, "0")), h("span", { class: "t" }, c.name), h("span", { class: "s" }, plural(c.count, "recording")))))),
+    h("section", { "aria-label": "Recordings" },
+      h("div", { class: "sechead" }, h("h2", { class: "eyebrow ul" }, "Recordings"), h("span", { class: "small muted" }, plural(recs.length, "fictional recording"))),
+      controls, listBox));
+}
+
+function recordingRow(r) {
+  return h("a", { class: "row", href: `#/r/${r.id}` },
+    h("span", { class: "row-main" },
+      h("span", { class: "row-title" }, r.title),
+      h("span", { class: "row-sub" }, r.summary)),
+    h("span", { class: "row-meta" },
+      h("span", { class: "chipline" }, collectionName(r.topic)),
+      h("span", {}, dateText(r.recordedAt), " · ", lengthText(r.durationS)),
+      h("span", { class: "orig", title: "The original file name" }, r.file)));
+}
+
+// ---------- Search results ----------
+function highlight(text, matched) {
+  const stems = new Set(matched.map((w) => stem(w.toLowerCase())));
+  const parts = [];
+  for (const piece of text.split(/([\p{L}\p{N}’']+)/u)) {
+    if (!piece) continue;
+    const base = words(piece)[0];
+    parts.push(base && stems.has(stem(base)) ? h("mark", {}, piece) : piece);
+  }
+  return parts;
+}
+
+export function searchView(ctx, params) {
+  const q = (params.get("q") || "").trim();
+  const sb = searchBox(ctx, q, { autofocus: !q });
+  const status = h("div", { class: "searchstatus", role: "status", "aria-live": "polite" });
+  const out = h("div", {});
+  let alive = true, seq = 0;
+
+  async function run() {
+    if (!q) { put(out, examples()); return; }
+    const my = ++seq;
+    const res = await runSearch(ctx, q);
+    if (!alive || my !== seq) return;
+    const ms = Math.round(res.ms);
+    const m = meaning.status;
+    put(status,
+      h("span", {}, res.results.length ? `${plural(res.results.length, "recording")} · ${res.mode} · ${ms} ms` : `No matches · ${res.mode} · ${ms} ms`),
+      m.state === "loading" ? h("span", { class: "meaning" }, ` Meaning search is loading (${Math.round(m.progress * 100)}%). Results will improve when it is ready.`) : null,
+      m.state === "error" ? h("span", { class: "meaning warn" }, " Meaning search couldn't load here, so this used keywords only.") : null);
+    if (!res.results.length) {
+      put(out, h("div", { class: "empty" },
+        h("h2", {}, "Nothing in this library matches that."),
+        h("p", {}, `The demo only searches its ${ctx.lib.recordings.length} fictional recordings, and it won't make anything up. Try fewer or different words, or one of these:`),
+        examples()));
+      return;
+    }
+    put(out, h("ol", { class: "results" }, res.results.map((r, i) => resultCard(ctx, r, i))));
+  }
+  const unsub = meaning.subscribe((s) => { if (s.state === "ready" || s.state === "loading" || s.state === "error") run(); });
+  ctx.startMeaning();
+  run();
+  const view = h("div", { class: "page" },
+    h("div", { class: "sechead" }, h("h1", { class: "h1s" }, q ? `Results for “${q}”` : "Search")),
+    sb.form, status, out);
+  view.cleanup = () => { alive = false; unsub(); };
+  return view;
+}
+
+function resultCard(ctx, res, i) {
+  const r = res.recording;
+  return h("li", { class: "result" },
+    h("div", { class: "result-head" },
+      h("a", { class: "result-title", href: `#/r/${r.id}` }, r.title),
+      h("div", { class: "result-meta" }, `${dateText(r.recordedAt)} · ${lengthText(r.durationS)} · ${collectionName(r.topic)}`)),
+    h("p", { class: "why" }, h("span", { class: "eyebrow" }, "Why it matched"), " ", res.why),
+    h("ul", { class: "excerpts" }, res.segments.map((s) => h("li", {},
+      h("button", { type: "button", class: "t", title: `Play from ${clock(s.start)}`, "aria-label": `Play from ${clock(s.start)}`, onclick: () => player.load(r, { t: s.start, play: true }) }, icons.play(11), " ", clock(s.start)),
+      h("span", { class: "quote" }, "“", highlight(s.text, s.matched.length ? s.matched : []), "”")))),
+    h("div", { class: "result-foot" }, h("a", { class: "link", href: `#/r/${r.id}?t=${res.segments[0].start.toFixed(2)}` }, "Open recording at ", clock(res.segments[0].start), " →")));
+}
+
+// ---------- Recording ----------
+export function recordingView(ctx, id, params) {
+  const r = ctx.lib.recordings.find((x) => x.id === id);
+  if (!r) return h("div", { class: "page" }, h("div", { class: "empty" }, h("h2", {}, "That recording isn't in the sample library."), h("a", { class: "link", href: "#/" }, "← Back to the library")));
+  const startT = params.has("t") ? Number(params.get("t")) : null;
+  const card = playerCard(r);
+  const rows = r.segments.map((s, i) => h("li", { class: "seg", id: `seg-${i}` },
+    h("button", { type: "button", class: "t", "aria-label": `Play from ${clock(s.start)}: ${s.text}`, onclick: () => player.load(r, { t: s.start, play: true }) }, clock(s.start)),
+    h("span", { class: "segtext" }, s.speaker ? h("span", { class: "spk" }, s.speaker) : null, s.text)));
+  const segList = h("ol", { class: "segs" }, rows);
+  const related = (r.related || []).map((rid) => ctx.lib.recordings.find((x) => x.id === rid)).filter(Boolean);
+
+  let active = -1, view_mounted = null;
+  const unsub = player.subscribe((s) => {
+    card.update(s);
+    if (s.rec?.id !== r.id) { if (active >= 0) rows[active].classList.remove("now"); active = -1; return; }
+    const i = r.segments.findIndex((x) => s.time >= x.start && s.time < x.end + 0.25);
+    const idx = i < 0 ? r.segments.findLastIndex((x) => s.time >= x.start) : i;
+    if (idx !== active) {
+      if (active >= 0) rows[active].classList.remove("now");
+      active = idx;
+      if (idx >= 0) { rows[idx].classList.add("now"); if (s.playing) scrollIntoBox(segList, rows[idx]); }
+    }
+  });
+
+  if (startT !== null && isFinite(startT)) {
+    player.load(r, { t: startT, play: true });
+    const i = r.segments.findLastIndex((x) => startT + 0.3 >= x.start);
+    if (i >= 0) { rows[i].classList.add("target"); view_mounted = () => rows[i].scrollIntoView({ block: "center" }); }
+  } else if (player.current?.id !== r.id) {
+    player.load(r, { t: 0, play: false });
+  }
+
+  const view = h("div", { class: "page rec" },
+    h("a", { class: "back", href: "#/" }, icons.back(14), " Library"),
+    h("div", { class: "rec-head" },
+      h("div", { class: "chipline" }, collectionName(r.topic)),
+      h("h1", {}, r.title),
+      h("p", { class: "muted" }, `${dateText(r.recordedAt)} · ${lengthText(r.durationS)}`)),
+    h("div", { class: "rec-grid" },
+      h("div", { class: "rec-main" },
+        card,
+        h("section", { class: "pcard", "aria-labelledby": "tr-h" },
+          h("div", { class: "cardhead" }, h("h2", { id: "tr-h" }, "Transcript"),
+            h("span", { class: "tag-src", title: "These are the exact words spoken in the audio. The demo's transcripts were prepared from the scripts, not measured transcription, so no accuracy claim is made." }, "Source · prepared from the script")),
+          segList)),
+      h("aside", { class: "rec-side" },
+        h("section", { class: "pcard" },
+          h("div", { class: "cardhead" }, h("h2", {}, "Summary"), h("span", { class: "tag-gen", title: "In the full app, Claude writes the title, summary and tags from the transcript. In this demo they were written for the sample recordings." }, "Generated · written for the demo")),
+          h("p", { class: "summary" }, r.summary),
+          h("div", { class: "tagchips" }, r.tags.map((t) => h("a", { class: "tag", href: `#/?tag=${encodeURIComponent(t)}` }, t)))),
+        h("section", { class: "pcard" },
+          h("h2", {}, "Original file"),
+          h("p", { class: "muted small" }, "The name this recording had before the app gave it a title:"),
+          h("p", { class: "orig-big" }, r.file)),
+        related.length ? h("section", { class: "pcard" },
+          h("h2", {}, "Related recordings"),
+          h("ul", { class: "relist" }, related.map((x) => h("li", {}, h("a", { href: `#/r/${x.id}` }, h("span", { class: "rt" }, x.title), h("span", { class: "muted small" }, `${dateText(x.recordedAt)} · ${lengthText(x.durationS)}`)))))) : null)));
+  view.cleanup = unsub;
+  view.mounted = () => view_mounted?.();
+  return view;
+}
+
+// Scroll only the transcript box (not the page) so the active line stays visible.
+function scrollIntoBox(box, el) {
+  const top = el.offsetTop - box.offsetTop - box.clientHeight / 3;
+  box.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+// ---------- About ----------
+export function aboutView() {
+  const row = (a, b, c) => h("tr", {}, h("th", { scope: "row" }, a), h("td", {}, b), h("td", {}, c));
+  return h("div", { class: "page prose" },
+    h("p", { class: "eyebrow" }, "About"),
+    h("h1", {}, "Making memories searchable"),
+    h("p", { class: "lede" }, "I wanted to search my voice memos the way I search my photos."),
+    h("p", {}, "A personal frustration with rediscovering older audio recordings inspired me to explore how transcription, summarization and intelligent search could make personal audio more accessible."),
+    h("p", {}, "Kasa Adaka (Twi for “talk box”) is a local-first intelligent audio library that helps turn poorly labeled recordings into an organized, searchable collection. This web demo offers a quick way to experience the idea through fictional sample recordings, without installing the original application."),
+    h("p", {}, "This project also reflects my interest in how AI can shorten the distance between a personal problem and a working product. I used AI throughout development while directing the product choices, designing the experience and reviewing what was built."),
+    h("p", { class: "links" }, h("a", { class: "primary linkbtn", href: "#/" }, "Try the demo"), h("a", { class: "ghost linkbtn", href: REPO, rel: "noopener" }, "View the original repository"), h("a", { class: "ghost linkbtn", href: PORTFOLIO, rel: "noopener" }, "Michael Quansah's portfolio")),
+
+    h("section", { class: "fullapp", "aria-label": "The full project" },
+      h("h2", {}, "What the full app adds"),
+      h("p", {}, "This page only searches a small sample. The original app is a complete library that runs on your own computer, with your audio staying there:"),
+      h("ul", {}, [
+        "Imports your own recordings, including your Voice Memos library, newest first.",
+        "Transcribes them on your device with Whisper, with timestamps.",
+        "Has Claude write a title, a summary and tags for each one, and sort it into a collection (it can suggest new collections, which you accept or reject).",
+        "Detects sounds such as a baby laughing or crying, so you can search for the moment, not just the words.",
+        "Answers plain-language questions like “what did I say about the move?”, with the recordings behind the answer.",
+        "Shows Insights about your recordings, a review list for anything uncertain, and lets you correct, archive or share a recording.",
+      ].map((t) => h("li", {}, t))),
+      h("p", {}, h("a", { class: "primary linkbtn", href: REPO, target: "_blank", rel: "noopener" }, "Explore the full project on GitHub ↗"))),
+
+    h("h2", {}, "How this demo differs from the real app"),
+    h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "The real app (local-first)"), h("th", {}, "This web demo"))),
+      h("tbody", {},
+        row("Recordings", "Your own, imported from Voice Memos on your Mac.", "11 fictional recordings, scripts written for the demo, spoken by synthetic voices."),
+        row("Where it runs", "On your computer. Audio never leaves it.", "A public web page. The sample files are static."),
+        row("Transcripts", "Made on your device by a speech model (Whisper).", "Prepared from the scripts. No transcription accuracy is claimed."),
+        row("Titles, summaries, tags", "Written by Claude from the transcript text.", "Written for the demo. Not produced live."),
+        row("Search", "Keywords plus meaning search on your computer, optionally a Claude-parsed question.", "Keywords plus meaning search, run in your browser. No AI service is called."),
+        row("Uploads and accounts", "Not needed.", "Not available. No sign-up, no uploads.")))),
+
+    h("h2", {}, "Privacy: what is processed where"),
+    h("ul", {}, [
+      "Your searches are processed in your browser. The search model is served from this site and runs on your device; your query text is not sent to any AI service and is not stored by the demo.",
+      "The demo has no accounts, no uploads, no cookies and no analytics. It remembers nothing about you.",
+      "The page is hosted on Vercel, which, like any web host, keeps ordinary request logs (such as IP address and the files requested). Those are the host's, not the demo's.",
+      "No personal recordings are used anywhere in this demo.",
+    ].map((t) => h("li", {}, t))),
+    h("p", { class: "muted small" }, "Independent product exploration using fictional sample audio. Not affiliated with or endorsed by Apple."));
+}
