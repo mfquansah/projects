@@ -17,6 +17,8 @@ export interface Model {
 export interface RecRequest {
   liked?: string[]; disliked?: string[]; hidden?: string[]; seen?: string[];
   intent_tags?: string[]; required_specs?: string[]; any_specs?: string[];
+  /** Opt-in hard filter: with intent_tags, only games carrying at least one of them are eligible. */
+  intent_strict?: boolean;
   limit?: number; mmr_lambda?: number; cold_slots?: number; candidate_pool?: number;
   weights?: Partial<{ content: number; cf: number; pop: number }>;
 }

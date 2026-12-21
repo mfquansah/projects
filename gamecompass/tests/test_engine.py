@@ -96,3 +96,10 @@ def test_cold_slots_labelled_and_low_support():
     cold = [o for o in out if any(r["code"] == "new_title_content_match" for r in o["reasons"])]
     assert len(cold) == 2 and all(rec.pop.users[int(o["game_id"])] <= 2 for o in cold)
     assert len({o["game_id"] for o in out}) == len(out)
+
+def test_intent_strict_only_returns_tagged_games():
+    rec = build(use_cf=False)
+    loose = rec.recommend(Request(intent_tags=["relaxing"], limit=8))
+    strict = rec.recommend(Request(intent_tags=["relaxing"], intent_strict=True, limit=8))
+    assert strict and all(any(x["code"] == "matches_requested_tags" for x in o["reasons"]) for o in strict)
+    assert loose  # default behaviour unchanged

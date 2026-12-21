@@ -34,7 +34,7 @@ export default function Home() {
   const aiTags = ai && ai.text === p.intent && ai.state === "done" ? ai.tags : [];
   const tags = [...intent.tags, ...aiTags].filter((t) => !p.removedTags.includes(t));
   const filtered = p.removedTags.length > 0;
-  const base: RecRequest = useMemo(() => ({ liked: p.liked, hidden: p.hidden, intent_tags: tags, any_specs: intent.anySpecs, required_specs: intent.requiredSpecs }), [p.liked, p.hidden, tags.join("|"), intent.anySpecs.join("|"), intent.requiredSpecs.join("|")]); // eslint-disable-line
+  const base: RecRequest = useMemo(() => ({ liked: p.liked, hidden: p.hidden, intent_tags: tags, intent_strict: tags.length > 0, any_specs: intent.anySpecs, required_specs: intent.requiredSpecs }), [p.liked, p.hidden, tags.join("|"), intent.anySpecs.join("|"), intent.requiredSpecs.join("|")]); // eslint-disable-line
   const sig = JSON.stringify(base) + p.surprise;
   const main = useMemo<Recommendation[]>(() => (rec ? rec.recommend({ ...base, limit: 9, ...(p.surprise ? { mmr_lambda: 0.3 } : {}) }) : []), [rec, sig]); // eslint-disable-line
   const shown = main.map((r) => r.game_id);

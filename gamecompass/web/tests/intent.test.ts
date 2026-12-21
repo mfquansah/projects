@@ -9,6 +9,7 @@ describe("intent parser (deterministic, not an LLM)", () => {
   it("does not use time and says so", () => expect(parseIntent("a quick 20 minute puzzle game", vocab).notes.join(" ")).toMatch(/Session length/));
   it("refuses to infer child suitability", () => expect(parseIntent("a game for my kids", vocab).notes.join(" ")).toMatch(/can't confirm/));
   it("drops tags absent from the catalog and reports it", () => { const i = parseIntent("horror", vocab); expect(i.tags).toEqual([]); expect(i.notes.join(" ")).toMatch(/isn't a tag|couldn't map/); });
+  it("reads \"role-playing\" as RPG", () => expect(parseIntent("a role-playing game", new Set(["g:role_playing_video_game"])).matched).toContain("RPG"));
   it("empty text yields nothing", () => expect(parseIntent("  ", vocab).tags).toEqual([]));
   it("uses labelled genre proxies only when the mood tag is absent from the catalog", () => {
     const v = new Set(["g:casual_game", "g:puzzle_video_game"]);

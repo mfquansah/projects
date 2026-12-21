@@ -52,6 +52,10 @@ export class Recommender {
     for (const g of [...(r.hidden ?? []), ...(r.seen ?? []), ...(r.liked ?? []), ...(r.disliked ?? [])]) {
       const i = this.ix.get(g); if (i !== undefined) ok[i] = false;
     }
+    if (r.intent_strict && r.intent_tags?.length) {
+      const want = new Set(r.intent_tags.map((t) => slug(t)));
+      for (let i = 0; i < this.n; i++) if (ok[i] && ![...this.tagsets[i]].some((t) => want.has(slug(t)))) ok[i] = false;
+    }
     const rs = r.required_specs ?? [], as = r.any_specs ?? [];
     if (rs.length || as.length) {
       for (let i = 0; i < this.n; i++) {

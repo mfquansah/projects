@@ -16,7 +16,7 @@ const RULES: { re: RegExp; label: string; tags?: string[]; proxy?: string[]; any
   { re: /\b(stor(y|ies)|narrative)\b/i, label: "story", tags: ["story_rich"], proxy: ["graphic adventure game", "adventure video game", "role-playing video game"] },
   { re: /\b(open[- ]world|explor\w*)\b/i, label: "exploration", tags: ["open_world", "exploration"] },
   { re: /\b(build\w*|sandbox|craft\w*)\b/i, label: "building", tags: ["building", "sandbox", "crafting", "construction and management simulation"] },
-  { re: /\brpg\b/i, label: "RPG", tags: ["rpg", "role-playing video game", "action role-playing game"] },
+  { re: /\b(rpg|role[- ]?playing)\b/i, label: "RPG", tags: ["rpg", "role-playing video game", "action role-playing game"] },
   { re: /\badventure\b/i, label: "adventure", tags: ["adventure", "adventure video game", "action-adventure game"] },
   { re: /\bsimulat\w*\b/i, label: "simulation", tags: ["simulation", "simulation video game"] },
   { re: /\bplatform\w*\b/i, label: "platformer", tags: ["platformer", "platform game"] },

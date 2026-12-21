@@ -92,6 +92,7 @@ class Request:
     intent_tags: list = field(default_factory=list)    # lowercase tags/genres
     required_specs: list = field(default_factory=list) # HARD: every one must be present in verified specs
     any_specs: list = field(default_factory=list)      # HARD: at least one must be present
+    intent_strict: bool = False                        # HARD (opt-in): with intent_tags, only games carrying at least one of them are eligible
     release_before: str = None                         # HARD: release_date <= this (as-of); unknown date excluded
     limit: int = 10
     mmr_lambda: float = C.MMR_LAMBDA
@@ -121,6 +122,10 @@ class Recommender:
         c = self.cat; ok = np.ones(c.n, bool) if r.universe is None else r.universe.copy()
         for g in r.hidden + r.seen + r.liked + r.disliked:
             if g in c.ix: ok[c.ix[g]] = False
+        if r.intent_strict and r.intent_tags:
+            want = {re.sub(r"\W+", "_", t.lower()) for t in r.intent_tags}
+            for i in range(c.n):
+                if ok[i] and not any(re.sub(r"\W+", "_", t) in want for t in c.tagsets[i]): ok[i] = False
         if not (r.required_specs or r.any_specs or r.release_before): return ok
         for i in range(c.n):
             if not ok[i]: continue
