@@ -1,0 +1,20 @@
+{
+ "plan_id": "stage1-smoke-subscription",
+ "suite_version": "0.1.0-draft",
+ "seed": 1,
+ "repeats": 1,
+ "tasks": [
+  "BUG-01"
+ ],
+ "configs": [
+  {
+   "config_id": "claude-code-default",
+   "harness": "claude_code",
+   "requested_model": null,
+   "effort": null,
+   "max_turns": 12,
+   "isolation": "safe_mode",
+   "auth_mode": "subscription"
+  }
+ ]
+}
