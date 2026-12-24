@@ -75,3 +75,11 @@ def test_a_real_agent_timeout_is_still_a_timeout():
     assert not never_reached_model(n)
     n2 = adapter().normalize(_real("codex_real_network_failure.jsonl") + [{"type": "item.completed", "item": {"id": "x", "type": "command_execution", "command": "ls", "exit_code": 0}}])
     assert not never_reached_model(n2)
+
+def test_real_quota_refusal_is_a_provider_refusal_not_an_agent_failure():
+    from runner.adapters.codex import provider_refused, never_reached_model
+    n = adapter().normalize(_real("codex_real_quota_refusal.jsonl"))
+    assert n["result"]["subtype"] == "turn_failed" and n["result"]["has_usage"] is False
+    assert provider_refused(n) and not never_reached_model(n)
+    # a turn that did real work and then failed is an agent failure, not a refusal
+    assert not provider_refused(adapter().normalize(SYNTHETIC_EVENTS[:5] + [{"type": "turn.failed", "error": {"message": "Quota exceeded"}}]))

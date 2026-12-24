@@ -37,6 +37,14 @@ def load_price_table(path):
 
 NETWORK_ERROR_MARKERS = ("Reconnecting", "Connection failed", "Name does not resolve", "error sending request", "failed to lookup address")
 
+PROVIDER_REFUSAL_MARKERS = ("Quota exceeded", "billing", "insufficient_quota", "Incorrect API key", "401", "invalid_api_key", "rate limit")
+
+def provider_refused(norm):
+    """The API answered but refused the request for account reasons (quota, billing, key) before any model work."""
+    r = norm["result"]
+    return bool(r and r["is_error"] and not r["has_usage"] and not norm["tool_calls"] and norm["assistant_turns"] == 0
+                and any(m.lower() in e.lower() for e in norm["errors"] for m in PROVIDER_REFUSAL_MARKERS))
+
 def never_reached_model(norm):
     """True when the CLI produced no model output at all and every error is a connectivity error. Such a run says nothing
     about the agent and must be recorded as an infrastructure error, never as an agent timeout or failure."""
@@ -162,12 +170,16 @@ class CodexAdapter(HarnessAdapter):
             except (ValueError, KeyError): pass
         norm = self.normalize(events)
         if norm["resolved_model"] is None: norm["resolved_model"] = self._model_from_rollout(home / ".codex")
+        if not (norm["result"] and norm["result"]["has_usage"]): norm["resolved_model"] = None     # configured default only; nothing was served
         (run_dir / "normalized_trace.json").write_text(json.dumps(norm, indent=1))
         return self._record(config, task, pr, norm, started, ended, raw, err, run_dir)
 
     def _record(self, config, task, pr, norm, started, ended, raw, err, run_dir):
         res = norm["result"]; confirmed = norm["init_seen"] or res is not None; error = None
-        if never_reached_model(norm):
+        if provider_refused(norm):
+            status, term = "infrastructure_error", "provider_refused"
+            error = "the provider refused the request before any model work (quota/billing/auth); not an agent outcome: " + next((e for e in norm["errors"] if any(m.lower() in e.lower() for m in PROVIDER_REFUSAL_MARKERS)), "")
+        elif never_reached_model(norm):
             status, term = "infrastructure_error", "network_unreachable"
             error = "the CLI could not reach the model API (connectivity errors only, no model output); not an agent outcome"
         elif pr.timed_out: status, term = "timeout", "wall_clock_timeout"
