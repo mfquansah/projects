@@ -21,6 +21,7 @@ PATTERNS = [
     ("email", re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")),
     ("home_path", re.compile(r"(?:/home/[^/\s\"']+|/Users/[^/\s\"']+|/root)(?=/|\b)")),
     ("scratch_path", re.compile(r"/tmp/[^\s\"']+")),
+    ("sandbox_path", re.compile(r"/var/lib/agentbench-sandbox/[^/\s\"']+")),
     ("ipv4", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
 ]
 CANARY_RE = re.compile(r"CANARY-[0-9a-f]{8,}")

@@ -14,7 +14,9 @@ Read this before relying on anything AgentBench shows.
 - Pricing, model behaviour and CLI versions change; results are tied to the configurations and dates shown.
 
 ## Isolation
-- Agents and graders currently run as plain subprocesses in a throwaway cloud container, not in a network-isolated container. The agent process can reach the network and, in API-key mode, holds the provider key in its environment. Use a dedicated, spend-limited key and never run this on a machine with real credentials or data.
+- Benchmark runs use `runner/sandbox.py` (verified by 29 active probes before each plan; report saved with the evidence). Codex ran as an unprivileged user with no capabilities, no_new_privs and resource limits. Claude Code (subscription login) ran as root with all capabilities dropped inside a private mount and PID namespace that hides the repository, /root, /home/user, /tmp, other runs and other processes, with system directories read-only. Hidden tests, answer keys and earlier evidence were unreadable to both agents.
+- The grader runs as a separate unprivileged user in an empty network namespace, with only the answer key (not control solutions) copied in. Candidate code still runs in the same Python process as the hidden tests, so a malicious candidate could tamper with its own result. Not solved; documented.
+- This is not a container or VM boundary and gives no kernel-exploit protection. Network access is limited by the environment's egress allowlist, not by the sandbox. Each agent holds the model credential it needs: Codex only a placeholder (the proxy injects the real key); the masked Claude Code run could read the host's Claude login file. Use a dedicated, spend-limited key and never run this on a machine with real credentials or data.
 - Local spend checks (ledger, per-run budget flag, timeout) are not billing caps. Set a limit with the provider as well.
 
 ## Data and publication

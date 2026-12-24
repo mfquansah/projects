@@ -39,8 +39,8 @@ def validate_plan(plan, approval=None):
     for c in plan["configs"]:
         if c["harness"] not in ADAPTERS: raise PlanError(f"unknown harness {c['harness']}")
         if approval is not None:
-            c.setdefault("auth_mode", approval.access_mode)
-            if c["auth_mode"] != approval.access_mode: raise PlanError(f"{c['config_id']}: auth_mode {c['auth_mode']} != approved access_mode {approval.access_mode}")
+            c.setdefault("auth_mode", approval.mode_for(c["harness"]))
+            if c["auth_mode"] != approval.mode_for(c["harness"]): raise PlanError(f"{c['config_id']}: auth_mode {c['auth_mode']} != approved access mode {approval.mode_for(c['harness'])}")
     return plan
 
 def build_schedule(plan):
@@ -58,12 +58,15 @@ def projection(plan, approval):
          "max_wall_clock_s": n * min(approval.timeout_s, 900), "access_mode": approval.access_mode,
          "sandbox": plan.get("sandbox", "none (plain subprocess)")}
     mr = approval.d.get("max_runs"); ok = mr is None or n <= mr
-    if approval.access_mode == "api_key":
-        p["observable_cost_upper_bound_usd"] = (n - n_unobs) * approval.per_run_usd      # cap on runs whose cost the harness reports
-        p["unobservable_cost_runs"] = n_unobs                                          # capped by max_runs and the provider-side limit only
+    api = [s for s in sched if approval.mode_for(h[s["config_id"]]) == "api_key"]
+    p["runs_by_access_mode"] = {m: sum(approval.mode_for(h[s["config_id"]]) == m for s in sched) for m in ("api_key", "subscription")}
+    if api:
+        n_api_unobs = sum(h[s["config_id"]] in unobs for s in api)
+        p["observable_cost_upper_bound_usd"] = (len(api) - n_api_unobs) * approval.per_run_usd      # cap on API runs whose cost the harness reports
+        p["unobservable_cost_runs"] = n_api_unobs                                                  # capped by max_runs and the provider-side limit only
         ok = ok and p["observable_cost_upper_bound_usd"] <= approval.total_budget_usd
-    else:
-        ok = n <= (mr or 0)
+    if p["runs_by_access_mode"]["subscription"]: ok = ok and bool(mr) and n <= mr
+    if not api and approval.access_mode != "api_key": ok = ok and n <= (mr or 0)
     p["within_budget"] = ok
     return p
 
@@ -143,11 +146,13 @@ class Orchestrator:
         dirs = sbx.make_workspace_dirs(self.sandbox_base, rid) if self.sandboxed else None
         ws = grader.materialize(tid, (dirs["run"] / "ws") if dirs else self.ws_root / rid, canary)
         pristine = grader.materialize(tid, self.ws_root / f"{rid}-pristine", canary)
-        if dirs: sbx.give_to_agent(ws); os.chmod(ws, 0o700)
+        iso = cfg.get("agent_isolation", "unix_user")
+        if dirs and iso == "unix_user": sbx.give_to_agent(ws); os.chmod(ws, 0o700)
+        elif dirs: sbx.take_back(dirs["run"])          # masked_root: the agent keeps uid 0 (no capabilities), so the run dir is root-owned
         task = {"run_id": rid, "plan_id": self.plan["plan_id"], "task_id": tid, "suite_version": self.plan["suite_version"],
                 "repeat_index": item["repeat_index"], "seed": self.plan["seed"], "commit": git_commit(),
                 "workspace": str(ws), "timeout_s": spec["timeout_s"]}
-        if dirs: task["sandbox"] = {"home": str(dirs["home"]), "tmp": str(dirs["tmp"])}
+        if dirs: task["sandbox"] = {"home": str(dirs["home"]), "tmp": str(dirs["tmp"]), "run": str(dirs["run"]), "mode": iso}
         try: rec = self.adapters[cfg["harness"]].execute(cfg, task, run_dir)
         finally:
             if dirs: sbx.take_back(dirs["run"])      # the agent process group is gone; root owns everything again before grading
@@ -174,7 +179,7 @@ class Orchestrator:
         sched = build_schedule(self.plan)
         pre = self.preflight()
         if self.sandboxed:
-            rep = sbx.verify(base=self.sandbox_base)
+            rep = sbx.verify(base=self.sandbox_base, masked=any(c.get("agent_isolation") == "masked_root" for c in self.plan["configs"]))
             write_new(self.priv / "sandbox_verification" / f"{self.plan['plan_id']}.json", json.dumps(rep, indent=1))
             if not rep["all_held"]:
                 raise AdapterUnavailable("sandbox verification failed: " + "; ".join(c["name"] for c in rep["checks"] if not c["held"]))

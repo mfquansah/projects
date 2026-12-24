@@ -3,6 +3,7 @@ import Chart from "@/components/Chart";
 import { Card, DataError, linkBtn, primaryBtn } from "@/components/ui";
 import { aggregateAll } from "@/lib/aggregate";
 import { loadEvidence } from "@/lib/data";
+import { findings } from "@/lib/findings";
 import { day } from "@/lib/format";
 
 export const metadata = { title: "AgentBench · Choose the right AI tool for the task" };
@@ -17,6 +18,7 @@ export default function Home() {
   const d = ev.status === "ok" ? ev.data : null;
   const has = !!d && d.runs.length > 0;
   const aggs = has ? aggregateAll(d!.runs) : {};
+  const fi = has ? findings(d!) : null;
   return (
     <>
       <section className="bg-ground"><div className="mx-auto max-w-[1120px] px-4 pb-14 pt-14 sm:px-8">
@@ -49,7 +51,8 @@ export default function Home() {
         <h2 className="text-2xl font-medium text-ink">Results you can inspect</h2>
         <div className="mt-6">{ev.status !== "ok" ? <DataError message={ev.message} /> : has ? <>
           <dl className="mb-4 flex flex-wrap gap-x-10 gap-y-3 text-sm"><div><dt className="label">Last run</dt><dd className="num mt-1 text-ink">{d!.last_run_at ? day(d!.last_run_at) : "—"}</dd></div><div><dt className="label">Runs executed</dt><dd className="num mt-1 text-ink">{d!.counts.runs_executed}</dd></div><div><dt className="label">Configurations</dt><dd className="num mt-1 text-ink">{d!.counts.configurations}</dd></div></dl>
-          <Card className="p-5"><Chart aggs={aggs} order={d!.configs.map((c) => c.config_id)} /><p className="mt-3 text-sm"><Link className="text-blue underline" href="/workbench/">Open the comparison and the runs behind it</Link></p></Card></> :
+          <Card className="p-5"><Chart aggs={aggs} order={d!.configs.map((c) => c.config_id)} /><p className="mt-3 text-sm"><Link className="text-blue underline" href="/workbench/">Open the comparison and the runs behind it</Link></p></Card>
+          {fi && <Card className="mt-4 p-5"><h3 className="text-base font-semibold text-ink">What the first benchmark showed</h3><ul className="mt-2 list-disc space-y-2 pl-5 text-[15px] leading-relaxed">{fi.bullets.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul><p className="mt-3 text-sm text-muted">{fi.nRuns} graded runs, {fi.repeats} repeats per task and agent. Preliminary evidence for these five tasks, not a ranking. <Link className="text-blue underline" href="/case-study/#evidence">Read the findings</Link>.</p></Card>}</> :
           <Card className="p-6"><p className="max-w-2xl text-[16px] leading-relaxed">The evaluation suite is being developed. Verified comparisons will appear here as runs are independently graded and reviewed.</p><p className="mt-4"><Link href="/methodology/" className={linkBtn}>Explore the methodology</Link></p></Card>}</div>
         <p className="mt-4 text-sm text-muted">These findings apply to the tested tasks, versions and configurations. They do not establish a universal ranking.</p>
       </div></section>

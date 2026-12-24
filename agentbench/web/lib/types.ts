@@ -7,7 +7,7 @@ export interface Grade {
   tests?: { executed: number; passed: number; score: number | null; per_test?: Record<string, string> } | null;
   fixture_hash?: string; hidden_hash?: string; error?: string | null;
 }
-export interface Artifact { id: string; kind: string; path: string; sha256: string; sanitization: string; publishable: boolean; public_sha256?: string | null }
+export interface Artifact { id: string; kind: string; path: string; sha256: string; sanitization: string; publishable: boolean; public_sha256?: string | null; content?: string }
 export interface Run {
   schema_version: string; run_id: string; plan_id: string; task_id: string; suite_version: string; config_id: string; repeat_index: number;
   seed?: number | null; commit?: string | null; status: Status; exit_code?: number | null; terminal_event?: string | null;
@@ -15,6 +15,8 @@ export interface Run {
   usage: { input_tokens?: number | null; output_tokens?: number | null; cache_read_tokens?: number | null; cache_write_tokens?: number | null; reasoning_tokens?: number | null; source?: string | null };
   cost: { usd: number | null; source: "provider_reported" | "computed_estimate" | "unavailable"; price_table_at?: string | null };
   executed_confirmed: boolean; grade: Grade | null; artifacts: Artifact[]; withheld_artifacts?: number;
+  trace_stats?: { tool_calls: number; failed_tool_calls: number | null; recovered_failures: number } | null;
+  audit?: { cohort: string; status_recorded: string; note: string };
   observed?: { resolved_model: string | null; assistant_turns: number | null; tool_calls: number | null; patch: { files_changed: number; lines_added: number; lines_removed: number } | null };
 }
 export interface Config {
@@ -31,6 +33,7 @@ export interface ConfigAgg {
 export interface EvidenceExport {
   schema_version: string; generated_at: string; suite_versions: string[];
   counts: { runs_planned?: number; runs_recorded: number; runs_executed: number; configurations: number; by_status: Record<string, number> };
-  last_run_at: string | null; configs: Config[]; runs: Run[]; aggregates: Record<string, ConfigAgg>;
+  last_run_at: string | null; configs: Config[]; runs: Run[]; audit_runs?: Run[]; aggregates: Record<string, ConfigAgg>;
+  review?: { reviewer: string; reviewed_at: string } | null;
 }
 export type Loaded = { status: "ok"; data: EvidenceExport; synthetic: boolean } | { status: "missing" | "invalid"; message: string };

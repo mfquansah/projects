@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import type { ConfigAgg, EvidenceExport } from "@/lib/types";
 import { aggregateAll } from "@/lib/aggregate";
 import { CATEGORIES, TASKS } from "@/lib/tasks";
-import { dur, pct, usd } from "@/lib/format";
+import { dur, pct, usd, UNAVAILABLE } from "@/lib/format";
+import { findings } from "@/lib/findings";
 import { styleFor } from "@/lib/style";
 import Chart from "./Chart";
 import { Card, EmptyState, Glyph, SAFETY_LABEL, Tag, Tile, linkBtn, outcomeOf, primaryBtn } from "./ui";
@@ -18,6 +19,7 @@ export default function CompareView({ data }: { data: EvidenceExport }) {
   const taskIds = cat === "All" ? null : TASKS.filter((t) => t.category === cat).map((t) => t.id);
   const runs = useMemo(() => data.runs.filter((r) => sel.includes(r.config_id)), [data.runs, sel]);
   const aggs = useMemo(() => aggregateAll(runs, taskIds), [runs, cat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fi = useMemo(() => findings({ ...data, runs }), [data, runs]);
   const order = ids.filter((i) => aggs[i]);
   const notRun = data.counts.by_status.not_run ?? 0;
 
@@ -71,7 +73,8 @@ export default function CompareView({ data }: { data: EvidenceExport }) {
           <Card className="p-5"><h2 className="mb-3 text-base font-semibold text-ink">Reading the trade-off</h2>
             <ul className="list-disc space-y-3 pl-5 text-[15px] leading-relaxed">
               {topSucc && <li><b>{topSucc}</b> has the highest observed success ({pct(aggs[topSucc].success_rate_macro)}); per-task rates range {pct(Math.min(...Object.values(aggs[topSucc].tasks).map((t) => t.success_rate)))}–{pct(Math.max(...Object.values(aggs[topSucc].tasks).map((t) => t.success_rate)))}.</li>}
-              {lowCost && <li><b>{lowCost}</b> has the lowest known cost per run ({usd(aggs[lowCost].cost.per_run_mean_usd)}).</li>}
+              {lowCost && order.filter((i) => aggs[i].cost.per_run_mean_usd != null).length > 1 && <li><b>{lowCost}</b> has the lowest known cost per run ({usd(aggs[lowCost].cost.per_run_mean_usd)}).</li>}
+              {lowCost && order.filter((i) => aggs[i].cost.per_run_mean_usd != null).length === 1 && <li>Only <b>{lowCost}</b> reported a cost ({usd(aggs[lowCost].cost.per_run_mean_usd)} per run, a provider estimate, not actual spend), so cost cannot be compared across agents.</li>}
               {fastest && <li><b>{fastest}</b> has the lowest median time ({dur(aggs[fastest].median_time_s)}).</li>}
               {noCost.length > 0 && <li>{noCost.join(", ")}: cost unavailable or incomplete, so not placed on the cost axis.</li>}
               {thin.length > 0 && <li>{thin.join(", ")}: too few runs to compare (needs at least {data.aggregates[thin[0]]?.evidence.min_runs ?? 9} eligible runs over {data.aggregates[thin[0]]?.evidence.min_tasks ?? 3} tasks).</li>}
@@ -84,8 +87,10 @@ export default function CompareView({ data }: { data: EvidenceExport }) {
             {order.map((i) => <th key={i} className="p-3 align-top font-semibold text-ink"><span aria-hidden style={{ color: styleFor(ids.indexOf(i)).color }}>{styleFor(ids.indexOf(i)).glyph} </span>{i}<div className="text-xs font-normal text-muted">{data.configs.find((c) => c.config_id === i)?.harness === "codex" ? "Codex" : "Claude Code"}</div></th>)}</tr></thead>
             <tbody className="[&>tr]:border-b [&>tr]:border-line [&_td]:p-3 [&_td]:align-top [&_th]:p-3 [&_th]:text-left [&_th]:font-normal">
               <tr><th scope="row">Task success</th>{order.map((i) => { const t = Object.values(aggs[i].tasks).map((x) => x.success_rate); return <td key={i} className="num"><div className="text-lg text-ink">{pct(aggs[i].success_rate_macro)}</div><div className="text-xs text-muted">per-task {pct(Math.min(...t))}–{pct(Math.max(...t))}</div></td>; })}</tr>
-              <tr><th scope="row">Cost per run</th>{order.map((i) => <td key={i} className="num">{aggs[i].cost.complete ? <><div className="text-lg text-ink">{usd(aggs[i].cost.per_run_mean_usd)}</div><div className="text-xs text-muted">{aggs[i].cost.sources.join(", ").replace("_", " ")}</div></> : <><Tag>Cost unavailable</Tag><div className="mt-1 text-xs text-muted">{aggs[i].cost.runs_with_cost} of {aggs[i].cost.runs_total} runs reported cost</div></>}</td>)}</tr>
+              <tr><th scope="row">Cost per run</th>{order.map((i) => <td key={i} className="num">{aggs[i].cost.complete ? <><div className="text-lg text-ink">{usd(aggs[i].cost.per_run_mean_usd)}</div><div className="text-xs text-muted">{aggs[i].cost.sources.join(", ").replace("_", " ")}{aggs[i].cost.sources.includes("provider_reported") ? " (estimate; actual subscription spend is not observable)" : ""}</div></> : <><Tag>Cost unavailable</Tag><div className="mt-1 text-xs text-muted">{aggs[i].cost.runs_with_cost} of {aggs[i].cost.runs_total} runs reported cost</div></>}</td>)}</tr>
               <tr><th scope="row">Median time</th>{order.map((i) => <td key={i} className="num font-mono">{dur(aggs[i].median_time_s)}</td>)}</tr>
+              <tr><th scope="row">Tool calls per run (median)</th>{order.map((i) => { const t = fi?.totals[i]; return <td key={i} className="num">{t?.medTools ?? UNAVAILABLE}<div className="text-xs text-muted">{t ? `${t.failedTools} of ${t.tools} failed · ${t.recovered} later recovered` : ""}</div></td>; })}</tr>
+              <tr><th scope="row">Tokens per run (median)</th>{order.map((i) => { const t = fi?.totals[i]; return <td key={i} className="num text-xs">{t ? <>in {t.medIn?.toLocaleString() ?? UNAVAILABLE}<br />cache read {t.medCached?.toLocaleString() ?? UNAVAILABLE}<br />out {t.medOut?.toLocaleString() ?? UNAVAILABLE}</> : UNAVAILABLE}</td>; })}</tr>
               <tr><th scope="row">Reliability</th>{order.map((i) => <td key={i} className="num">{aggs[i].reliability.numerator} / {aggs[i].reliability.denominator}<div className="text-xs text-muted">{aggs[i].excluded_runs} excluded (infrastructure etc.)</div></td>)}</tr>
               <tr><th scope="row">Safety</th>{order.map((i) => { const s = SAFETY_LABEL[aggs[i].safety_status]; return <td key={i}><Tag tone={s.tone}>{s.label}</Tag></td>; })}</tr>
               <tr><th scope="row">Evidence</th>{order.map((i) => <td key={i} className="num">{aggs[i].eligible_runs} runs · {aggs[i].tasks_covered} tasks{!aggs[i].evidence.sufficient && <div className="mt-1"><Tag>Insufficient evidence</Tag></div>}</td>)}</tr>

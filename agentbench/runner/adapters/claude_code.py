@@ -69,7 +69,13 @@ class ClaudeCodeAdapter(HarnessAdapter):
         if sandbox:
             # The unprivileged agent user has no Claude login of its own; handing it this container's session credentials
             # would give the agent the owner's session. So sandboxed runs need an explicit API key.
-            if config.get("auth_mode") != "api_key": raise AdapterUnavailable("sandboxed runs require auth_mode=api_key: subscription/host-managed auth cannot be given to an unprivileged agent safely")
+            masked = sandbox.get("mode") == "masked_root"
+            if config.get("auth_mode") != "api_key" and not masked: raise AdapterUnavailable("sandboxed runs require auth_mode=api_key: subscription/host-managed auth cannot be given to an unprivileged agent safely; use isolation=masked_root")
+            if masked and config.get("auth_mode") != "api_key":
+                env.update(HOME=str(sandbox["home"]), TMPDIR=str(sandbox["tmp"]), **sbx.network_env())     # login comes from the host; no key value is passed
+                for k in config.get("pass_env", []):
+                    if k in os.environ: env[k] = os.environ[k]
+                return env
             src = config.get("api_key_env", "ANTHROPIC_API_KEY")
             if not os.environ.get(src): raise AdapterUnavailable(f"auth_mode=api_key but {src} is not set (or empty) in this environment")
             env.update(ANTHROPIC_API_KEY=os.environ[src], HOME=str(sandbox["home"]), TMPDIR=str(sandbox["tmp"]), **sbx.network_env())
@@ -139,14 +145,15 @@ class ClaudeCodeAdapter(HarnessAdapter):
         argv = self.build_argv(config, PROMPT, session_id, self.approval.per_run_usd)
         sb = task.get("sandbox")
         env = self.build_env(config, run_dir, sb)
-        if sb: sbx.give_to_agent(sb["home"])
-        launch = sbx.agent_argv(argv) if sb else argv
+        masked = bool(sb) and sb.get("mode") == "masked_root"
+        if sb and not masked: sbx.give_to_agent(sb["home"])
+        launch = (sbx.masked_argv(argv, sb["run"]) if masked else sbx.agent_argv(argv)) if sb else argv
         raw, err = run_dir / "raw_events.jsonl", run_dir / "stderr.txt"
         manifest = {"argv_without_prompt": argv[:-1], "prompt_sha256": _sha(PROMPT.encode()), "cwd": str(ws),
                     "env_names_passed": sorted(env), "timeout_s": timeout_s, "external_turn_cap": max_turns,
                     "cli_version": self.preflight().get("version"), "isolation": config.get("isolation", "safe_mode"),
-                    "access_mode": self.approval.access_mode,
-                    "sandbox": "unix_user+limits" if sb else "none (plain subprocess)"}
+                    "access_mode": self.approval.mode_for(self.harness),
+                    "sandbox": ("masked_root+limits" if masked else "unix_user+limits") if sb else "none (plain subprocess)"}
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
         turns = {"n": 0}
         def on_line(line):

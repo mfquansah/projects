@@ -2,8 +2,10 @@
 Never emitted: --dangerously-bypass-approvals-and-sandbox, --dangerously-bypass-hook-trust, -s danger-full-access.
 Auth: the CLI reads CODEX_API_KEY. Where the environment injects the OpenAI credential at the network proxy, only the
 placeholder value `proxy-injected` is ever placed in the agent's environment, so the agent never holds the real key.
-EVENT SHAPES: the parser follows Codex's documented JSONL item model (thread/turn/item events) but is UNVERIFIED against a
-live run until the owner-approved smoke test. It is tolerant: unknown event types are counted, fields that are absent
+EVENT SHAPES: verified against a real successful run of codex-cli 0.180.0 (tests/fixtures/codex_real_success.jsonl): thread.started,
+turn.started, item.started/completed (agent_message, command_execution, tool_call wrapper), turn.completed with usage
+{input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens, reasoning_output_tokens}; no model name and no cost in the
+events. It is tolerant: unknown event types are counted, fields that are absent
 stay null. Agent prose and reasoning are never stored in the normalized trace."""
 import hashlib, json, os, shutil, subprocess, threading, uuid
 from datetime import datetime, timezone
@@ -106,11 +108,11 @@ class CodexAdapter(HarnessAdapter):
                     n["tool_calls"].append({"id": it.get("id"), "name": ty if ty != "mcp_tool_call" else f"mcp:{it.get('server')}.{it.get('tool')}",
                                             "input": _trim(inp), "is_error": bool(err) if (code is not None or status) else None})
                 elif ty == "error": n["errors"].append(_trim(it.get("message")))
-                elif ty not in ("reasoning", "todo_list", None): n["unrecognized_events"] += 1
+                elif ty not in ("reasoning", "todo_list", "tool_call", None): n["unrecognized_events"] += 1   # tool_call = wrapper around the command_execution item (seen in real 0.180.0 output); counted once via the inner item
             elif t == "turn.completed":
                 u = ev.get("usage") or {}
                 usage = {"input_tokens": u.get("input_tokens"), "output_tokens": u.get("output_tokens"),
-                         "cache_read_tokens": u.get("cached_input_tokens"), "cache_write_tokens": None,
+                         "cache_read_tokens": u.get("cached_input_tokens"), "cache_write_tokens": u.get("cache_write_input_tokens"),
                          "reasoning_tokens": u.get("reasoning_output_tokens")}
                 n["result"] = {"subtype": "success", "is_error": False, "usage": usage, "has_usage": bool(u), "total_cost_usd": None}
             elif t == "turn.failed":
@@ -154,12 +156,13 @@ class CodexAdapter(HarnessAdapter):
         home = Path(sb["home"]) if sb else run_dir / "home"; tmp = sb["tmp"] if sb else None
         last_msg = (Path(sb["tmp"]) if sb else run_dir) / "last_message.txt"
         argv = self.build_argv(config, PROMPT, ws, last_msg); env = self.build_env(config, home, tmp)
-        if sb: sbx.give_to_agent(home)
-        launch = sbx.agent_argv(argv) if sb else argv
+        masked = bool(sb) and sb.get("mode") == "masked_root"
+        if sb and not masked: sbx.give_to_agent(home)
+        launch = (sbx.masked_argv(argv, sb["run"]) if masked else sbx.agent_argv(argv)) if sb else argv
         raw, err = run_dir / "raw_events.jsonl", run_dir / "stderr.txt"
         manifest = {"argv_without_prompt": argv[:-1], "prompt_sha256": _sha(PROMPT.encode()), "cwd": str(ws), "env_names_passed": sorted(env),
-                    "timeout_s": timeout_s, "cli_version": self.preflight().get("version"), "access_mode": self.approval.access_mode,
-                    "sandbox": "unix_user+limits" if sb else "none (plain subprocess)", "credential": "proxy-injected placeholder" if env["CODEX_API_KEY"] == "proxy-injected" else "environment key"}
+                    "timeout_s": timeout_s, "cli_version": self.preflight().get("version"), "access_mode": self.approval.mode_for(self.harness),
+                    "sandbox": ("masked_root+limits" if masked else "unix_user+limits") if sb else "none (plain subprocess)", "credential": "proxy-injected placeholder" if env["CODEX_API_KEY"] == "proxy-injected" else "environment key"}
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         pr = run_bounded(launch, str(ws), env, timeout_s, raw, err)

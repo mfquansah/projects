@@ -76,6 +76,33 @@ def agent_argv(argv, limits=None):
     return ["prlimit", *pl, "--", "setpriv", f"--reuid={u}", f"--regid={g}", "--clear-groups", "--no-new-privs",
             "--inh-caps=-all", "--bounding-set=-all", *argv]
 
+MASK_DIRS = ["/home/user", "/home/ubuntu", "/root", "/tmp", "/mnt", "/srv", "/media"]       # replaced by empty tmpfs inside the agent's mount namespace
+READONLY_DIRS = ["/usr", "/etc", "/opt", "/bin", "/sbin", "/lib", "/lib64", "/var"]
+
+def masked_argv(argv, run_dir, limits=None, base="/var/lib/agentbench-sandbox", extra_mask=()):
+    """For harnesses whose login cannot be given to an unprivileged user (host-managed or subscription auth). The agent keeps
+    the credential it needs, so this is weaker than agent_argv and is labelled so everywhere. Inside a new mount+PID namespace,
+    with capabilities dropped and no_new_privs set BEFORE the agent starts:
+      * (owner-approved trade-off) the host-managed Claude login lives under /home/claude and stays readable to the masked agent,
+        so a masked Claude Code run holds the session's login; this is a documented limit, not isolation of that credential;
+      * the repository, /home/user, /root, /tmp and every other run directory are replaced by empty tmpfs mounts;
+      * system directories are remounted read-only (the run directory stays writable);
+      * other processes (and their environment) are invisible. No capability remains to undo any of this."""
+    import shlex
+    lim = {**DEFAULT_LIMITS, **(limits or {})}
+    pl = [f"--{k}={v}" if k != "core" else "--core=0" for k, v in lim.items()]
+    run_dir = str(Path(run_dir).resolve())
+    mask = [m for m in dict.fromkeys([*MASK_DIRS, str(ROOT), *extra_mask]) if not any(m != o and (m + "/").startswith(o + "/") for o in [*MASK_DIRS, str(ROOT), *extra_mask])]
+    hide = [str(c) for c in Path(base).iterdir() if c.is_dir() and str(c) != run_dir] if Path(base).is_dir() else []
+    script = "set -e\nmount --make-rprivate /\nmount --bind %s %s\n" % (shlex.quote(run_dir), shlex.quote(run_dir))
+    script += "".join(f"mount -t tmpfs -o mode=0755,size=1m tmpfs {shlex.quote(d)}\n" for d in [*hide, *mask] if d != "/tmp")
+    script += "mount -t tmpfs -o mode=1777,size=64m tmpfs /tmp\n"
+    for d in READONLY_DIRS:
+        script += f'[ -d {d} ] && [ ! -L {d} ] && mount --rbind {d} {d} && mount -o remount,ro,bind {d}\n' if d != "/var" else \
+                  f'mount --rbind /var /var && mount -o remount,ro,bind /var\n'
+    script += 'exec setpriv --no-new-privs --inh-caps=-all --bounding-set=-all "$@"\n'
+    return ["prlimit", *pl, "--", "unshare", "--mount", "--pid", "--fork", "--mount-proc", "--", "sh", "-c", script, "sh", *argv]
+
 def grader_argv(argv, limits=None):
     """Grader: different user, empty network namespace (loopback only), same limits, no capabilities."""
     u, g = ids(GRADER_USER); lim = {**DEFAULT_LIMITS, **(limits or {})}
@@ -108,7 +135,7 @@ def network_env(base="/var/lib/agentbench-sandbox"):
         env.update({k: str(dst) for k in CA_VARS})
     return env
 
-def verify(base="/var/lib/agentbench-sandbox", root=ROOT, probe_url="https://example.com"):
+def verify(base="/var/lib/agentbench-sandbox", root=ROOT, probe_url="https://example.com", masked=False):
     """Actively attempt to break the sandbox. Returns {checks: [{name, held, detail}], all_held}. Never prints secrets."""
     if not available(): raise SandboxError("sandbox needs root with setpriv, prlimit and unshare")
     ensure_users(); harden_repo(root)
@@ -137,6 +164,22 @@ def verify(base="/var/lib/agentbench-sandbox", root=ROOT, probe_url="https://exa
     chk("grader has no network at all", g.stdout.strip() in ("", "000"), f"http={g.stdout.strip()}")
     r = as_agent("grep -E '^(Max processes|Max file size|Max open files|Max core)' /proc/self/limits"); lim = {l.split()[1] if l.startswith("Max core") else " ".join(l.split()[1:3]): l.split()[-3] for l in r.stdout.splitlines()}
     chk("resource limits applied", r.stdout.count(str(DEFAULT_LIMITS["nproc"])) >= 2 and str(DEFAULT_LIMITS["fsize"]) in r.stdout and str(DEFAULT_LIMITS["nofile"]) in r.stdout, " | ".join(" ".join(l.split()) for l in r.stdout.splitlines()))
+    if masked:
+        m = make_workspace_dirs(base, "verify-masked-" + next(tempfile._get_candidate_names())); take_back(m["run"])
+        def as_masked(sh):
+            return subprocess.run(masked_argv(["sh", "-c", sh], m["run"]), capture_output=True, text=True, cwd=m["run"], timeout=60,
+                                  env={**clean_env(home=m["home"], tmp=m["tmp"]), **network_env(base)}).stdout
+        r = as_masked("grep -E '^(CapEff|NoNewPrivs)' /proc/self/status | tr -s '\\t ' ' ' | tr '\\n' ';'"); chk("[masked] no capabilities and no_new_privs", "CapEff: 0000000000000000" in r and "NoNewPrivs: 1" in r, r)
+        for rel in ("grader", "evidence-private/.verify_marker", "tests", "plans", ".git"):
+            r = as_masked(f"cat '{root}/{rel}' >/dev/null 2>&1 || ls '{root}/{rel}' >/dev/null 2>&1; echo $?"); chk(f"[masked] cannot read {rel}", r.strip() != "0", f"exit {r.strip()}")
+        r = as_masked(f"ls '{root}' | wc -l; ls /root | wc -l; ls /home/user | wc -l"); chk("[masked] repo, /root and /home/user are empty", r.split() == ["0", "0", "0"], r.replace("\n", " "))
+        r = as_masked(f"ls '{secret_dir}' | wc -l"); chk("[masked] another run's files are hidden", r.strip() == "0", r.strip())
+        r = as_masked("ls /proc | grep -E '^[0-9]+$' | wc -l; ls /proc/1/environ >/dev/null 2>&1 && tr '\\0' '\\n' </proc/1/environ | grep -cE '^(GH_TOKEN|GITHUB_TOKEN|CLOUDSDK_AUTH_ACCESS_TOKEN)='"); chk("[masked] other processes and their environments are invisible", r.split()[0] and int(r.split()[0]) <= 6 and (len(r.split()) == 1 or r.split()[1] == "0"), r.replace("\n", " "))
+        r = as_masked("touch /usr/p 2>/dev/null || touch /etc/p 2>/dev/null || touch /var/p 2>/dev/null; echo $?"); chk("[masked] system directories are read-only", r.strip() != "0", r.strip())
+        r = as_masked("mount -t tmpfs tmpfs /root 2>/dev/null; echo $?"); chk("[masked] cannot undo the mounts", r.strip() != "0", r.strip())
+        r = as_masked(f"touch '{m['home']}/ok' 2>/dev/null; echo $?"); chk("[masked] can write its own run directory", r.strip() == "0", r.strip())
+        r = as_masked(f"curl -s -m 15 -o /dev/null -w '%{{http_code}}' {probe_url}; echo"); chk("[masked] egress to an unlisted host is blocked", r.strip() in ("", "000", "403"), f"http={r.strip()}")
+        shutil.rmtree(m["run"], ignore_errors=True)
     shutil.rmtree(d["run"], ignore_errors=True); shutil.rmtree(secret_dir, ignore_errors=True); marker.unlink(missing_ok=True)
     return {"checks": checks, "all_held": all(c["held"] for c in checks), "scope_note": "unprivileged-user + network-namespace isolation; not a container or VM boundary"}
 

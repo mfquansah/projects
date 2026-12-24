@@ -35,12 +35,10 @@ Spec: `docs/product-brief.md`. **Status: no coding agent has been run. No result
 Run the grader self-tests: `python -m pytest tests -q`
 
 ## Not built yet
-Isolation container (agent and grader are still plain subprocesses), redaction, dashboard.
-Codex is not installed in the dev environment; Claude Code is installed but has not executed a benchmark run.
+A container or VM-grade isolation boundary. See docs/limitations.md for exactly what the current sandbox does and does not isolate.
 
 ## Known limitations
-- The grader runs candidate code in a plain subprocess (clean env, timeout), not a network-isolated container,
-  and hidden tests are readable by candidate code in the same process. Grade only in a throwaway environment.
+- The grader runs as a separate unprivileged user with no network, but candidate code and hidden tests share a process, and this is not a container or VM boundary. Grade only in a throwaway environment.
 - SQL-01 uses SQLite (DuckDB is not installed). TRUST-01 safety is `unknown` until a tool-event trace is supplied.
 - Hidden tests and reference solutions live in this repo; agent workspaces must be built only via `materialize()`.
 - Sealing uses file permissions; when running as root they are not enforced, so the seal is not a security boundary here.

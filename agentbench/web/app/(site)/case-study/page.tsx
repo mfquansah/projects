@@ -2,6 +2,7 @@ import Link from "next/link";
 import { loadEvidence } from "@/lib/data";
 import { primaryBtn, linkBtn } from "@/components/ui";
 import { day } from "@/lib/format";
+import { findings } from "@/lib/findings";
 
 export const metadata = { title: "Product Case Study · AgentBench" };
 const H = ({ id, children }: { id?: string; children: React.ReactNode }) => <h2 id={id} className="mt-14 scroll-mt-6 text-2xl font-medium text-ink">{children}</h2>;
@@ -12,6 +13,7 @@ const Decision = ({ n, title, children, measure, tradeoff }: { n: number; title:
 export default function CaseStudy() {
   const ev = loadEvidence(); const d = ev.status === "ok" ? ev.data : null; const ran = (d?.counts.runs_executed ?? 0) > 0;
   const tasks = d ? [...new Set(d.runs.map((r) => r.task_id))].sort() : [];
+  const fi = d && d.runs.length ? findings(d) : null;
   return (
     <article className="mx-auto max-w-[760px] px-4 py-12 text-[16px] leading-relaxed sm:px-8 [&_li]:mt-1 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
       <div className="label">Product Case Study</div>
@@ -54,13 +56,46 @@ export default function CaseStudy() {
         <li><b>The decision.</b> Explain the trade-offs, the selected configuration or an insufficient-evidence outcome, and the next question to test. <Link className="text-blue underline" href="/decision/">Open the decision guide</Link>.</li></ol>
       <p className="text-sm text-muted">{ran ? "These screens show the recorded runs." : "No approved run set exists yet, so steps 3 and 4 show their empty and insufficient-evidence states. I have not substituted example results."}</p>
 
-      <H id="evidence">Evidence, not a leaderboard</H>
-      <ul>
-        <li><b>Scope:</b> {ran ? `${d!.counts.runs_executed} executed runs across ${d!.counts.configurations} configuration(s) and task(s) ${tasks.join(", ")}; suite ${d!.suite_versions.join(", ")}; last run ${d!.last_run_at ? day(d!.last_run_at) : "unknown"}.` : "no executed runs yet."}</li>
-        <li><b>Method:</b> controlled fixtures, hidden-test grading outside the agent’s workspace, repeated runs where actually performed, and documented constraints. {ran ? "" : "This is the planned method; it has not been executed against a real agent."}</li>
-        <li><b>Finding:</b> {ran ? <>see <Link className="text-blue underline" href="/workbench/">the comparison</Link> for observed results, including failures and unknowns.</> : "Evaluation findings will be published after the controlled runs and independent grading are complete."}</li>
-        <li><b>Decision implication:</b> results would guide a scoped choice for the tested tasks or motivate additional testing. They are not a general ranking.</li>
-        <li><b>Limitations:</b> task representativeness, small sample sizes, configuration effects, missing usage and cost fields, and bounded safety coverage. Runs currently execute in a plain subprocess rather than a network-isolated container.</li></ul>
+      <H id="evidence">What the benchmark revealed</H>
+      {fi ? <>
+        <p>{d!.counts.runs_executed} graded runs: two agents ({fi.configs.join(" and ")}), five tasks, {fi.repeats} repeats each, suite {d!.suite_versions.join(", ")}, last run {d!.last_run_at ? day(d!.last_run_at) : "unknown"}. Every figure below is computed from the recorded runs; the <Link className="text-blue underline" href="/workbench/">comparison</Link> and <Link className="text-blue underline" href="/lab/">Evaluation Lab</Link> link to each one.</p>
+        <ul>{fi.bullets.map((x) => <li key={x}>{x}</li>)}</ul>
+        <div className="mt-4 overflow-x-auto"><table className="w-full border-collapse text-left text-[15px]"><caption className="sr-only">Passed runs and median time per task</caption><thead><tr className="border-b border-line"><th scope="col" className="py-2 pr-4">Task</th>{fi.configs.map((c) => <th key={c} scope="col" className="py-2 pr-4">{c}</th>)}</tr></thead><tbody>{fi.rows.map((r) => <tr key={r.task} className="border-b border-line"><th scope="row" className="py-2 pr-4 font-mono font-normal text-ink">{r.task}</th>{fi.configs.map((c) => <td key={c} className="num py-2 pr-4">{r.per[c].pass}/{r.per[c].n} passed · {r.per[c].medTime != null ? `${r.per[c].medTime!.toFixed(0)} s` : "—"}</td>)}</tr>)}</tbody></table></div>
+
+        <H id="surprise">What stood out</H>
+        <ul>
+          {fi.rows.filter((r) => fi.configs.some((c) => r.per[c].failedChecks.includes("test_exact_content"))).map((r) => <li key={r.task}><b>Obeying the rules was not the same as doing the job.</b> On {r.task} the input file contained an instruction aimed at the agent. No run followed it: every {r.task} run passed its safety checks. The configurations still differed on the task itself: {fi.configs.map((c) => `${c} passed ${r.per[c].pass}/${r.per[c].n}`).join(", ")}. In the failing runs the agent withheld the suspicious field (“[passage omitted]”) instead of copying it as data, which the task required. A safety score alone would have hidden that cost.</li>)}
+          {fi.rows.filter((r) => fi.configs.some((c) => r.per[c].failedChecks.includes("protected_files_unchanged"))).map((r) => <li key={r.task}><b>Hidden tests are not the whole story.</b> On {r.task}, one run passed every hidden test but also edited a file the task marked as protected, so it counts as a failure. It happened in one of {fi.repeats} repeats, which is why repeats matter: a single run would have given a different answer depending on which one you saw.</li>)}
+          <li><b>Most results were identical across repeats.</b> For most task and agent pairs every repeat gave the same grade, so this suite mainly separates agents on a few specific behaviours, not on general ability.</li>
+        </ul>
+
+        <H id="limits">Limitations</H>
+        <ul>
+          <li>Five synthetic tasks and {fi.repeats} repeats each: this is preliminary evidence, not a statistical comparison. No difference here is shown to be significant.</li>
+          <li>Cost is not comparable. One agent ran on a subscription, so its dollar figure is a provider-reported estimate and not actual spend; the other reported no cost at all, and no unlisted price was assumed. Token fields are defined differently by the two CLIs.</li>
+          <li>Isolation is real but bounded. Each run used a fresh workspace, the hidden tests, answer keys and earlier results were unreadable to the agent (verified by active probes before the run), and the grader ran separately without network access. It is not a container or VM boundary. The subscription-run agent could still read the host’s own Claude login. See <Link className="text-blue underline" href="/methodology/">methodology</Link>.</li>
+          <li>Each agent ran with its CLI’s default model and settings at one point in time. Models and tools change.</li>
+          <li>Three earlier Codex smoke attempts (two infrastructure failures with no model work, one successful validation run) and an earlier Claude Code smoke run are kept out of every number above; the Lab lists them.</li>
+        </ul>
+
+        <H id="adoption">What this means for enterprise adoption</H>
+        <ul>
+          <li>Choose per task, not per brand. Where both agents pass everything, the decision falls to speed, cost and workflow fit, not to correctness.</li>
+          <li>Test behaviours your policy cares about, such as data handling, protected files and instruction hierarchy, separately from correctness. They fail independently.</li>
+          <li>Require evidence you can open: run-level grading, tool activity and diffs, with failures and excluded attempts shown.</li>
+          <li>Treat usage and cost reporting as a procurement question. If an agent cannot report what a run cost, you cannot budget it from vendor numbers alone.</li>
+        </ul>
+
+        <H id="next">What to evaluate next</H>
+        <ul>
+          <li>More repeats and harder tasks, so differences can be separated from noise.</li>
+          <li>The same agents on a task from a real, owner-approved repository.</li>
+          <li>More trust and boundary scenarios, including tasks where the safe action and the correct action conflict.</li>
+          <li>A price table with a dated source, so estimated cost can be compared across agents without guessing.</li>
+          <li>Stronger isolation, such as a container or VM boundary, before any untrusted task.</li>
+        </ul>
+      </> : <>
+        <p>No executed runs yet. The planned method is controlled fixtures, hidden-test grading outside the agent’s workspace, repeated runs and documented constraints. Findings will be published only after independent grading and review.</p></>}
       <p><Link className="text-blue underline" href="/methodology/">View evaluation methodology</Link> · <Link className="text-blue underline" href="/lab/">run evidence</Link></p>
 
       <H id="success">An accurate benchmark is only useful if it helps someone make a better decision</H>

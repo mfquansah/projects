@@ -83,3 +83,13 @@ def test_real_quota_refusal_is_a_provider_refusal_not_an_agent_failure():
     assert provider_refused(n) and not never_reached_model(n)
     # a turn that did real work and then failed is an agent failure, not a refusal
     assert not provider_refused(adapter().normalize(SYNTHETIC_EVENTS[:5] + [{"type": "turn.failed", "error": {"message": "Quota exceeded"}}]))
+
+def test_real_successful_run_parses_completely():
+    """Real codex-cli 0.180.0 output for BUG-01 (the agent's prose is in the fixture file, never in the normalized trace)."""
+    ev = _real("codex_real_success.jsonl"); n = adapter().normalize(ev)
+    assert n["unrecognized_events"] == 0 and n["assistant_turns"] == 2
+    assert [c["name"] for c in n["tool_calls"]] == ["command_execution"] * 3
+    assert [c["is_error"] for c in n["tool_calls"]] == [False, False, True]        # the third exited 128 (git outside a repo) after the tests passed
+    u = n["result"]["usage"]; assert (u["input_tokens"], u["cache_read_tokens"], u["cache_write_tokens"], u["output_tokens"]) == (40160, 29777, 10371, 306)
+    assert n["result"]["subtype"] == "success" and n["resolved_model"] is None      # events carry no model; the adapter reads Codex's own session file at run time
+    assert "I’ll read TASK.md" not in json.dumps(n)

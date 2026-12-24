@@ -171,3 +171,27 @@ def test_export_counts_planned_vs_not_run(tmp_path, fake_exe):
     (priv / "configs/TEST-c0.json").rename(priv / "configs/TEST-c0.json")
     d = ex.build_export(priv)
     assert d["counts"]["runs_planned"] == 4 and d["counts"]["runs_recorded"] == 1 and d["counts"]["by_status"].get("not_run") == 3
+
+def test_mixed_access_modes_per_harness():
+    from runner.approval import ApprovalRequired, check_can_run, record_spend
+    base = {**AP, "access_mode": "mixed", "harness_access_modes": {"claude_code": "subscription", "codex": "api_key"}, "max_runs": 4,
+            "cost_unobservable_harnesses": ["codex"]}
+    with pytest.raises(ApprovalRequired): Approval({k: v for k, v in base.items() if k != "max_runs"})
+    with pytest.raises(ApprovalRequired): Approval({**base, "harness_access_modes": {"codex": "free"}})
+    ap = Approval(base); assert ap.mode_for("claude_code") == "subscription" and ap.mode_for("codex") == "api_key"
+    pl = plan(tasks=("BUG-01",), configs=2, repeats=1); pl["configs"][1]["harness"] = "codex"; pl["configs"][0].pop("auth_mode"); pl["configs"][1].pop("auth_mode")
+    orch.validate_plan(pl, ap); assert [c["auth_mode"] for c in pl["configs"]] == ["subscription", "api_key"]
+    pl["configs"][0]["auth_mode"] = "api_key"
+    with pytest.raises(orch.PlanError, match="auth_mode"): orch.validate_plan(pl, ap)
+    pj = orch.projection(plan(tasks=("BUG-01",), configs=2, repeats=1) | {"configs": [{"config_id": "a", "harness": "claude_code"}, {"config_id": "b", "harness": "codex"}]}, ap)
+    assert pj["runs_by_access_mode"] == {"api_key": 1, "subscription": 1} and pj["unobservable_cost_runs"] == 1 and pj["within_budget"]
+
+def test_ledger_ignores_subscription_runs_for_the_api_budget(tmp_path):
+    from runner.approval import ApprovalRequired, check_can_run, record_spend
+    ap = Approval({**AP, "access_mode": "mixed", "harness_access_modes": {"claude_code": "subscription", "codex": "api_key"}, "max_runs": 9,
+                   "total_budget_usd": 1, "per_run_usd": 1, "cost_unobservable_harnesses": ["codex"]})
+    led = tmp_path / "l.jsonl"
+    record_spend(led, "c1", 0.9, harness="claude_code")      # a provider-reported estimate on a subscription run is not API spend
+    check_can_run(ap, led, harness="codex")
+    record_spend(led, "x1", 0.9, harness="codex")
+    with pytest.raises(ApprovalRequired): check_can_run(ap, led, harness="codex")

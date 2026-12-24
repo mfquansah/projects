@@ -66,3 +66,8 @@ def test_export_accepts_approved_and_blocks_unapproved(tmp_path):
     assert X.public_run(r, priv)["withheld_artifacts"] == 1
     r["artifacts"] = [R.approve_artifact(e, priv, "owner")]
     assert X.public_run(r, priv)["artifacts"][0]["publishable"] is True
+
+def test_sandbox_workspace_path_is_redacted():
+    from runner.redact import redact_text
+    out, f = redact_text("cd /var/lib/agentbench-sandbox/benchmark-v1-x-BUG-01-r0/ws && ls")
+    assert "agentbench-sandbox" not in out and f.get("sandbox_path") == 1

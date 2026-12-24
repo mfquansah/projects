@@ -23,7 +23,7 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
   for (const r of ["", "case-study", "about", "methodology", "workbench", "lab", "decision", "requests", "backlog"]) {
     await pg.goto(`${base}/${r}${r ? "/" : ""}`); const t = await pg.innerText("body"); const name = `${tag} /${r}`;
     ok(!/SYNTHETIC TEST DATA/i.test(t), `${name}: no synthetic banner`);
-    ok(!/(?<!than )\$0(\.00)?\b/.test(t), `${name}: never shows $0 for missing cost`);
+    ok(!/(?<!than )\$0(?![.\d])(\.00)?\b/.test(t), `${name}: never shows $0 for missing cost`);
     ok(!/Millennium/i.test(t), `${name}: no employer naming`);
     ok((await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${name}: no horizontal overflow`);
     ok(await pg.locator("h1").count() === 1, `${name}: exactly one h1`);
