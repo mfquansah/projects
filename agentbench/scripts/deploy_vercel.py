@@ -7,6 +7,13 @@ HDR = {"Authorization": f"Bearer {os.environ['VERCEL_TOKEN']}"} if os.environ.ge
 def call(url, data, headers):
     req = urllib.request.Request(url, data=data, method="POST", headers={**HDR, **headers})
     return urllib.request.urlopen(req)
+# Natural-language interpretation endpoint: OFF unless --with-interpret is passed (requires owner approval, NL_ENABLED=1 and AI_GATEWAY_API_KEY on the Vercel project).
+WEB = os.path.join(os.path.dirname(__file__), "..", "web")
+EXTRA = []
+if "--with-interpret" in sys.argv:
+    core = open(os.path.join(WEB, "server", "interpret-core.cjs")).read().replace("../shared/catalog.json", "./_catalog.json")
+    EXTRA = [("api/_core.cjs", core.encode()), ("api/_catalog.json", open(os.path.join(WEB, "shared", "catalog.json"), "rb").read()),
+             ("api/interpret.js", open(os.path.join(WEB, "server", "vercel-entry.cjs")).read().replace("./interpret-core.cjs", "./_core.cjs").encode())]
 files = []
 for d, _, fs in os.walk(OUT):
     for f in fs:
@@ -17,6 +24,12 @@ for d, _, fs in os.walk(OUT):
         except urllib.error.HTTPError as e:
             if e.code != 409: sys.exit(f"upload failed {p}: {e.code}")
         files.append({"file": os.path.relpath(p, OUT), "sha": h, "size": len(b)})
+for rel, b in EXTRA:
+    h = hashlib.sha1(b).hexdigest()
+    try: call("https://api.vercel.com/v2/files", b, {"Content-Type": "application/octet-stream", "x-vercel-digest": h}).read()
+    except urllib.error.HTTPError as e:
+        if e.code != 409: sys.exit(f"upload failed {rel}: {e.code}")
+    files.append({"file": rel, "sha": h, "size": len(b)})
 body = {"name": "agentbench", "files": files, "target": "production", "projectSettings": {"framework": None, "buildCommand": None, "installCommand": None, "outputDirectory": None}}
 r = json.load(call("https://api.vercel.com/v13/deployments", json.dumps(body).encode(), {"Content-Type": "application/json"}))
 print(r["id"], r["url"], r["readyState"], r.get("alias"))

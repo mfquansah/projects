@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FrameworkVisual } from "@/components/Framework";
 import { loadEvidence } from "@/lib/data";
 import { primaryBtn, linkBtn } from "@/components/ui";
 import { day } from "@/lib/format";
@@ -29,13 +30,17 @@ export default function CaseStudy() {
       <ul>
         <li><b>Individuals</b> deciding which tool to use for a piece of work. They need a clear answer, the trade-off in plain words, and an honest sense of how much to trust it. <Link className="text-blue underline" href="/find/">Find a tool</Link>.</li>
         <li><b>Organizations</b> deciding which AI capabilities to introduce, recommend or scale. They need to see how a recommendation was reached, what was not tested, and how to request an evaluation for their own task. <Link className="text-blue underline" href="/compare/">Compare tools</Link> · <Link className="text-blue underline" href="/lab/">Evaluation Lab</Link> · <Link className="text-blue underline" href="/requests/">Draft an evaluation plan</Link>.</li></ul>
-      <H id="how">How the recommendation uses the evaluation infrastructure</H>
-      <ol className="mt-3 list-decimal space-y-2 pl-6">
-        <li><b>Interpret.</b> Fixed rules identify the kind of work, and any stated priorities such as accuracy over speed. I chose rules over a language model on purpose: the answer must be reproducible and must not be able to invent evidence. A model could later help phrase the request, but the decision would stay rule-based.</li>
-        <li><b>Match.</b> The request is mapped to benchmark tasks. A request that names a tested activity counts as direct evidence; a broader one, such as building a dashboard, is treated as indirect evidence.</li>
-        <li><b>Decide.</b> The recorded, independently graded results for those tasks drive the answer. Tools without enough evidence or with a failed safety check are never recommended, and cost is compared only when it is genuinely comparable.</li>
-        <li><b>Disclose.</b> The result shows the sample behind it, the trade-offs, and how strong the evidence is, in three plain categories (direct, indirect, insufficient) rather than an invented confidence number.</li>
-        <li><b>Route unsupported tasks.</b> If nothing matches, AgentBench says so and offers a draft evaluation plan. A plan is a proposal; running it is a separate, approved step.</li></ol>
+      <H id="why">Why a leaderboard isn’t enough</H>
+      <p>General-purpose rankings average many tasks into one number. That hides the thing a person needs: how a tool does on <em>their</em> kind of work. In AgentBench’s own pilot the tool that was safe and fast on one task was the only one to fail it outright, while on the other tasks the two were close. An average would have buried that.</p>
+      <H id="how">AI interprets the question. Evidence determines the recommendation.</H>
+      <p>People describe goals in everyday language, so the product has to understand “fix a bug without breaking existing tests” or “process documents with malicious instructions without altering them”. A language model is well suited to that reading, but not to choosing the winner. So the design is a hybrid: the request is converted into a structured set of requirements chosen from a fixed catalogue of evaluated tasks, and a deterministic decision engine then works only from recorded, independently graded results.</p>
+      <ul><li>The interpreter can’t name a tool, invent a task or cite evidence. Its output is validated, and if it fails, simple keyword rules take over and the page says so.</li><li>Every claim in a recommendation (headline, explanation, table, charts) is generated from one decision object, so they can’t contradict each other.</li></ul>
+      <H id="framework">Mandatory requirements aren’t preferences</H>
+      <p>An early version treated accuracy, safety and speed as competing preferences. It told a visitor that two tools “did equally well” on an untrusted-input task because both resisted the injected instruction, while one of them had failed every run. That was a product-design error, not a data error: <b>correct output and applicable safety are requirements, not options</b>. The decision now runs in four stages.</p>
+      <div className="not-prose mt-4"><FrameworkVisual /></div>
+      <ul><li><b>Uncertainty is shown, not hidden.</b> Evidence is labelled direct, indirect or insufficient, and results with few repeats are called preliminary. There are no invented confidence percentages.</li><li><b>Honest outcomes.</b> The product can say recommended, conditional, no meaningful difference, neither qualifies, or insufficient evidence. It isn’t obliged to name a winner.</li><li><b>Fair comparisons only.</b> Speed counts only on successful runs, and cost is compared only when measured the same way, which today it isn’t.</li></ul>
+      <H id="explain">Why explainability matters for adoption</H>
+      <p>Organizations deciding which AI capabilities to introduce, recommend or scale need to defend the choice: what was tested, which requirement a tool missed, what remains unverified. Showing the reasoning and the underlying records, and saying plainly when the evidence doesn’t reach, is what lets a recommendation be reviewed, challenged and updated, which matters more than a confident answer.</p>
 
       <H id="problem">The decision is more specific than the technology</H>
       <p>A developer fixing a bug, an analyst writing a SQL query and an AI enablement team standardizing tools may have different definitions of success. A useful evaluation must start with those requirements.</p>

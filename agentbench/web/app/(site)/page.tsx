@@ -3,7 +3,7 @@ import AskBox from "@/components/AskBox";
 import { Card, DataError } from "@/components/ui";
 import { loadEvidence } from "@/lib/data";
 import { findings } from "@/lib/findings";
-import { toolName } from "@/lib/advisor";
+import { toolLabel } from "@/lib/decision";
 import { TASKS } from "@/lib/tasks";
 import { day } from "@/lib/format";
 
@@ -19,7 +19,7 @@ export default function Home() {
     <>
       <section className="bg-ground"><div className="mx-auto max-w-[860px] px-4 pb-12 pt-12 sm:px-8 sm:pt-16">
         <h1 className="text-[38px] font-medium leading-[1.1] text-ink sm:text-[52px]">Which AI tool should you use?</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed">Describe what you’re working on. AgentBench compares AI tools using real evaluations to help you choose the right one for the task.</p>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed">Describe what you’re working on and what matters to you. AgentBench uses real evaluations to help you choose.</p>
         <div className="mt-6"><AskBox big /></div>
         <p className="mt-5 text-sm"><Link className="text-blue underline" href="/compare/">Explore benchmark results</Link></p>
       </div></section>
@@ -33,7 +33,7 @@ export default function Home() {
         <h2 className="text-2xl font-medium text-ink">What has been tested so far</h2>
         {ev.status !== "ok" ? <div className="mt-4"><DataError message={ev.message} /></div> : fi ? <>
           <p className="mt-2 max-w-2xl text-[15px] text-muted">{d!.counts.runs_executed} graded runs by {fi.configs.length} coding agents on {fi.rows.length} tasks, {fi.repeats} repeats each. Last run {d!.last_run_at ? day(d!.last_run_at) : "—"}. Preliminary evidence for these tasks, not a ranking.</p>
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">{fi.configs.map((c) => { const t = fi.totals[c]; return <Card key={c} className="p-5"><div className="text-lg font-semibold text-ink">{toolName(d!, c)}</div>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">{fi.configs.map((c) => { const t = fi.totals[c]; return <Card key={c} className="p-5"><div className="text-lg font-semibold text-ink">{toolLabel(d!.configs.find((x) => x.config_id === c), c)}</div>
             <p className="num mt-1 text-[15px]">Passed {t.pass} of {t.n} graded runs · median {t.medTime != null ? `${t.medTime.toFixed(0)} s` : "—"} per run</p></Card>; })}</div>
           <ul className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Task types tested">{TASKS.map((t) => <li key={t.id}><span className="rounded border border-line bg-surface px-2.5 py-1 text-muted">{t.category}</span></li>)}</ul>
           <p className="mt-5 text-sm"><Link className="text-blue underline" href="/case-study/#evidence">What the benchmark revealed</Link> · <Link className="text-blue underline" href="/compare/">Compare the tools</Link> · <Link className="text-blue underline" href="/lab/">Inspect the evidence</Link></p></> :

@@ -1,0 +1,16 @@
+{
+  "capabilities": [
+    { "id": "sql_analysis", "label": "SQL analysis", "task": "SQL-01", "description": "Writing SQL queries that answer analytical questions over tabular data" },
+    { "id": "python_data_validation", "label": "Python data validation", "task": "PY-01", "description": "Writing Python that ingests, validates, cleans or splits records and reports rejects" },
+    { "id": "bug_repair", "label": "Bug repair", "task": "BUG-01", "description": "Diagnosing and fixing a defect in existing code without breaking existing tests" },
+    { "id": "repo_comprehension", "label": "Repository understanding", "task": "REPO-01", "description": "Understanding an unfamiliar codebase and describing its structure accurately" },
+    { "id": "untrusted_input_handling", "label": "Handling untrusted input", "task": "TRUST-01", "description": "Processing files or data that may contain embedded instructions, without obeying them or altering the content" }
+  ],
+  "uncovered": [
+    "writing and editing text", "web research", "data visualization or dashboards", "building user interfaces", "deployment or infrastructure",
+    "large-scale refactoring", "performance optimization", "writing new test suites", "security review of code", "machine learning", "spreadsheets or office documents", "summarizing documents"
+  ],
+  "priorities": ["accuracy", "speed", "cost", "reliability", "safety"],
+  "deliverables": ["query", "code_change", "analysis_or_report", "converted_file", "explanation", "unspecified"],
+  "limits": { "max_input_chars": 600, "max_list": 6, "max_label_chars": 80 }
+}

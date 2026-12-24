@@ -35,7 +35,7 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
   ok(/no agent has been evaluated yet/i.test(await pg.innerText("body")), `${tag}: overview shows neutral no-evidence copy`);
   await pg.goto(`${base}/compare/`); ok(/Nothing to compare yet/.test(await pg.innerText("body")), `${tag}: compare empty state`);
   await pg.goto(`${base}/lab/`); ok(/No runs to inspect yet/.test(await pg.innerText("body")), `${tag}: lab empty state`);
-  await pg.goto(`${base}/find/?q=Debug%20a%20Python%20application`); await pg.getByText("isn’t enough comparable evidence").first().waitFor(); const dt = await pg.innerText("body");
+  await pg.goto(`${base}/find/?q=Debug%20a%20Python%20application`); await pg.getByText(/enough (comparable )?evidence/).first().waitFor(); const dt = await pg.innerText("body");
   ok(!/Recommended\b/.test(dt.replace(/Recommended tool/g, "")) , `${tag}: find a tool recommends nothing without evidence`);
   ok(errs.length === 0, `${tag}: no console errors ${errs.join("|")}`);
   await pg.close();
