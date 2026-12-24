@@ -14,11 +14,11 @@ export function FrameworkVisual() {
         {i < 3 && <span aria-hidden className="absolute -right-3 top-1/2 hidden -translate-y-1/2 text-muted md:block">→</span>}</li>))}</ol>);
 }
 
-export function HowWeRecommend() {
+export function HowWeRecommend({ bare = false }: { bare?: boolean } = {}) {
   const C = CRITERIA;
   return (
-    <details className="rounded-md border border-line bg-surface"><summary className="cursor-pointer p-4 font-medium text-ink">How we make recommendations</summary>
-      <div className="space-y-4 border-t border-line p-4 text-[15px] leading-relaxed">
+    <details open={bare || undefined} className={bare ? "" : "rounded-md border border-line bg-surface"}>{!bare && <summary className="cursor-pointer p-4 font-medium text-ink">How we make recommendations</summary>}
+      <div className={`space-y-4 text-[15px] leading-relaxed ${bare ? "" : "border-t border-line p-4"}`}>
         <p><b>AI interprets the question. Evidence determines the recommendation.</b> Your words are turned into a structured request (which evaluated tasks, which priorities). The choice of tool is then made by fixed rules over recorded, independently graded results. No language model picks the winner or supplies a number.</p>
         <FrameworkVisual />
         <ul className="list-disc space-y-1 pl-5">

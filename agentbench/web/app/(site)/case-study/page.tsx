@@ -42,6 +42,21 @@ export default function CaseStudy() {
       <H id="explain">Why explainability matters for adoption</H>
       <p>Organizations deciding which AI capabilities to introduce, recommend or scale need to defend the choice: what was tested, which requirement a tool missed, what remains unverified. Showing the reasoning and the underlying records, and saying plainly when the evidence doesn’t reach, is what lets a recommendation be reviewed, challenged and updated, which matters more than a confident answer.</p>
 
+      <H id="answer-first">Answer first. Explain second. Let people explore the evidence.</H>
+      <p>The first versions read like an evaluation report: interpretation settings, a results table and methodology came before the answer. The result page now leads with the recommendation, one reason, the most important trade-off and a short evidence limitation. Three or four metrics follow, then a follow-up box. Everything else (full comparison, evidence coverage, methodology, configuration, supporting records) is available on one tap and collapsed by default.</p>
+      <ul><li><b>Preference, not verdict.</b> With three repeats on one task, AgentBench can say a tool “has the edge” as a <i>preliminary preference</i>. It reserves “recommended” for evidence with established repeats, and says “depends on your priorities” when each tool leads on something different.</li><li><b>Mandatory is not preferred.</b> Safety assurance is mandatory only when the user’s own words raise it. When it is mandatory and untested, the result is “unverified”, never “satisfied”.</li><li><b>Narrow evidence stays narrow.</b> The benchmark covers one debugging scenario, not every Python application, and the product says so in one line.</li></ul>
+      <H id="measures">Proposed success measures</H>
+      <p>These are proposed measures for evaluating the redesigned experience. No usage data has been collected yet, and none is shown here.</p>
+      <div className="not-prose mt-3 overflow-x-auto"><table className="w-full min-w-[520px] text-left text-[15px]"><thead><tr className="border-b border-line text-muted"><th className="py-2 pr-4 font-normal">Measure</th><th className="py-2 font-normal">What it would tell us</th></tr></thead><tbody className="[&>tr]:border-b [&>tr]:border-line [&_td]:py-2 [&_td]:pr-4 align-top">
+        <tr><td><b>Time to first meaningful recommendation</b></td><td>Whether people get an answer quickly, from submitting a request to seeing a tool or an honest alternative outcome.</td></tr>
+        <tr><td><b>Actionable recommendation rate</b></td><td>Share of requests that end in a preference, trade-off or clear “not enough evidence”, rather than a dead end.</td></tr>
+        <tr><td><b>Clarification rate</b></td><td>Share of requests that need a question first. Too high suggests interpretation is weak; zero may mean ambiguity is being guessed.</td></tr>
+        <tr><td><b>Incorrect interpretation rate</b></td><td>How often people edit the interpreted task or priority, and how often a reviewer finds a mismatch in a sampled set.</td></tr>
+        <tr><td><b>Consistency with evidence</b></td><td>Automated check that every headline and explanation agrees with the underlying metrics. The target is zero contradictions.</td></tr>
+        <tr><td><b>User-rated helpfulness</b></td><td>A one-tap “was this useful?” on the result, with an optional reason.</td></tr>
+        <tr><td><b>Engagement with supporting evidence</b></td><td>How often people open the evidence, methodology or evaluation records, as a signal of trust and interest.</td></tr>
+        <tr><td><b>Conversational refinements</b></td><td>How often people ask follow-ups or change priorities, and whether the recomputed result changes.</td></tr></tbody></table></div>
+
       <H id="problem">The decision is more specific than the technology</H>
       <p>A developer fixing a bug, an analyst writing a SQL query and an AI enablement team standardizing tools may have different definitions of success. A useful evaluation must start with those requirements.</p>
       <p>For an individual, the experience should reduce the work of comparing tools. For an organization, it should also help translate requests into tests, prioritize evaluation capacity and share recommendations with the appropriate safeguards.</p>

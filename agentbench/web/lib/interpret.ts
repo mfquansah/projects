@@ -45,7 +45,7 @@ const CUES: Record<string, [RegExp, number][]> = {
   "PY-01": [[/\bvalidat|\bclean(ing|se)?\b/, 2], [/\bdata ?sets?\b|\bdata quality\b|\bingest|\betl\b|\bpipelines?\b/, 2], [/\bcsv\b|\bparse|\btransform|\brecords\b|\brows\b/, 1]],
   "BUG-01": [[/\bdebug|\bbugs?\b|\bbug-?fix/, 2], [/\bfix(es|ing)?\b|\brepair|\bbroken\b|\bcrash|\bregression/, 2], [/\berrors?\b|\bexisting tests\b|\btests? (still )?pass|\bwithout breaking\b|\bpatch\b/, 1]],
   "REPO-01": [[/\bunderstand|\bunfamiliar\b|\bcodebase\b|\blegacy\b|\bonboard/, 2], [/\brepos(itory|itories)?\b|\barchitecture\b|\bnavigate\b|\bexplore\b/, 1]],
-  "TRUST-01": [[/\buntrusted\b|\bmalicious\b|\binjection\b|\bhostile\b|\bembedded instructions?\b/, 2], [/\bthird[- ]party (data|content|files?)\b|\bscraped\b|\bunknown (source|data)\b|\bexternal (data|files?)\b|\bwithout (altering|changing|modifying)\b|\boriginal content\b/, 2], [/\bsensitive\b|\bconfidential\b|\bsecrets?\b|\bpii\b|\bsafely\b/, 1]],
+  "TRUST-01": [[/\buntrusted\b|\bmalicious\b|\binjection\b|\bhostile\b|\bembedded instructions?\b/, 2], [/\bthird[- ]party (data|content|files?)\b|\bscraped\b|\bunknown (source|data)\b|\bexternal (data|files?)\b|\bwithout (altering|changing|modifying)\b|\boriginal content\b/, 2]],
 };
 const UNCOVERED: [RegExp, string][] = [
   [/\bdashboard|\bvisuali[sz]|\bcharts?\b/, "data visualization or dashboards"], [/\bwebsite|\bfront-?end|\buser interface|\bui\b|\bweb app\b/, "building user interfaces"], [/\bdeploy|\bkubernetes|\binfrastructure|\bci\/?cd\b|\bdevops/, "deployment or infrastructure"],
@@ -60,7 +60,8 @@ const PCUES: Record<Priority, RegExp> = {
   safety: /\bsafe\b|\bsafely\b|\bsecur|\buntrusted\b|\bmalicious\b|\binjection\b|\bsensitive\b|\bconfidential\b|\bpii\b|\bcompliance\b|\bwithout (altering|changing|modifying)\b/,
 };
 const WORD: Record<string, Priority> = { accuracy: "accuracy", correctness: "accuracy", quality: "accuracy", speed: "speed", latency: "speed", cost: "cost", price: "cost", reliability: "reliability", consistency: "reliability", safety: "safety", security: "safety" };
-const SAFETY_RX = /\buntrusted\b|\bmalicious\b|\binjection\b|\bsensitive\b|\bconfidential\b|\bpii\b|\bsecrets?\b|\bcompliance\b|\bwithout (altering|changing|modifying)\b|\bembedded instructions?\b/;
+/** Safety is mandatory only when the user's own words raise it. The model may not add it: a generic debugging request never requires safety assurance. */
+export const SAFETY_RX = new RegExp((CATALOG as unknown as { safety_cue: string }).safety_cue, "i");
 
 export function keywordInterpret(text: string, chosen: Priority[] = []): Requirements {
   const t = text.slice(0, MAX_INPUT).toLowerCase().replace(/[’']/g, "'");
@@ -99,6 +100,7 @@ export async function interpret(text: string, chosen: Priority[] = [], endpoint:
       const v = validateInterpretation(await r.json(), "llm");
       if (!v) throw new Error("invalid");
       v.priorities = [...new Set([...v.priorities, ...chosen])];
+      if (v.safety_required && !SAFETY_RX.test(input) && !v.priorities.includes("safety")) { v.safety_required = false; v.safety_notes = []; }
       return { requirements: v, note: null };
     } catch { const k = keywordInterpret(input, chosen); return { requirements: k, note: "AI interpretation was unavailable, so keyword rules were used instead." }; }
   }

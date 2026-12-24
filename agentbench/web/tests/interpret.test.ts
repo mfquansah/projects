@@ -85,4 +85,15 @@ describe("endpoint core: controls", () => {
     const seen: unknown[] = []; const orig = console.log; console.log = (...a: unknown[]) => seen.push(a); const e = console.error; console.error = (...a: unknown[]) => seen.push(a);
     await call({ body: JSON.stringify({ text: "SECRET-PROMPT-TEXT" }) }); console.log = orig; console.error = e; expect(JSON.stringify(seen)).not.toMatch(/SECRET-PROMPT/);
   });
+
+  it("safety is mandatory only when the user's own words raise it (generic coding never requires it), on server, client and keyword paths", async () => {
+    const lying = { ...good, safety_required: true, safety_notes: ["assumed"] };
+    const gen = await call({ body: JSON.stringify({ text: "Debug a Python application" }) }, { callModel: async () => lying }); expect(gen.body.safety_required).toBe(false); expect(gen.body.safety_notes).toEqual([]);
+    const sens = await call({ body: JSON.stringify({ text: "Debug code that handles sensitive customer data" }) }, { callModel: async () => lying }); expect(sens.body.safety_required).toBe(true);
+    for (const t of ["Debug a Python application", "Analyze customer behavior using SQL", "Understand an unfamiliar codebase", "Validate and clean a dataset", "Fix a failing test"]) expect(keywordInterpret(t).safety_required).toBe(false);
+    expect(keywordInterpret("Process untrusted input safely").safety_required).toBe(true);
+    const fetcher = (async () => ({ ok: true, json: async () => ({ ...lying, primary_capabilities: ["bug_repair"] }) })) as unknown as typeof fetch;
+    expect((await interpret("Debug a Python application", [], "/api/interpret", fetcher)).requirements.safety_required).toBe(false);
+    expect((await interpret("Debug a Python application and keep my private data safe", [], "/api/interpret", fetcher)).requirements.safety_required).toBe(true);
+  });
 });

@@ -12,7 +12,7 @@ const WHAT: Clarify = { question: "What kind of work is this mostly?", options: 
   { label: "Fixing a bug", text: "Debug and fix a bug in a Python application without breaking existing tests" }, { label: "Writing SQL or analysis", text: "Write SQL queries to analyze customer behavior" }, { label: "Understanding a codebase", text: "Understand an unfamiliar codebase" },
   { label: "Cleaning or validating data", text: "Validate and clean a dataset in Python" }, { label: "Handling untrusted data", text: "Work with potentially untrusted data" }] };
 
-const sig = (d: Decision) => `${d.outcome}:${d.variant ?? ""}:${d.recommended ?? ""}`;
+const sig = (d: Decision) => `${d.outcome}:${d.recommended ?? ""}`;
 export function resolve(data: EvidenceExport, req: Requirements, text: string, override?: Priority[]): Resolved {
   const merged: Requirements = override ? { ...req, priorities: override } : req;
   const noTask = !merged.primary_tasks.length && !merged.secondary_tasks.length;
