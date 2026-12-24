@@ -1,0 +1,2 @@
+{"plan_id": "stage1-codex-smoke", "suite_version": "0.1.0-draft", "seed": 1, "repeats": 1, "tasks": ["BUG-01"], "sandbox": "unix_user",
+ "configs": [{"config_id": "codex-default", "harness": "codex", "auth_mode": "api_key", "codex_sandbox": "workspace-write"}]}

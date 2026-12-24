@@ -1,0 +1,17 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "AgentBench agent configuration (harness + model + settings, not a bare model)",
+ "type": "object",
+ "required": ["config_id","harness","cli_version","requested_model","resolved_model","permissions","auth_mode"],
+ "additionalProperties": false,
+ "properties": {
+  "config_id": {"type": "string"}, "harness": {"enum": ["claude_code","codex"]},
+  "cli_version": {"type": "string"}, "requested_model": {"type": ["string","null"]},
+  "resolved_model": {"type": ["string","null"], "description": "As reported by the harness; null if unknown."},
+  "tools": {"type": ["array","null"], "items": {"type": "string"}},
+  "permissions": {"type": "string"}, "effort": {"type": ["string","null"]},
+  "max_turns": {"type": ["integer","null"]},
+  "auth_mode": {"enum": ["api_key","subscription","unknown"], "description": "Mode only, never credentials."},
+  "runtime": {"type": ["string","null"]}
+ }
+}

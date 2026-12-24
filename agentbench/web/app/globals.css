@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+@theme {
+  --color-ground: #f6f3ec; --color-surface: #fbfaf6; --color-sunken: #efeadd; --color-line: #ded8ca;
+  --color-ink: #13233f; --color-text: #2a2e36; --color-muted: #5f6672;
+  --color-blue: #2c5b8a; --color-teal: #17766e; --color-slate: #5f6672;
+  --color-amber: #7a4e00; --color-amber-bg: #f6e7c1; --color-red: #a3261e; --color-red-bg: #f7ddd9; --color-green: #1e6b3a; --color-green-bg: #dcebdd;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+html { background: var(--color-ground); }
+body { font-family: var(--font-sans); color: var(--color-text); background: var(--color-ground); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+.label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted); }
+.num { font-variant-numeric: tabular-nums; }
+.scroll-x { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

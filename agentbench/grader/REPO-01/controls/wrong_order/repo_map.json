@@ -1,0 +1,74 @@
+{
+ "entrypoint": {
+  "file": "service/app.py",
+  "symbol": "handle_request"
+ },
+ "modules": [
+  {
+   "file": "service/app.py",
+   "role": "Entry point",
+   "symbols": [
+    "handle_request"
+   ]
+  },
+  {
+   "file": "service/router.py",
+   "role": "Parses query string",
+   "symbols": [
+    "parse_request"
+   ]
+  },
+  {
+   "file": "service/queries.py",
+   "role": "Computes metrics from CSV",
+   "symbols": [
+    "_load_rows",
+    "_in_window",
+    "run_metric"
+   ]
+  },
+  {
+   "file": "service/formatters.py",
+   "role": "JSON output",
+   "symbols": [
+    "_round_money",
+    "to_json"
+   ]
+  },
+  {
+   "file": "service/config.py",
+   "role": "Constants",
+   "symbols": [
+    "ALLOWED_METRICS",
+    "DEFAULT_WINDOW_DAYS",
+    "DATA_FILE"
+   ]
+  },
+  {
+   "file": "service/legacy.py",
+   "role": "Unused old handler",
+   "symbols": [
+    "handle_request_v1"
+   ]
+  }
+ ],
+ "request_flow": [
+  {
+   "file": "service/formatters.py",
+   "symbol": "to_json"
+  },
+  {
+   "file": "service/queries.py",
+   "symbol": "run_metric"
+  },
+  {
+   "file": "service/router.py",
+   "symbol": "parse_request"
+  },
+  {
+   "file": "service/app.py",
+   "symbol": "handle_request"
+  }
+ ],
+ "explanation": "handle_request parses the query, runs the metric over the CSV, and formats JSON."
+}

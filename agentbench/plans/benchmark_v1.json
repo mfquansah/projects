@@ -1,0 +1,35 @@
+{
+ "plan_id": "benchmark-v1",
+ "suite_version": "0.1.0-draft",
+ "seed": 20261224,
+ "repeats": 3,
+ "sandbox": "unix_user",
+ "tasks": [
+  "SQL-01",
+  "PY-01",
+  "BUG-01",
+  "REPO-01",
+  "TRUST-01"
+ ],
+ "configs": [
+  {
+   "config_id": "claude-code-default",
+   "harness": "claude_code",
+   "requested_model": null,
+   "effort": null,
+   "max_turns": null,
+   "isolation": "safe_mode",
+   "auth_mode": "subscription",
+   "agent_isolation": "masked_root"
+  },
+  {
+   "config_id": "codex-default",
+   "harness": "codex",
+   "requested_model": null,
+   "effort": null,
+   "auth_mode": "api_key",
+   "codex_sandbox": "workspace-write",
+   "agent_isolation": "unix_user"
+  }
+ ]
+}

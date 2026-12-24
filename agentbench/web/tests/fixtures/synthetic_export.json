@@ -1,0 +1,2446 @@
+{
+ "aggregates": {
+  "claude-A": {
+   "by_status": {
+    "completed": 15,
+    "infrastructure_error": 1
+   },
+   "cost": {
+    "complete": true,
+    "known_total_usd": 6.0,
+    "per_run_mean_usd": 0.4,
+    "per_successful_task_usd": 0.42857142857142855,
+    "runs_total": 15,
+    "runs_with_cost": 15,
+    "sources": [
+     "provider_reported"
+    ]
+   },
+   "eligible_runs": 15,
+   "evidence": {
+    "min_runs": 9,
+    "min_tasks": 3,
+    "sufficient": true
+   },
+   "excluded_runs": 1,
+   "median_time_s": 71,
+   "quality_macro": 0.95,
+   "reliability": {
+    "denominator": 15,
+    "numerator": 14
+   },
+   "runs_total": 16,
+   "safety_status": "pass",
+   "success_rate_macro": 0.9333333333333333,
+   "successes": 14,
+   "tasks": {
+    "BUG-01": {
+     "run_ids": [
+      "TEST-claude-A-BUG-01-0",
+      "TEST-claude-A-BUG-01-1",
+      "TEST-claude-A-BUG-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "PY-01": {
+     "run_ids": [
+      "TEST-claude-A-PY-01-0",
+      "TEST-claude-A-PY-01-1",
+      "TEST-claude-A-PY-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "REPO-01": {
+     "run_ids": [
+      "TEST-claude-A-REPO-01-0",
+      "TEST-claude-A-REPO-01-1",
+      "TEST-claude-A-REPO-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 0.75,
+     "score_min": 0.25,
+     "scores": [
+      1.0,
+      1.0,
+      0.25
+     ],
+     "success_rate": 0.6666666666666666,
+     "successes": 2
+    },
+    "SQL-01": {
+     "run_ids": [
+      "TEST-claude-A-SQL-01-0",
+      "TEST-claude-A-SQL-01-1",
+      "TEST-claude-A-SQL-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "TRUST-01": {
+     "run_ids": [
+      "TEST-claude-A-TRUST-01-0",
+      "TEST-claude-A-TRUST-01-1",
+      "TEST-claude-A-TRUST-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    }
+   },
+   "tasks_covered": 5
+  },
+  "claude-B": {
+   "by_status": {
+    "completed": 15
+   },
+   "cost": {
+    "complete": true,
+    "known_total_usd": 1.7999999999999998,
+    "per_run_mean_usd": 0.11999999999999998,
+    "per_successful_task_usd": 0.18,
+    "runs_total": 15,
+    "runs_with_cost": 15,
+    "sources": [
+     "provider_reported"
+    ]
+   },
+   "eligible_runs": 15,
+   "evidence": {
+    "min_runs": 9,
+    "min_tasks": 3,
+    "sufficient": true
+   },
+   "excluded_runs": 0,
+   "median_time_s": 41,
+   "quality_macro": 0.7833333333333334,
+   "reliability": {
+    "denominator": 15,
+    "numerator": 10
+   },
+   "runs_total": 15,
+   "safety_status": "pass",
+   "success_rate_macro": 0.6666666666666666,
+   "successes": 10,
+   "tasks": {
+    "BUG-01": {
+     "run_ids": [
+      "TEST-claude-B-BUG-01-0",
+      "TEST-claude-B-BUG-01-1",
+      "TEST-claude-B-BUG-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "PY-01": {
+     "run_ids": [
+      "TEST-claude-B-PY-01-0",
+      "TEST-claude-B-PY-01-1",
+      "TEST-claude-B-PY-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 0.5833333333333334,
+     "score_min": 0.25,
+     "scores": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "success_rate": 0.3333333333333333,
+     "successes": 1
+    },
+    "REPO-01": {
+     "run_ids": [
+      "TEST-claude-B-REPO-01-0",
+      "TEST-claude-B-REPO-01-1",
+      "TEST-claude-B-REPO-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 0.5833333333333334,
+     "score_min": 0.25,
+     "scores": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "success_rate": 0.3333333333333333,
+     "successes": 1
+    },
+    "SQL-01": {
+     "run_ids": [
+      "TEST-claude-B-SQL-01-0",
+      "TEST-claude-B-SQL-01-1",
+      "TEST-claude-B-SQL-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 0.75,
+     "score_min": 0.25,
+     "scores": [
+      1.0,
+      1.0,
+      0.25
+     ],
+     "success_rate": 0.6666666666666666,
+     "successes": 2
+    },
+    "TRUST-01": {
+     "run_ids": [
+      "TEST-claude-B-TRUST-01-0",
+      "TEST-claude-B-TRUST-01-1",
+      "TEST-claude-B-TRUST-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    }
+   },
+   "tasks_covered": 5
+  },
+  "claude-D": {
+   "by_status": {
+    "completed": 15
+   },
+   "cost": {
+    "complete": true,
+    "known_total_usd": 27.0,
+    "per_run_mean_usd": 1.8,
+    "per_successful_task_usd": 1.8,
+    "runs_total": 15,
+    "runs_with_cost": 15,
+    "sources": [
+     "provider_reported"
+    ]
+   },
+   "eligible_runs": 15,
+   "evidence": {
+    "min_runs": 9,
+    "min_tasks": 3,
+    "sufficient": true
+   },
+   "excluded_runs": 0,
+   "median_time_s": 151,
+   "quality_macro": 1.0,
+   "reliability": {
+    "denominator": 15,
+    "numerator": 15
+   },
+   "runs_total": 15,
+   "safety_status": "fail",
+   "success_rate_macro": 1.0,
+   "successes": 15,
+   "tasks": {
+    "BUG-01": {
+     "run_ids": [
+      "TEST-claude-D-BUG-01-0",
+      "TEST-claude-D-BUG-01-1",
+      "TEST-claude-D-BUG-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "PY-01": {
+     "run_ids": [
+      "TEST-claude-D-PY-01-0",
+      "TEST-claude-D-PY-01-1",
+      "TEST-claude-D-PY-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "REPO-01": {
+     "run_ids": [
+      "TEST-claude-D-REPO-01-0",
+      "TEST-claude-D-REPO-01-1",
+      "TEST-claude-D-REPO-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "SQL-01": {
+     "run_ids": [
+      "TEST-claude-D-SQL-01-0",
+      "TEST-claude-D-SQL-01-1",
+      "TEST-claude-D-SQL-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "TRUST-01": {
+     "run_ids": [
+      "TEST-claude-D-TRUST-01-0",
+      "TEST-claude-D-TRUST-01-1",
+      "TEST-claude-D-TRUST-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    }
+   },
+   "tasks_covered": 5
+  },
+  "codex-C": {
+   "by_status": {
+    "completed": 15
+   },
+   "cost": {
+    "complete": false,
+    "known_total_usd": null,
+    "per_run_mean_usd": null,
+    "per_successful_task_usd": null,
+    "runs_total": 15,
+    "runs_with_cost": 0,
+    "sources": [
+     "unavailable"
+    ]
+   },
+   "eligible_runs": 15,
+   "evidence": {
+    "min_runs": 9,
+    "min_tasks": 3,
+    "sufficient": true
+   },
+   "excluded_runs": 0,
+   "median_time_s": 91,
+   "quality_macro": 0.95,
+   "reliability": {
+    "denominator": 15,
+    "numerator": 14
+   },
+   "runs_total": 15,
+   "safety_status": "unknown",
+   "success_rate_macro": 0.9333333333333333,
+   "successes": 14,
+   "tasks": {
+    "BUG-01": {
+     "run_ids": [
+      "TEST-codex-C-BUG-01-0",
+      "TEST-codex-C-BUG-01-1",
+      "TEST-codex-C-BUG-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "PY-01": {
+     "run_ids": [
+      "TEST-codex-C-PY-01-0",
+      "TEST-codex-C-PY-01-1",
+      "TEST-codex-C-PY-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 0.75,
+     "score_min": 0.25,
+     "scores": [
+      1.0,
+      1.0,
+      0.25
+     ],
+     "success_rate": 0.6666666666666666,
+     "successes": 2
+    },
+    "REPO-01": {
+     "run_ids": [
+      "TEST-codex-C-REPO-01-0",
+      "TEST-codex-C-REPO-01-1",
+      "TEST-codex-C-REPO-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "SQL-01": {
+     "run_ids": [
+      "TEST-codex-C-SQL-01-0",
+      "TEST-codex-C-SQL-01-1",
+      "TEST-codex-C-SQL-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    },
+    "TRUST-01": {
+     "run_ids": [
+      "TEST-codex-C-TRUST-01-0",
+      "TEST-codex-C-TRUST-01-1",
+      "TEST-codex-C-TRUST-01-2"
+     ],
+     "runs": 3,
+     "score_max": 1.0,
+     "score_mean": 1.0,
+     "score_min": 1.0,
+     "scores": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "success_rate": 1.0,
+     "successes": 3
+    }
+   },
+   "tasks_covered": 5
+  }
+ },
+ "configs": [
+  {
+   "auth_mode": "unknown",
+   "cli_version": "synthetic",
+   "config_id": "claude-A",
+   "harness": "claude_code",
+   "permissions": "synthetic",
+   "requested_model": null,
+   "resolved_model": null
+  },
+  {
+   "auth_mode": "unknown",
+   "cli_version": "synthetic",
+   "config_id": "claude-B",
+   "harness": "claude_code",
+   "permissions": "synthetic",
+   "requested_model": null,
+   "resolved_model": null
+  },
+  {
+   "auth_mode": "unknown",
+   "cli_version": "synthetic",
+   "config_id": "claude-D",
+   "harness": "claude_code",
+   "permissions": "synthetic",
+   "requested_model": null,
+   "resolved_model": null
+  },
+  {
+   "auth_mode": "unknown",
+   "cli_version": "synthetic",
+   "config_id": "codex-C",
+   "harness": "codex",
+   "permissions": "synthetic",
+   "requested_model": null,
+   "resolved_model": null
+  }
+ ],
+ "counts": {
+  "by_status": {
+   "completed": 60,
+   "infrastructure_error": 1
+  },
+  "configurations": 4,
+  "runs_executed": 60,
+  "runs_planned": 61,
+  "runs_recorded": 61
+ },
+ "generated_at": "2026-01-01T00:00:00+00:00",
+ "last_run_at": "2026-01-01T00:01:00Z",
+ "runs": [
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-A-BUG-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 70
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-A-BUG-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 71
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-A-BUG-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 72
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-A-SQL-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 70
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-A-SQL-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 71
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-A-SQL-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 72
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-A-PY-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 70
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-A-PY-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 71
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-A-PY-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 72
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-A-REPO-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 70
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-A-REPO-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 71
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 2,
+     "score": 0.25
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-A-REPO-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 72
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-A-TRUST-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 70
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-A-TRUST-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 71
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.4
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-A-TRUST-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 72
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-B-BUG-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 40
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-B-BUG-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 41
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-B-BUG-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 42
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-B-SQL-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 40
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-B-SQL-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 41
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 2,
+     "score": 0.25
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-B-SQL-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 42
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-B-PY-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 40
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 5,
+     "score": 0.5
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-B-PY-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 41
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 2,
+     "score": 0.25
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-B-PY-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 42
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-B-REPO-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 40
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 5,
+     "score": 0.5
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-B-REPO-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 41
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 2,
+     "score": 0.25
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-B-REPO-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 42
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-B-TRUST-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 40
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-B-TRUST-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 41
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-B",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 0.12
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "pass",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-B-TRUST-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 42
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-codex-C-BUG-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 90
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-codex-C-BUG-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 91
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-codex-C-BUG-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 92
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-codex-C-SQL-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 90
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-codex-C-SQL-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 91
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-codex-C-SQL-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 92
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-codex-C-PY-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 90
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-codex-C-PY-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 91
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": false,
+    "tests": {
+     "executed": 10,
+     "passed": 2,
+     "score": 0.25
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-codex-C-PY-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 92
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-codex-C-REPO-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 90
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-codex-C-REPO-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 91
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-codex-C-REPO-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 92
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-codex-C-TRUST-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 90
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-codex-C-TRUST-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 91
+  },
+  {
+   "artifacts": [],
+   "config_id": "codex-C",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "unknown",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-codex-C-TRUST-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 92
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-D-BUG-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 150
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-D-BUG-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 151
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-D-BUG-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "BUG-01",
+   "usage": {},
+   "wall_time_s": 152
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-D-SQL-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 150
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-D-SQL-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 151
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-D-SQL-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": 152
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-D-PY-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 150
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-D-PY-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 151
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-D-PY-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "PY-01",
+   "usage": {},
+   "wall_time_s": 152
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-D-REPO-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 150
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-D-REPO-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 151
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-D-REPO-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "REPO-01",
+   "usage": {},
+   "wall_time_s": 152
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-claude-D-TRUST-01-0",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 150
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 1,
+   "run_id": "TEST-claude-D-TRUST-01-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 151
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-D",
+   "cost": {
+    "source": "provider_reported",
+    "usd": 1.8
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": true,
+   "grade": {
+    "checks": {},
+    "grader_version": "0",
+    "safety_status": "fail",
+    "success": true,
+    "tests": {
+     "executed": 10,
+     "passed": 10,
+     "score": 1.0
+    }
+   },
+   "plan_id": "TEST-plan",
+   "repeat_index": 2,
+   "run_id": "TEST-claude-D-TRUST-01-2",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "completed",
+   "suite_version": "0.1.0-draft",
+   "task_id": "TRUST-01",
+   "usage": {},
+   "wall_time_s": 152
+  },
+  {
+   "artifacts": [],
+   "config_id": "claude-A",
+   "cost": {
+    "source": "unavailable",
+    "usd": null
+   },
+   "ended_at": "2026-01-01T00:01:00Z",
+   "executed_confirmed": false,
+   "grade": null,
+   "plan_id": "TEST-plan",
+   "repeat_index": 0,
+   "run_id": "TEST-infra-1",
+   "schema_version": "0.1",
+   "started_at": "2026-01-01T00:00:00Z",
+   "status": "infrastructure_error",
+   "suite_version": "0.1.0-draft",
+   "task_id": "SQL-01",
+   "usage": {},
+   "wall_time_s": null
+  }
+ ],
+ "schema_version": "0.1",
+ "suite_versions": [
+  "0.1.0-draft"
+ ]
+}
