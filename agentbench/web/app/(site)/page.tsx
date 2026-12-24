@@ -40,6 +40,12 @@ export default function Home() {
           <p className="mt-2 max-w-2xl text-[15px] text-muted">No agent has been evaluated yet, so there is nothing to recommend from. Plans can still be drafted.</p>}
       </div></section>
 
+      <section className="border-t border-line bg-ground"><div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-8">
+        <div className="label">Built to scale</div>
+        <h2 className="mt-1 text-2xl font-medium text-ink">Two tools today. The same method for any number.</h2>
+        <p className="mt-2 max-w-3xl text-[16px] leading-relaxed">AgentBench compares Claude Code and Codex today. The method is not tied to them: the same four checks and the same hidden-test grading extend to more tools, more tasks and different settings, such as a team’s own codebase or an organization’s requirements.</p>
+      </div></section>
+
       <section className="border-t border-line bg-surface"><div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-8">
         <p className="max-w-3xl text-[16px] leading-relaxed">Coding is the first domain, because its results can be tested independently. The goal is evidence-based AI adoption: for individuals choosing a tool, and for organizations deciding what to introduce and scale. <Link className="text-blue underline" href="/case-study/">Read the product case study</Link>.</p>
       </div></section>
