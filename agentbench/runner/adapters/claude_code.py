@@ -72,7 +72,7 @@ class ClaudeCodeAdapter(HarnessAdapter):
             if config.get("auth_mode") != "api_key": raise AdapterUnavailable("sandboxed runs require auth_mode=api_key: subscription/host-managed auth cannot be given to an unprivileged agent safely")
             src = config.get("api_key_env", "ANTHROPIC_API_KEY")
             if not os.environ.get(src): raise AdapterUnavailable(f"auth_mode=api_key but {src} is not set (or empty) in this environment")
-            env.update(ANTHROPIC_API_KEY=os.environ[src], HOME=str(sandbox["home"]), TMPDIR=str(sandbox["tmp"]))
+            env.update(ANTHROPIC_API_KEY=os.environ[src], HOME=str(sandbox["home"]), TMPDIR=str(sandbox["tmp"]), **sbx.network_env())
             for k in config.get("pass_env", []):
                 if k in os.environ: env[k] = os.environ[k]
             return env

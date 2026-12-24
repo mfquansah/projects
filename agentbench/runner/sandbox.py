@@ -90,6 +90,24 @@ def clean_env(extra=None, home=None, tmp=None):
     if tmp: env["TMPDIR"] = str(tmp)
     env.update(extra or {}); return env
 
+PROXY_VARS = ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"]
+CA_VARS = ["SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "NODE_EXTRA_CA_CERTS", "CODEX_CA_CERTIFICATE"]
+
+def network_env(base="/var/lib/agentbench-sandbox"):
+    """How the unprivileged agent reaches the model: through the environment's egress proxy (which enforces the host
+    allowlist and injects any saved credential) and with its CA bundle copied somewhere the agent can read. Without these
+    the agent has no route at all, which is what makes the egress restriction real. Proxy URLs here carry no credentials
+    (asserted); the CA bundle holds public certificates only."""
+    env = {k: os.environ[k] for k in PROXY_VARS if os.environ.get(k)}
+    for k, v in env.items():
+        if k.lower() != "no_proxy" and "@" in v: raise SandboxError(f"{k} embeds credentials; refusing to hand them to the agent")
+    src = os.environ.get("SSL_CERT_FILE") or os.environ.get("CURL_CA_BUNDLE")
+    if src and Path(src).is_file():
+        dst = Path(base) / "ca-bundle.crt"; Path(base).mkdir(parents=True, exist_ok=True); os.chmod(base, 0o711)
+        shutil.copyfile(src, dst); os.chmod(dst, 0o644)
+        env.update({k: str(dst) for k in CA_VARS})
+    return env
+
 def verify(base="/var/lib/agentbench-sandbox", root=ROOT, probe_url="https://example.com"):
     """Actively attempt to break the sandbox. Returns {checks: [{name, held, detail}], all_held}. Never prints secrets."""
     if not available(): raise SandboxError("sandbox needs root with setpriv, prlimit and unshare")

@@ -35,6 +35,14 @@ def load_price_table(path):
     if not t.get("as_of") or not t.get("models"): raise AdapterUnavailable("price table needs as_of and models")
     return t
 
+NETWORK_ERROR_MARKERS = ("Reconnecting", "Connection failed", "Name does not resolve", "error sending request", "failed to lookup address")
+
+def never_reached_model(norm):
+    """True when the CLI produced no model output at all and every error is a connectivity error. Such a run says nothing
+    about the agent and must be recorded as an infrastructure error, never as an agent timeout or failure."""
+    return (not norm["tool_calls"] and norm["assistant_turns"] == 0 and (norm["result"] is None or not norm["result"]["has_usage"])
+            and bool(norm["errors"]) and all(any(m in e for m in NETWORK_ERROR_MARKERS) for e in norm["errors"]))
+
 class CodexAdapter(HarnessAdapter):
     harness = "codex"
 
@@ -68,6 +76,7 @@ class CodexAdapter(HarnessAdapter):
         codex_home = Path(home) / ".codex"; codex_home.mkdir(parents=True, exist_ok=True)
         env.update(HOME=str(home), CODEX_HOME=str(codex_home), CODEX_API_KEY=os.environ.get("CODEX_API_KEY") or "proxy-injected")
         if tmp: env["TMPDIR"] = str(tmp)
+        if tmp: env.update(sbx.network_env())      # sandboxed runs only: route through the egress proxy, readable CA bundle
         return env
 
     def normalize(self, events):
@@ -158,7 +167,10 @@ class CodexAdapter(HarnessAdapter):
 
     def _record(self, config, task, pr, norm, started, ended, raw, err, run_dir):
         res = norm["result"]; confirmed = norm["init_seen"] or res is not None; error = None
-        if pr.timed_out: status, term = "timeout", "wall_clock_timeout"
+        if never_reached_model(norm):
+            status, term = "infrastructure_error", "network_unreachable"
+            error = "the CLI could not reach the model API (connectivity errors only, no model output); not an agent outcome"
+        elif pr.timed_out: status, term = "timeout", "wall_clock_timeout"
         elif res is None:
             status, term = "infrastructure_error", None
             error = "no terminal turn event (launch/auth/CLI failure)" if not confirmed else "harness ended without a terminal event"

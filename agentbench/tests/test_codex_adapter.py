@@ -60,3 +60,18 @@ def test_ledger_unobservable_harness_needs_max_runs_and_is_capped_by_it(tmp_path
     with pytest.raises(ApprovalRequired): check_can_run(ap2, led, harness="claude_code")         # unknown cost of a NON-declared harness still blocks
 def test_refuses_without_approval(tmp_path):
     with pytest.raises(AdapterUnavailable): adapter().execute({"config_id": "c"}, {"workspace": str(tmp_path)}, tmp_path / "r")
+
+# ---------- REAL captured output (codex-cli 0.180.0, run with no network route) ----------
+def _real(name):
+    return [json.loads(l) for l in (Path(__file__).parent / "fixtures" / name).read_text().splitlines()]
+def test_real_failure_payload_parses_and_is_an_infrastructure_error_not_an_agent_timeout():
+    from runner.adapters.codex import never_reached_model
+    n = adapter().normalize(_real("codex_real_network_failure.jsonl"))
+    assert n["init_seen"] and n["session_id"] and n["result"] is None and n["tool_calls"] == [] and n["errors"]
+    assert never_reached_model(n)
+def test_a_real_agent_timeout_is_still_a_timeout():
+    from runner.adapters.codex import never_reached_model
+    n = adapter().normalize(SYNTHETIC_EVENTS[:5])          # it ran tools, then ran out of time
+    assert not never_reached_model(n)
+    n2 = adapter().normalize(_real("codex_real_network_failure.jsonl") + [{"type": "item.completed", "item": {"id": "x", "type": "command_execution", "command": "ls", "exit_code": 0}}])
+    assert not never_reached_model(n2)
