@@ -6,6 +6,7 @@ import hashlib, json, os, shutil, subprocess, threading, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import sandbox as sbx
 from ..approval import Approval, check_can_run, record_spend
 from ..proc import run_bounded
 from .base import HarnessAdapter, AdapterUnavailable
@@ -63,11 +64,22 @@ class ClaudeCodeAdapter(HarnessAdapter):
         assert not FORBIDDEN_FLAGS & set(argv) and "bypassPermissions" not in argv
         return argv
 
-    def build_env(self, config, run_dir):
+    def build_env(self, config, run_dir, sandbox=None):
         env = {k: os.environ[k] for k in BASE_ENV if k in os.environ}
+        if sandbox:
+            # The unprivileged agent user has no Claude login of its own; handing it this container's session credentials
+            # would give the agent the owner's session. So sandboxed runs need an explicit API key.
+            if config.get("auth_mode") != "api_key": raise AdapterUnavailable("sandboxed runs require auth_mode=api_key: subscription/host-managed auth cannot be given to an unprivileged agent safely")
+            src = config.get("api_key_env", "ANTHROPIC_API_KEY")
+            if not os.environ.get(src): raise AdapterUnavailable(f"auth_mode=api_key but {src} is not set (or empty) in this environment")
+            env.update(ANTHROPIC_API_KEY=os.environ[src], HOME=str(sandbox["home"]), TMPDIR=str(sandbox["tmp"]))
+            for k in config.get("pass_env", []):
+                if k in os.environ: env[k] = os.environ[k]
+            return env
         if config.get("auth_mode") == "api_key":
-            if "ANTHROPIC_API_KEY" not in os.environ: raise AdapterUnavailable("auth_mode=api_key but ANTHROPIC_API_KEY is not set")
-            env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
+            src = config.get("api_key_env", "ANTHROPIC_API_KEY")
+            if not os.environ.get(src): raise AdapterUnavailable(f"auth_mode=api_key but {src} is not set")
+            env["ANTHROPIC_API_KEY"] = os.environ[src]
         for k in config.get("pass_env", []):  # explicit, named, recorded in the manifest (names only)
             if k in os.environ: env[k] = os.environ[k]
         if config.get("home_mode", "isolated") == "isolated" and config.get("auth_mode") == "api_key":
@@ -120,17 +132,21 @@ class ClaudeCodeAdapter(HarnessAdapter):
         ws = Path(task["workspace"]).resolve(); run_dir = Path(run_dir); run_dir.mkdir(parents=True, exist_ok=True)
         for p in ws.rglob("*"):
             if p.is_symlink() and not p.resolve().is_relative_to(ws): raise AdapterUnavailable(f"workspace symlink escapes: {p}")
-        check_can_run(self.approval, self.ledger_path)
+        check_can_run(self.approval, self.ledger_path, harness=self.harness)
         timeout_s = min(task.get("timeout_s", 180), self.approval.timeout_s)
         max_turns = config.get("max_turns")
         session_id = str(uuid.uuid4())
         argv = self.build_argv(config, PROMPT, session_id, self.approval.per_run_usd)
-        env = self.build_env(config, run_dir)
+        sb = task.get("sandbox")
+        env = self.build_env(config, run_dir, sb)
+        if sb: sbx.give_to_agent(sb["home"])
+        launch = sbx.agent_argv(argv) if sb else argv
         raw, err = run_dir / "raw_events.jsonl", run_dir / "stderr.txt"
         manifest = {"argv_without_prompt": argv[:-1], "prompt_sha256": _sha(PROMPT.encode()), "cwd": str(ws),
                     "env_names_passed": sorted(env), "timeout_s": timeout_s, "external_turn_cap": max_turns,
                     "cli_version": self.preflight().get("version"), "isolation": config.get("isolation", "safe_mode"),
-                    "access_mode": self.approval.access_mode}
+                    "access_mode": self.approval.access_mode,
+                    "sandbox": "unix_user+limits" if sb else "none (plain subprocess)"}
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
         turns = {"n": 0}
         def on_line(line):
@@ -140,7 +156,7 @@ class ClaudeCodeAdapter(HarnessAdapter):
             if is_asst: turns["n"] += 1
             return turns["n"] > max_turns
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        pr = run_bounded(argv, str(ws), env, timeout_s, raw, err, on_line=on_line)
+        pr = run_bounded(launch, str(ws), env, timeout_s, raw, err, on_line=on_line)
         ended = datetime.now(timezone.utc).isoformat(timespec="seconds")
         events = []
         for l in raw.read_text().splitlines():
@@ -177,5 +193,5 @@ class ClaudeCodeAdapter(HarnessAdapter):
         # unknown cost is recorded as null (never 0): in api_key mode this blocks further runs until the owner reviews
         record["observed"] = {"resolved_model": norm["resolved_model"], "assistant_turns": norm["assistant_turns"] if confirmed else None,
                               "tool_calls": len(norm["tool_calls"]) if confirmed else None, "patch": None}
-        if self.ledger_path: record_spend(self.ledger_path, task["run_id"], cost)
+        if self.ledger_path: record_spend(self.ledger_path, task["run_id"], cost, harness=self.harness)
         return record

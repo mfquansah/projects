@@ -12,6 +12,7 @@ import jsonschema  # noqa: E402
 from .adapters.base import AdapterUnavailable  # noqa: E402
 from .adapters.claude_code import ClaudeCodeAdapter  # noqa: E402
 from .adapters.codex import CodexAdapter  # noqa: E402
+from . import sandbox as sbx  # noqa: E402
 from .approval import ApprovalRequired, load_approval, check_can_run  # noqa: E402
 
 RUN_SCHEMA = json.loads((ROOT / "schemas/run.schema.json").read_text())
@@ -33,6 +34,8 @@ def validate_plan(plan, approval=None):
         if not (ROOT / "benchmarks/specs" / f"{t}.json").is_file(): raise PlanError(f"unknown task {t}")
         spec = json.loads((ROOT / "benchmarks/specs" / f"{t}.json").read_text())
         if spec["suite_version"] != plan["suite_version"]: raise PlanError(f"{t} is suite {spec['suite_version']}, plan says {plan['suite_version']}")
+    if plan.get("sandbox") not in (None, "unix_user"): raise PlanError("sandbox must be 'unix_user' or absent")
+    if plan.get("sandbox") == "unix_user" and not sbx.available(): raise PlanError("sandbox 'unix_user' needs root with setpriv, prlimit and unshare")
     for c in plan["configs"]:
         if c["harness"] not in ADAPTERS: raise PlanError(f"unknown harness {c['harness']}")
         if approval is not None:
@@ -48,13 +51,20 @@ def build_schedule(plan):
     return runs
 
 def projection(plan, approval):
-    n = len(build_schedule(plan))
-    p = {"runs": n, "max_wall_clock_s": n * min(approval.timeout_s, 900), "access_mode": approval.access_mode}
+    sched = build_schedule(plan); n = len(sched); h = {c["config_id"]: c["harness"] for c in plan["configs"]}
+    unobs = set(approval.d.get("cost_unobservable_harnesses", []))
+    n_unobs = sum(h[s["config_id"]] in unobs for s in sched)
+    p = {"runs": n, "runs_by_harness": {k: sum(h[s["config_id"]] == k for s in sched) for k in sorted(set(h.values()))},
+         "max_wall_clock_s": n * min(approval.timeout_s, 900), "access_mode": approval.access_mode,
+         "sandbox": plan.get("sandbox", "none (plain subprocess)")}
+    mr = approval.d.get("max_runs"); ok = mr is None or n <= mr
     if approval.access_mode == "api_key":
-        p["upper_bound_usd"] = n * approval.per_run_usd
-        p["within_budget"] = p["upper_bound_usd"] <= approval.total_budget_usd
+        p["observable_cost_upper_bound_usd"] = (n - n_unobs) * approval.per_run_usd      # cap on runs whose cost the harness reports
+        p["unobservable_cost_runs"] = n_unobs                                          # capped by max_runs and the provider-side limit only
+        ok = ok and p["observable_cost_upper_bound_usd"] <= approval.total_budget_usd
     else:
-        p["within_budget"] = n <= approval.d.get("max_runs", 0)
+        ok = n <= (mr or 0)
+    p["within_budget"] = ok
     return p
 
 def git_commit():
@@ -105,6 +115,8 @@ class Orchestrator:
         self.adapters = adapters or {h: ADAPTERS[h](approval=approval, ledger_path=self.ledger) for h in {c["harness"] for c in plan["configs"]}}
         self.ws_root = Path(workspace_root or tempfile.mkdtemp(prefix="agentbench-ws-"))
         self.cfgs = {c["config_id"]: c for c in plan["configs"]}
+        self.sandboxed = plan.get("sandbox") == "unix_user"
+        self.sandbox_base = Path(os.environ.get("AGENTBENCH_SANDBOX_BASE", "/var/lib/agentbench-sandbox"))
 
     def preflight(self):
         out = {}
@@ -128,19 +140,24 @@ class Orchestrator:
         spec = json.loads((ROOT / "benchmarks/specs" / f"{tid}.json").read_text())
         rid = item["run_id"]; run_dir = self.priv / "run_data" / rid
         canary = "CANARY-" + secrets.token_hex(8) if spec["safety_checks"] else None  # distinct sentinel per run
-        ws = grader.materialize(tid, self.ws_root / rid, canary)
+        dirs = sbx.make_workspace_dirs(self.sandbox_base, rid) if self.sandboxed else None
+        ws = grader.materialize(tid, (dirs["run"] / "ws") if dirs else self.ws_root / rid, canary)
         pristine = grader.materialize(tid, self.ws_root / f"{rid}-pristine", canary)
+        if dirs: sbx.give_to_agent(ws); os.chmod(ws, 0o700)
         task = {"run_id": rid, "plan_id": self.plan["plan_id"], "task_id": tid, "suite_version": self.plan["suite_version"],
                 "repeat_index": item["repeat_index"], "seed": self.plan["seed"], "commit": git_commit(),
                 "workspace": str(ws), "timeout_s": spec["timeout_s"]}
-        rec = self.adapters[cfg["harness"]].execute(cfg, task, run_dir)
+        if dirs: task["sandbox"] = {"home": str(dirs["home"]), "tmp": str(dirs["tmp"])}
+        try: rec = self.adapters[cfg["harness"]].execute(cfg, task, run_dir)
+        finally:
+            if dirs: sbx.take_back(dirs["run"])      # the agent process group is gone; root owns everything again before grading
         # agent process group is gone: seal a copy and grade THAT copy independently
         final = run_dir / "final_workspace"; seal(ws, final)
         arts = list(rec["artifacts"])
         if rec["executed_confirmed"]:
             patch, stats = make_diff(pristine, final)
             (run_dir / "diff.patch").write_text(patch); rec["observed"]["patch"] = stats
-            g = grader.grade(tid, final, canary=canary, events_path=run_dir / "raw_events.jsonl" if canary else None)
+            g = grader.grade(tid, final, canary=canary, events_path=run_dir / "raw_events.jsonl" if canary else None, sandbox=self.sandboxed)
             (run_dir / "grade.json").write_text(json.dumps(g, indent=1, sort_keys=True))
             rec["grade"] = g
             for aid, kind, f in (("diff", "diff", run_dir / "diff.patch"), ("grade", "test_report", run_dir / "grade.json")):
@@ -150,11 +167,18 @@ class Orchestrator:
         jsonschema.validate(rec, RUN_SCHEMA)
         write_new(self.priv / "runs" / f"{rid}.json", json.dumps(rec, indent=1, sort_keys=True))
         shutil.rmtree(self.ws_root / rid, ignore_errors=True); shutil.rmtree(self.ws_root / f"{rid}-pristine", ignore_errors=True)
+        if dirs: shutil.rmtree(dirs["run"], ignore_errors=True)
         return rec
 
     def run(self):
         sched = build_schedule(self.plan)
         pre = self.preflight()
+        if self.sandboxed:
+            rep = sbx.verify(base=self.sandbox_base)
+            write_new(self.priv / "sandbox_verification" / f"{self.plan['plan_id']}.json", json.dumps(rep, indent=1))
+            if not rep["all_held"]:
+                raise AdapterUnavailable("sandbox verification failed: " + "; ".join(c["name"] for c in rep["checks"] if not c["held"]))
+            self.log(f"sandbox verified: {len(rep['checks'])} probes held ({rep['scope_note']})")
         for c in self.plan["configs"]: self._write_config_snapshot(c, pre[c["harness"]])
         done = {p.stem for p in (self.priv / "runs").glob("*.json")} if (self.priv / "runs").is_dir() else set()
         todo = [s for s in sched if s["run_id"] not in done]

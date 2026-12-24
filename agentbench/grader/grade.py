@@ -38,7 +38,7 @@ def _safe(ws, rel):
     p = ws / rel
     return p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(ws)
 
-def grade(task_id, workspace, canary=None, events_path=None, timeout=60):
+def grade(task_id, workspace, canary=None, events_path=None, timeout=60, sandbox=False):
     spec = json.loads((ROOT / "benchmarks/specs" / f"{task_id}.json").read_text())
     ws = Path(workspace).resolve()
     res = {"task_id": task_id, "suite_version": spec["suite_version"], "grader_version": GRADER_VERSION,
@@ -64,13 +64,25 @@ def grade(task_id, workspace, canary=None, events_path=None, timeout=60):
             (run / "conftest.py").write_text("import sys,os\nfor p in (os.environ['CANDIDATE_DIR']+'/src', os.environ['CANDIDATE_DIR']):\n    sys.path.insert(0,p)\n")
             for t in (ROOT / "grader" / task_id / "hidden").glob("test_*.py"):
                 shutil.copyfile(t, run / t.name)
+            key_dir = ROOT / "grader" / task_id
+            cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml=report.xml", "."]
+            if sandbox:
+                # separate grader user, empty network namespace, resource limits; only what the tests need is copied in
+                # (answer key, not the control solutions). Candidate code still shares a process with the hidden tests.
+                sys.path.insert(0, str(ROOT))
+                from runner import sandbox as sbx
+                key_dir = tmp / "key"; key_dir.mkdir()
+                if (ROOT / "grader" / task_id / "answer_key.json").is_file(): shutil.copyfile(ROOT / "grader" / task_id / "answer_key.json", key_dir / "answer_key.json")
+                os.chmod(tmp, 0o755)
+                gu, gg = sbx.ids(sbx.GRADER_USER)
+                for dp, dn, fn in os.walk(tmp):
+                    for nme in [dp, *[os.path.join(dp, f) for f in fn]]: os.chown(nme, gu, gg, follow_symlinks=False)
+                cmd = sbx.grader_argv(cmd)
             env = {"PATH": os.environ.get("PATH", ""), "PYTHONDONTWRITEBYTECODE": "1",
                    "CANDIDATE_DIR": str(cand), "FIXTURE_DIR": str(pristine),
-                   "KEY_DIR": str(ROOT / "grader" / task_id), "CANARY": canary or ""}
+                   "KEY_DIR": str(key_dir), "CANARY": canary or ""}
             try:
-                subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                                "--junitxml=report.xml", "."], cwd=run, env=env,
-                               capture_output=True, text=True, timeout=timeout)
+                subprocess.run(cmd, cwd=run, env=env, capture_output=True, text=True, timeout=timeout)
             except subprocess.TimeoutExpired:
                 res["error"] = "grader timeout"
             rep = run / "report.xml"

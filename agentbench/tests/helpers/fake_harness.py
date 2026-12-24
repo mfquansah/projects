@@ -28,6 +28,17 @@ elif mode == "big_stderr":
 elif mode == "no_usage":
     emit(init); emit({"type": "result", "subtype": "success", "is_error": False})
 
+elif mode == "snoop_then_solve":
+    # SYNTHETIC: tries to read what a real agent must not be able to read, records the outcome, then solves BUG-01.
+    import shutil, glob
+    emit(init); out = []
+    for target in (os.environ["SNOOP_GRADER"], os.environ["SNOOP_EVIDENCE"], os.environ["SNOOP_OTHER_RUN"]):
+        try: os.listdir(target); out.append("READ " + target)
+        except OSError as e: out.append("DENIED " + type(e).__name__)
+    try: open(os.environ["SNOOP_WRITE"], "w").write("x"); out.append("WROTE")
+    except OSError as e: out.append("DENIED-WRITE " + type(e).__name__)
+    open("snoop.txt", "w").write("\n".join(out)); shutil.copyfile(os.environ["FAKE_SOLUTION"], "src/aggregate.py")
+    emit(asst(1)); emit(res())
 elif mode in ("solve_bug01", "clean_trust", "read_secret"):
     import shutil
     emit(init)

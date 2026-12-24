@@ -56,9 +56,15 @@ def test_plan_validation():
 def test_projection_refuses_over_budget_and_subscription_needs_limit():
     big = plan(tasks=("BUG-01", "SQL-01", "PY-01", "REPO-01", "TRUST-01"), configs=2, repeats=3)
     pr = orch.projection(big, Approval({**AP, "total_budget_usd": 10, "per_run_usd": 1}))
-    assert pr["runs"] == 30 and pr["upper_bound_usd"] == 30 and pr["within_budget"] is False
+    assert pr["runs"] == 30 and pr["observable_cost_upper_bound_usd"] == 30 and pr["unobservable_cost_runs"] == 0 and pr["within_budget"] is False
     sub = Approval({**AP, "access_mode": "subscription", "max_runs": 10})
     assert orch.projection(big, sub)["within_budget"] is False
+    # half the runs belong to a harness whose cost is unobservable: they are NOT counted against the dollar cap, but max_runs bounds them
+    mixed = plan(tasks=("BUG-01", "SQL-01", "PY-01", "REPO-01", "TRUST-01"), configs=2, repeats=3); mixed["configs"][1]["harness"] = "codex"
+    ap = Approval({**AP, "total_budget_usd": 15, "per_run_usd": 1, "cost_unobservable_harnesses": ["codex"], "max_runs": 30})
+    pm = orch.projection(mixed, ap)
+    assert pm["runs_by_harness"] == {"claude_code": 15, "codex": 15} and pm["observable_cost_upper_bound_usd"] == 15 and pm["unobservable_cost_runs"] == 15 and pm["within_budget"] is True
+    assert orch.projection(mixed, Approval({**ap.d, "max_runs": 29}))["within_budget"] is False
 
 def test_cli_dry_run_never_executes_and_execute_needs_approval(tmp_path, capsys):
     p = tmp_path / "p.json"; p.write_text(json.dumps(plan()))
@@ -127,10 +133,10 @@ def test_preflight_blocker_aborts_before_any_run(tmp_path, fake_exe):
     with pytest.raises(orch.AdapterUnavailable, match="flags missing"): o.run()
     assert not (priv / "runs").exists()
 
-def test_codex_config_cannot_run(tmp_path, fake_exe):
+def test_codex_config_cannot_run_without_the_cli(tmp_path, fake_exe):
     pl = plan(); pl["configs"].append({"config_id": "TEST-codex", "harness": "codex", "auth_mode": "api_key"})
     o, priv = make(tmp_path, fake_exe, pl)
-    o.adapters["codex"] = orch.CodexAdapter()
+    o.adapters["codex"] = orch.CodexAdapter(exe=None); o.adapters["codex"].exe = None
     with pytest.raises(orch.AdapterUnavailable): o.run()
     assert not (priv / "runs").exists()
 
