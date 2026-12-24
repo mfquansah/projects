@@ -17,10 +17,25 @@ export default function CaseStudy() {
   return (
     <article className="mx-auto max-w-[760px] px-4 py-12 text-[16px] leading-relaxed sm:px-8 [&_li]:mt-1 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
       <div className="label">Product Case Study</div>
-      <h1 className="mt-2 text-[34px] font-medium leading-tight text-ink">From AI benchmarks to better product decisions</h1>
+      <h1 className="mt-2 text-[34px] font-medium leading-tight text-ink">From AI experimentation to evidence-based adoption</h1>
       <p className="text-muted">By Michael Quansah. An independent product case study.</p>
       <p>With the growing number of AI tools available, I’ve been thinking about how people can make more informed decisions about when to use one tool over another. General-purpose model rankings can be useful, but they rarely answer the questions that come up in everyday work: will this tool produce the right output, can I trust it for this task, and is the additional time or cost worthwhile?</p>
       <p>AgentBench is my exploration of how those questions could become a product. I chose coding agents as the initial use case because their outputs can often be independently tested. The wider idea is to build a reusable decision-support experience for evaluating AI tools across different kinds of work.</p>
+
+      <H id="vision">Lead with the decision, support it with evidence</H>
+      <p>My first version led with the evaluation machinery: dashboards, metrics and run records. Visitors had to understand the infrastructure before they could do anything useful. I redesigned the product around the question people actually have: <b>which AI tool should I use for this task?</b> The benchmark, the Evaluation Lab and the methodology are still there, but they now support that answer instead of being the front door.</p>
+      <p>The result is one primary path. Describe a task in everyday language and AgentBench matches it to tasks it has really tested, compares the tools on the recorded results, and either recommends one, reports a tie or trade-off, or says plainly that it doesn’t have the evidence. Anyone who wants to check the answer can follow it into the comparison and the individual evaluation records.</p>
+      <H id="audiences">Two audiences, one evidence base</H>
+      <ul>
+        <li><b>Individuals</b> deciding which tool to use for a piece of work. They need a clear answer, the trade-off in plain words, and an honest sense of how much to trust it. <Link className="text-blue underline" href="/find/">Find a tool</Link>.</li>
+        <li><b>Organizations</b> deciding which AI capabilities to introduce, recommend or scale. They need to see how a recommendation was reached, what was not tested, and how to request an evaluation for their own task. <Link className="text-blue underline" href="/compare/">Compare tools</Link> · <Link className="text-blue underline" href="/lab/">Evaluation Lab</Link> · <Link className="text-blue underline" href="/requests/">Draft an evaluation plan</Link>.</li></ul>
+      <H id="how">How the recommendation uses the evaluation infrastructure</H>
+      <ol className="mt-3 list-decimal space-y-2 pl-6">
+        <li><b>Interpret.</b> Fixed rules identify the kind of work, and any stated priorities such as accuracy over speed. I chose rules over a language model on purpose: the answer must be reproducible and must not be able to invent evidence. A model could later help phrase the request, but the decision would stay rule-based.</li>
+        <li><b>Match.</b> The request is mapped to benchmark tasks. A request that names a tested activity counts as direct evidence; a broader one, such as building a dashboard, is treated as indirect evidence.</li>
+        <li><b>Decide.</b> The recorded, independently graded results for those tasks drive the answer. Tools without enough evidence or with a failed safety check are never recommended, and cost is compared only when it is genuinely comparable.</li>
+        <li><b>Disclose.</b> The result shows the sample behind it, the trade-offs, and how strong the evidence is, in three plain categories (direct, indirect, insufficient) rather than an invented confidence number.</li>
+        <li><b>Route unsupported tasks.</b> If nothing matches, AgentBench says so and offers a draft evaluation plan. A plan is a proposal; running it is a separate, approved step.</li></ol>
 
       <H id="problem">The decision is more specific than the technology</H>
       <p>A developer fixing a bug, an analyst writing a SQL query and an AI enablement team standardizing tools may have different definitions of success. A useful evaluation must start with those requirements.</p>
@@ -43,22 +58,22 @@ export default function CaseStudy() {
         <p>AgentBench’s design uses controlled task fixtures, independent tests, expected outputs and inspectable artifacts. Safety is evaluated separately rather than averaged into a general quality score. Real results are published only when verified.</p></Decision>
       <Decision n={3} title="Make the recommendation conditional." measure="Whether recommendations meet declared constraints, whether users can understand and verify a recommendation, and whether they make successful decisions on relevant subsequent tasks." tradeoff="Small or incomplete samples may support only a weak recommendation. In that case, the product should say there is insufficient evidence and propose the next evaluation.">
         <p>The cheapest or fastest tool may not meet the quality threshold. A high-scoring configuration may be unsuitable if its safety status is unknown.</p>
-        <p>The decision guide lets users define what matters, filter by hard constraints and compare eligible options. It shows the supporting runs and the limitations of that recommendation. <Link className="text-blue underline" href="/decision/">Try the decision guide.</Link></p></Decision>
+        <p>Users say what matters most, and the recommendation applies hard gates for evidence and safety before comparing the eligible options. It shows the supporting runs and the limitations of that recommendation. <Link className="text-blue underline" href="/find/">Try Find a tool.</Link></p></Decision>
       <Decision n={4} title="Make evaluation a workflow, not a one-off experiment." measure="Request-to-plan time, time to reviewed recommendation, backlog age, reuse of evidence and whether outdated recommendations are identified." tradeoff="A numerical priority score helps structure decisions, but stakeholder judgment and a documented override remain important.">
         <p>A team may have more requests than evaluation capacity. A useful product should help turn an ambiguous question into a testable plan, then prioritize work based on impact, reach, urgency, effort and risk. High-risk questions may require separate review rather than simply joining a ranked queue.</p>
         <p>This would allow evaluation findings to become reusable organizational knowledge, with dates, configuration versions and reasons for revisiting a decision. <Link className="text-blue underline" href="/requests/">Draft a plan</Link> · <Link className="text-blue underline" href="/backlog/">See the backlog</Link></p></Decision>
 
       <H id="in-action">From question to decision</H>
       <ol className="mt-4 list-decimal space-y-3 pl-6">
-        <li><b>The question.</b> Which coding agent should I use for an analytical task under a given set of constraints? <Link className="text-blue underline" href="/requests/">Open the request intake</Link>.</li>
-        <li><b>The evaluation.</b> Define the input, expected artifact, success checks, tool configurations and budget. The intake drafts this plan with a rule-based generator that runs in your browser.</li>
+        <li><b>The question.</b> Which coding agent should I use for an analytical task under a given set of constraints? <Link className="text-blue underline" href="/find/">Ask it in plain language</Link>.</li>
+        <li><b>The evaluation.</b> For tasks already covered, the evaluation exists. For new ones, define the input, expected artifact, success checks, tool configurations and budget; a rule-based generator in your browser drafts the plan.</li>
         <li><b>The evidence.</b> Compare independently graded results and open a real run’s tests and artifacts. <Link className="text-blue underline" href="/lab/">Open the Evaluation Lab</Link>.</li>
-        <li><b>The decision.</b> Explain the trade-offs, the selected configuration or an insufficient-evidence outcome, and the next question to test. <Link className="text-blue underline" href="/decision/">Open the decision guide</Link>.</li></ol>
+        <li><b>The decision.</b> Explain the trade-offs, the selected configuration or an insufficient-evidence outcome, and the next question to test. <Link className="text-blue underline" href="/find/">See how a recommendation is explained</Link>.</li></ol>
       <p className="text-sm text-muted">{ran ? "These screens show the recorded runs." : "No approved run set exists yet, so steps 3 and 4 show their empty and insufficient-evidence states. I have not substituted example results."}</p>
 
       <H id="evidence">What the benchmark revealed</H>
       {fi ? <>
-        <p>{d!.counts.runs_executed} graded runs: two agents ({fi.configs.join(" and ")}), five tasks, {fi.repeats} repeats each, suite {d!.suite_versions.join(", ")}, last run {d!.last_run_at ? day(d!.last_run_at) : "unknown"}. Every figure below is computed from the recorded runs; the <Link className="text-blue underline" href="/workbench/">comparison</Link> and <Link className="text-blue underline" href="/lab/">Evaluation Lab</Link> link to each one.</p>
+        <p>{d!.counts.runs_executed} graded runs: two agents ({fi.configs.join(" and ")}), five tasks, {fi.repeats} repeats each, suite {d!.suite_versions.join(", ")}, last run {d!.last_run_at ? day(d!.last_run_at) : "unknown"}. Every figure below is computed from the recorded runs; the <Link className="text-blue underline" href="/compare/">comparison</Link> and <Link className="text-blue underline" href="/lab/">Evaluation Lab</Link> link to each one.</p>
         <ul>{fi.bullets.map((x) => <li key={x}>{x}</li>)}</ul>
         <div className="mt-4 overflow-x-auto"><table className="w-full border-collapse text-left text-[15px]"><caption className="sr-only">Passed runs and median time per task</caption><thead><tr className="border-b border-line"><th scope="col" className="py-2 pr-4">Task</th>{fi.configs.map((c) => <th key={c} scope="col" className="py-2 pr-4">{c}</th>)}</tr></thead><tbody>{fi.rows.map((r) => <tr key={r.task} className="border-b border-line"><th scope="row" className="py-2 pr-4 font-mono font-normal text-ink">{r.task}</th>{fi.configs.map((c) => <td key={c} className="num py-2 pr-4">{r.per[c].pass}/{r.per[c].n} passed · {r.per[c].medTime != null ? `${r.per[c].medTime!.toFixed(0)} s` : "—"}</td>)}</tr>)}</tbody></table></div>
 
@@ -121,7 +136,7 @@ export default function CaseStudy() {
       <H id="next">Build an evaluation foundation people can return to</H>
       <p>Once the coding use case has demonstrated value, the next step is to learn which other categories of work would benefit from the same experience. The challenge is not simply adding more tools. It is creating trustworthy ways to evaluate different outcomes and keeping recommendations relevant as AI capabilities evolve.</p>
       <p>For teams, I’d also explore reusable evaluation requests, versioned recommendations, regression alerts and integration with the way they choose and govern AI tools today.</p>
-      <div className="mt-8 flex flex-wrap gap-3"><Link href="/workbench/" className={primaryBtn}>Explore AgentBench</Link><Link href="/about/" className={linkBtn}>About Me</Link></div>
+      <div className="mt-8 flex flex-wrap gap-3"><Link href="/find/" className={primaryBtn}>Find a tool</Link><Link href="/compare/" className={linkBtn}>Compare tools</Link><Link href="/about/" className={linkBtn}>About Me</Link></div>
     </article>
   );
 }

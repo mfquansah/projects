@@ -20,23 +20,23 @@ ok(exp.runs.length === 0 && exp.counts.runs_executed === 0, "this test expects t
 for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
   const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
   pg.on("console", (m) => m.type() === "error" && errs.push(m.text())); pg.on("pageerror", (e) => errs.push(String(e)));
-  for (const r of ["", "case-study", "about", "methodology", "workbench", "lab", "decision", "requests", "backlog"]) {
+  for (const r of ["", "find", "compare", "case-study", "about", "methodology", "lab", "requests", "backlog"]) {
     await pg.goto(`${base}/${r}${r ? "/" : ""}`); const t = await pg.innerText("body"); const name = `${tag} /${r}`;
     ok(!/SYNTHETIC TEST DATA/i.test(t), `${name}: no synthetic banner`);
     ok(!/(?<!than )\$0(?![.\d])(\.00)?\b/.test(t), `${name}: never shows $0 for missing cost`);
     ok(!/Millennium/i.test(t), `${name}: no employer naming`);
     ok((await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${name}: no horizontal overflow`);
     ok(await pg.locator("h1").count() === 1, `${name}: exactly one h1`);
-    ok(await pg.locator("form[action]").count() === 0, `${name}: no form posts to a server`);
+    ok(await pg.locator("form[action]:not([action=\"/find/\"])").count() === 0 && await pg.locator("form[method=post]").count() === 0, `${name}: no form posts anywhere but a GET to this site's own /find/`);
   }
   await pg.goto(`${base}/`);
-  const nav = await pg.locator('nav[aria-label="Primary"]').innerText();
-  ok(["Overview", "Product Case Study", "About Me", "Explore AgentBench"].every((s) => nav.includes(s)), `${tag}: four primary destinations present`);
-  ok(/evaluation suite is being developed/i.test(await pg.innerText("body")), `${tag}: overview shows neutral no-evidence copy`);
-  await pg.goto(`${base}/workbench/`); ok(/Nothing to compare yet/.test(await pg.innerText("body")), `${tag}: compare empty state`);
+  const nav = await pg.locator('nav[aria-label^="Primary"]').first().evaluate((n) => n.textContent);
+  ok(["Overview", "Find a tool", "Compare tools", "Evaluation Lab", "Product Case Study", "About Me"].every((s) => nav.includes(s)), `${tag}: six primary destinations present`);
+  ok(/no agent has been evaluated yet/i.test(await pg.innerText("body")), `${tag}: overview shows neutral no-evidence copy`);
+  await pg.goto(`${base}/compare/`); ok(/Nothing to compare yet/.test(await pg.innerText("body")), `${tag}: compare empty state`);
   await pg.goto(`${base}/lab/`); ok(/No runs to inspect yet/.test(await pg.innerText("body")), `${tag}: lab empty state`);
-  await pg.goto(`${base}/decision/`); const dt = await pg.innerText("body");
-  ok(/Not enough comparable evidence to make a recommendation/.test(dt) && !/Suggested configuration for this task/.test(dt), `${tag}: decision guide recommends nothing`);
+  await pg.goto(`${base}/find/?q=Debug%20a%20Python%20application`); await pg.getByText("isn’t enough comparable evidence").first().waitFor(); const dt = await pg.innerText("body");
+  ok(!/Recommended\b/.test(dt.replace(/Recommended tool/g, "")) , `${tag}: find a tool recommends nothing without evidence`);
   ok(errs.length === 0, `${tag}: no console errors ${errs.join("|")}`);
   await pg.close();
 }
