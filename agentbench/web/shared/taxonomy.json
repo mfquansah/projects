@@ -1,0 +1,44 @@
+{
+  "version": "1",
+  "tool_kinds": [
+    { "id": "foundation_model", "label": "Foundation model", "note": "A model, not a product with a workflow around it." },
+    { "id": "ai_assistant", "label": "AI assistant", "note": "A chat product built on one or more models." },
+    { "id": "agentic_harness", "label": "Agentic harness", "note": "A system that lets a model read files, run commands and act on a project." },
+    { "id": "specialist_app", "label": "Specialist application", "note": "A purpose-built product for one kind of work." },
+    { "id": "orchestration_platform", "label": "Orchestration platform", "note": "Connects services and steps into automated workflows." },
+    { "id": "library", "label": "Software library or engine", "note": "Software that actually performs a computation; not an AI assistant." },
+    { "id": "local_runtime", "label": "Local model runtime", "note": "Runs models on the user's own hardware." }
+  ],
+  "capabilities": [
+    { "id": "execute_code", "label": "Runs code or commands", "role": "assistant" },
+    { "id": "local_files", "label": "Works on files and repositories on the user's machine", "role": "assistant" },
+    { "id": "local_execution", "label": "Can run entirely on the user's own hardware", "role": "privacy" },
+    { "id": "file_upload", "label": "Accepts uploaded files", "role": "assistant" },
+    { "id": "document_analysis", "label": "Analyzes documents the user provides", "role": "assistant" },
+    { "id": "web_research", "label": "Searches and reads the web", "role": "assistant" },
+    { "id": "citations", "label": "Provides source citations", "role": "assistant" },
+    { "id": "code_generation", "label": "Writes and edits code", "role": "assistant" },
+    { "id": "no_code_use", "label": "Usable without writing code", "role": "usability" },
+    { "id": "presentation_output", "label": "Produces presentations", "role": "output" },
+    { "id": "design_output", "label": "Produces designs or graphics", "role": "output" },
+    { "id": "workflow_automation", "label": "Builds and runs automated workflows", "role": "assistant" },
+    { "id": "data_warehouse_integration", "label": "Connects to databases or data warehouses", "role": "integration" },
+    { "id": "no_training_on_data", "label": "Documents that customer data is not used for training under stated conditions", "role": "privacy" },
+    { "id": "enterprise_privacy_controls", "label": "Documents team or enterprise data controls", "role": "privacy" },
+    { "id": "writing", "label": "Drafts and edits text", "role": "assistant" }
+  ],
+  "task_categories": [
+    { "id": "coding", "label": "Coding", "needs": ["code_generation"], "helps": ["execute_code", "local_files"], "agentbench": ["BUG-01", "REPO-01", "SQL-01", "PY-01", "TRUST-01"] },
+    { "id": "data_analysis", "label": "Data analysis", "needs": ["execute_code"], "helps": ["file_upload", "data_warehouse_integration"], "agentbench": ["SQL-01", "PY-01"] },
+    { "id": "statistical_modeling", "label": "Statistical modeling and forecasting", "needs": ["execute_code"], "helps": ["local_files", "code_generation"], "agentbench": [] },
+    { "id": "research", "label": "Research", "needs": ["web_research"], "helps": ["citations"], "agentbench": [] },
+    { "id": "document_analysis", "label": "Document analysis", "needs": ["document_analysis"], "helps": ["file_upload", "citations"], "agentbench": [] },
+    { "id": "writing", "label": "Writing", "needs": ["writing"], "helps": [], "agentbench": [] },
+    { "id": "presentations", "label": "Presentations and design", "needs": ["presentation_output"], "helps": ["design_output"], "agentbench": [] },
+    { "id": "automation", "label": "Automation", "needs": ["workflow_automation"], "helps": [], "agentbench": [] },
+    { "id": "private_ai", "label": "Local and private AI", "needs": ["local_execution"], "helps": [], "agentbench": [] }
+  ],
+  "limits": { "max_input_chars": 600 },
+  "volumes": { "large_data_gb": 1 },
+  "stale_after_days": 90
+}

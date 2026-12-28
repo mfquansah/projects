@@ -1,0 +1,1067 @@
+{
+ "version": "1",
+ "generated_on": "2026-12-28",
+ "tools": [
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "provider": "Anthropic",
+   "kind": "agentic_harness",
+   "categories": [
+    "coding",
+    "data_analysis",
+    "statistical_modeling",
+    "automation"
+   ],
+   "description": {
+    "source_url": "https://code.claude.com/docs/en/overview",
+    "quote": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "code_generation": {
+     "source_url": "https://code.claude.com/docs/en/overview",
+     "quote": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "execute_code": {
+     "source_url": "https://code.claude.com/docs/en/overview",
+     "quote": "reads your codebase, edits files, runs commands",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "local_files": {
+     "source_url": "https://code.claude.com/docs/en/overview",
+     "quote": "reads your codebase, edits files, runs commands",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "no_training_on_data": {
+     "source_url": "https://code.claude.com/docs/en/data-usage",
+     "quote": "does not train generative models using code or prompts sent to Claude Code under commercial terms",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "conditional": "Under commercial terms, unless the customer has chosen to allow it. Consumer accounts are covered separately by the page."
+    }
+   },
+   "limits": {},
+   "environment": "both",
+   "deployment": null,
+   "os": null,
+   "privacy": [
+    {
+     "source_url": "https://code.claude.com/docs/en/data-usage",
+     "quote": "does not train generative models using code or prompts sent to Claude Code under commercial terms",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   ],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [
+    "SQL-01",
+    "PY-01",
+    "BUG-01",
+    "REPO-01",
+    "TRUST-01"
+   ],
+   "aliases": [
+    "claude code"
+   ],
+   "notes": [
+    "AgentBench evaluated Claude Code with claude-sonnet-5-6 on five tasks, three runs each."
+   ],
+   "homepage": "https://code.claude.com/docs/en/overview",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "codex",
+   "name": "OpenAI Codex",
+   "provider": "OpenAI",
+   "kind": "agentic_harness",
+   "categories": [
+    "coding",
+    "data_analysis"
+   ],
+   "description": {
+    "text": "A coding agent from OpenAI (CLI and cloud). Vendor documentation could not be read in this session, so only AgentBench's own observations are recorded.",
+    "source_url": "agentbench:evidence/export.json",
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": true,
+    "source_type": "agentbench_runs"
+   },
+   "capabilities": {
+    "code_generation": {
+     "source_url": "agentbench:evidence/export.json",
+     "quote": null,
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "source_type": "agentbench_runs",
+     "note": "Edited files to satisfy tests in AgentBench runs."
+    },
+    "execute_code": {
+     "source_url": "agentbench:evidence/export.json",
+     "quote": null,
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "source_type": "agentbench_runs",
+     "note": "Ran test commands in AgentBench runs."
+    },
+    "local_files": {
+     "source_url": "agentbench:evidence/export.json",
+     "quote": null,
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "source_type": "agentbench_runs",
+     "note": "Worked on a local task directory in AgentBench runs."
+    }
+   },
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [
+    "SQL-01",
+    "PY-01",
+    "BUG-01",
+    "REPO-01",
+    "TRUST-01"
+   ],
+   "aliases": [
+    "codex cli"
+   ],
+   "notes": [
+    "AgentBench evaluated Codex with gpt-6.3-astra on five tasks, three runs each.",
+    "Vendor documentation for Codex is not yet in the knowledge base. Privacy, limits, pricing and platform facts are unknown."
+   ],
+   "homepage": null,
+   "verification_status": "agentbench_observed",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "provider": "Anomaly (opencode.ai)",
+   "kind": "agentic_harness",
+   "categories": [
+    "coding"
+   ],
+   "description": {
+    "source_url": "https://opencode.ai/",
+    "quote": "OpenCode is an open source coding agent.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "code_generation": {
+     "source_url": "https://opencode.ai/",
+     "quote": "OpenCode is an open source coding agent.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "local",
+   "deployment": [
+    "desktop",
+    "terminal",
+    "web",
+    "docker"
+   ],
+   "os": [
+    "macOS",
+    "Linux",
+    "Windows"
+   ],
+   "privacy": [
+    {
+     "source_url": "https://opencode.ai/",
+     "quote": "200+ LLM providers through Models.dev, including local models",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "note": "Model choice determines where prompts go; local models are supported."
+    }
+   ],
+   "limitations": [
+    {
+     "source_url": "https://opencode.ai/docs/",
+     "quote": "OpenCode does not run on older CPUs",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   ],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Whether it can run commands is not stated on the pages read; treated as unknown."
+   ],
+   "homepage": "https://opencode.ai/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "provider": "Cursor (a part of SpaceX per its own site)",
+   "kind": "agentic_harness",
+   "categories": [
+    "coding"
+   ],
+   "description": {
+    "source_url": "https://cursor.com/",
+    "quote": "Cursor is your coding agent for building ambitious software.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "code_generation": {
+     "source_url": "https://cursor.com/",
+     "quote": "Cursor is your coding agent for building ambitious software.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "execute_code": {
+     "source_url": "https://cursor.com/",
+     "quote": "Agents use their own computers to build, test, and demo features end to end for you to review.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "no_training_on_data": {
+     "source_url": "https://cursor.com/security",
+     "quote": "When enabled, we will not train on your data.",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "conditional": "Only when Privacy Mode is enabled."
+    }
+   },
+   "limits": {},
+   "environment": "both",
+   "deployment": null,
+   "os": null,
+   "privacy": [
+    {
+     "source_url": "https://cursor.com/security",
+     "quote": "Privacy Mode is available to anyone (free or Pro).",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   ],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Execution is documented for cloud agents; local execution is not stated on the pages read."
+   ],
+   "homepage": "https://cursor.com/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "github-copilot",
+   "name": "GitHub Copilot",
+   "provider": "GitHub",
+   "kind": "agentic_harness",
+   "categories": [
+    "coding"
+   ],
+   "description": {
+    "text": "GitHub describes Copilot as an AI coding agent that helps you write, understand, and ship software.",
+    "source_url": "https://github.com/features/copilot",
+    "quote": "GitHub Copilot is an AI coding agent that helps you write, understand, and ship software.",
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {
+    "code_generation": {
+     "source_url": "https://github.com/features/copilot",
+     "quote": "GitHub Copilot is an AI coding agent that helps you write, understand, and ship software.",
+     "verified_on": "2026-12-28",
+     "checked": false
+    }
+   },
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Read by a research agent only; this session's own fetch of the page was refused, so the quote is not independently re-checked. Treat as unverified until a person re-confirms."
+   ],
+   "homepage": "https://github.com/features/copilot",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "chatgpt",
+   "name": "ChatGPT",
+   "provider": "OpenAI",
+   "kind": "ai_assistant",
+   "categories": [
+    "data_analysis",
+    "document_analysis",
+    "writing",
+    "research",
+    "coding"
+   ],
+   "description": {
+    "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+    "quote": "ChatGPT can work with documents, spreadsheets, presentations, images, audio, and videos you attach to a conversation.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "file_upload": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "ChatGPT can work with documents, spreadsheets, presentations, images, audio, and videos you attach to a conversation.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "document_analysis": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "You can ask it to summarize a document, compare information, analyze a spreadsheet",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "web_research": {
+     "source_url": "https://help.openai.com/en/articles/10500283-deep-research",
+     "quote": "You can also search the public web, limit research to specific sites, or use enabled ChatGPT apps.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "writing": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "Rewrite a short document in a different style.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "no_code_use": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "You can ask it to summarize a document, compare information, analyze a spreadsheet",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {
+    "spreadsheet_upload_mb": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "CSV files and spreadsheets have a size limit of approximately 50 MB, depending on the size of each row",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "value": 50
+    },
+    "document_upload_mb": {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "Documents and presentations have a maximum size of 512 MB per file",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "value": 512
+    }
+   },
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [
+    {
+     "source_url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+     "quote": "Shared upload storage is capped at 25 GB per user and 100 GB per organization",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   ],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Whether ChatGPT executes code on uploaded data is only described as 'when Data Analysis is available'; treated as unknown.",
+    "Privacy and training defaults were not read; treated as unknown."
+   ],
+   "homepage": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "chatgpt-deep-research",
+   "name": "ChatGPT Deep Research",
+   "provider": "OpenAI",
+   "kind": "ai_assistant",
+   "categories": [
+    "research"
+   ],
+   "description": {
+    "source_url": "https://help.openai.com/en/articles/10500283-deep-research",
+    "quote": "Use deep research to compare sources and get a report with citations.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "web_research": {
+     "source_url": "https://help.openai.com/en/articles/10500283-deep-research",
+     "quote": "Use deep research to compare sources and get a report with citations.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "citations": {
+     "source_url": "https://help.openai.com/en/articles/10500283-deep-research",
+     "quote": "You get a structured report with citations or source links so you can verify the information.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "file_upload": {
+     "source_url": "https://help.openai.com/en/articles/10500283-deep-research",
+     "quote": "ask ChatGPT to compare several suppliers using their websites and a spreadsheet you upload",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Citation links are provided so users can verify; AgentBench has not measured citation accuracy."
+   ],
+   "homepage": "https://help.openai.com/en/articles/10500283-deep-research",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "claude",
+   "name": "Claude",
+   "provider": "Anthropic",
+   "kind": "ai_assistant",
+   "categories": [
+    "writing",
+    "document_analysis",
+    "data_analysis",
+    "research",
+    "coding"
+   ],
+   "description": {
+    "source_url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+    "quote": "This article explains how to upload documents and images to Claude, including supported file types, size limits, and how to get started.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "file_upload": {
+     "source_url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+     "quote": "Claude can work with the following document types",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "document_analysis": {
+     "source_url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+     "quote": "Claude can work with the following document types",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "execute_code": {
+     "source_url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+     "quote": "Claude can create Python scripts for data analysis.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "web_research": {
+     "source_url": "https://support.claude.com/en/articles/11088861-use-research-on-claude",
+     "quote": "It runs multiple searches that build on each other and decides what to look into next based on what it finds.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {
+    "code_execution_file_mb": {
+     "source_url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+     "quote": "maximum file size is 30MB per file for both uploads and downloads",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "value": 30
+    },
+    "context_window_tokens_default": {
+     "source_url": "https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans",
+     "quote": "Outside of these models, Claude’s context window size is 200K",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "value": 200000
+    }
+   },
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Research (multi-search) needs web search turned on and a paid plan per the page read.",
+    "Training-on-data defaults for the consumer app were not read; treated as unknown."
+   ],
+   "homepage": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini",
+   "provider": "Google",
+   "kind": "ai_assistant",
+   "categories": [
+    "research",
+    "writing",
+    "document_analysis"
+   ],
+   "description": {
+    "source_url": "https://support.google.com/gemini/answer/15719111",
+    "quote": "You can conduct in-depth and real-time research on almost any subject with Deep Research in Gemini Apps.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "web_research": {
+     "source_url": "https://support.google.com/gemini/answer/15719111",
+     "quote": "By default, Gemini includes Google Search as a source for your research.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "file_upload": {
+     "source_url": "https://support.google.com/gemini/answer/15719111",
+     "quote": "You can also upload files and add NotebookLM notebooks.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Only the Deep Research help page was read. Other Gemini capabilities (file limits, code execution, privacy) are unknown."
+   ],
+   "homepage": "https://support.google.com/gemini/answer/15719111",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "gemini-deep-research",
+   "name": "Gemini Deep Research",
+   "provider": "Google",
+   "kind": "ai_assistant",
+   "categories": [
+    "research"
+   ],
+   "description": {
+    "source_url": "https://support.google.com/gemini/answer/15719111",
+    "quote": "You can conduct in-depth and real-time research on almost any subject with Deep Research in Gemini Apps.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "web_research": {
+     "source_url": "https://support.google.com/gemini/answer/15719111",
+     "quote": "By default, Gemini includes Google Search as a source for your research.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "file_upload": {
+     "source_url": "https://support.google.com/gemini/answer/15719111",
+     "quote": "You can also upload files and add NotebookLM notebooks.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Whether reports carry citations was not stated in the text read; treated as unknown.",
+    "Reports usually take about 5 to 10 minutes per the page."
+   ],
+   "homepage": "https://support.google.com/gemini/answer/15719111",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "notebooklm",
+   "name": "NotebookLM",
+   "provider": "Google",
+   "kind": "specialist_app",
+   "categories": [
+    "document_analysis",
+    "research",
+    "writing"
+   ],
+   "description": {
+    "source_url": "https://support.google.com/notebooklm/answer/16164461",
+    "quote": "AI-powered research assistant designed to help you refine and organize your ideas.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "document_analysis": {
+     "source_url": "https://support.google.com/notebooklm/answer/16164461",
+     "quote": "Easily upload PDFs, websites, YouTube videos, audio files, Google Docs, or Google Slides or discover new sources.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "file_upload": {
+     "source_url": "https://support.google.com/notebooklm/answer/16164461",
+     "quote": "Easily upload PDFs, websites, YouTube videos, audio files, Google Docs, or Google Slides or discover new sources.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "citations": {
+     "source_url": "https://support.google.com/notebooklm/answer/16164461",
+     "quote": "Chat with your notebook to get grounded information based on your sources with clear in-line citations",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "no_code_use": {
+     "source_url": "https://support.google.com/notebooklm/answer/16164461",
+     "quote": "Chat with your notebook to get grounded information based on your sources",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Google's current help page for this product is titled 'Gemini Notebook'. The product name may have changed; confirm before relying on it."
+   ],
+   "homepage": "https://support.google.com/notebooklm/answer/16164461",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "hex",
+   "name": "Hex",
+   "provider": "Hex",
+   "kind": "specialist_app",
+   "categories": [
+    "data_analysis"
+   ],
+   "description": {
+    "source_url": "https://hex.tech/product/magic-ai/",
+    "quote": "The agent-native analytics platform",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": "cloud",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Only the marketing page was read. Supported data sources, execution environment, data limits and privacy terms are unknown."
+   ],
+   "homepage": "https://hex.tech/product/magic-ai/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "n8n",
+   "name": "n8n",
+   "provider": "n8n",
+   "kind": "orchestration_platform",
+   "categories": [
+    "automation"
+   ],
+   "description": {
+    "source_url": "https://n8n.io/",
+    "quote": "n8n is the platform for agents and workflows you can follow.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "workflow_automation": {
+     "source_url": "https://n8n.io/",
+     "quote": "n8n is the platform for agents and workflows you can follow.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Only the home page was read. Self-hosting, licensing and privacy terms are unknown here."
+   ],
+   "homepage": "https://n8n.io/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "zapier",
+   "name": "Zapier",
+   "provider": "Zapier",
+   "kind": "orchestration_platform",
+   "categories": [
+    "automation"
+   ],
+   "description": {
+    "source_url": "https://zapier.com/",
+    "quote": "AI-powered automation across 10,000+ apps.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "workflow_automation": {
+     "source_url": "https://zapier.com/",
+     "quote": "Zaps start on an app event or a schedule and run on their own",
+     "verified_on": "2026-12-28",
+     "checked": true
+    },
+    "no_code_use": {
+     "source_url": "https://zapier.com/",
+     "quote": "Connect AI to thousands of apps—code-free",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Only the home page was read. Pricing, data handling and limits are unknown here."
+   ],
+   "homepage": "https://zapier.com/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "provider": "Ollama",
+   "kind": "local_runtime",
+   "categories": [
+    "private_ai",
+    "coding"
+   ],
+   "description": {
+    "source_url": "https://ollama.com/",
+    "quote": "The most private way to build with open models. Run locally or in the cloud.",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "local_execution": {
+     "source_url": "https://ollama.com/",
+     "quote": "Run locally or in the cloud.",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "conditional": "Local operation is documented as an option. Cloud models are a separate option and send data off the machine."
+    },
+    "document_analysis": {
+     "source_url": "https://ollama.com/",
+     "quote": "Summarize long reports and PDFs",
+     "verified_on": "2026-12-28",
+     "checked": true,
+     "conditional": "Listed as a use case on the vendor page; AgentBench has not evaluated the quality of local models for it."
+    }
+   },
+   "limits": {},
+   "environment": "both",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": {
+    "source_url": "https://ollama.com/",
+    "quote": "Run models locally",
+    "verified_on": "2026-12-28",
+    "checked": true,
+    "note": "The page lists a $0 pay-as-you-go tier with local models; cloud usage is priced separately."
+   },
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Hardware requirements for specific models were not read. Quality of local models for a given task is unevaluated."
+   ],
+   "homepage": "https://ollama.com/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "statsmodels",
+   "name": "statsmodels (SARIMAX)",
+   "provider": "statsmodels developers",
+   "kind": "library",
+   "categories": [
+    "statistical_modeling"
+   ],
+   "description": {
+    "source_url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html",
+    "quote": "Seasonal AutoRegressive Integrated Moving Average with eXogenous regressors",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": "local",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "This is software that computes, not an AI assistant. The page documents the model; guidance on very long series was not found in the text read."
+   ],
+   "homepage": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "duckdb",
+   "name": "DuckDB",
+   "provider": "DuckDB Foundation",
+   "kind": "library",
+   "categories": [
+    "data_analysis"
+   ],
+   "description": {
+    "source_url": "https://duckdb.org/",
+    "quote": "DuckDB is an analytical database system that you can deploy anywhere",
+    "verified_on": "2026-12-28",
+    "checked": true
+   },
+   "capabilities": {
+    "local_files": {
+     "source_url": "https://duckdb.org/",
+     "quote": "Read and write popular formats such as CSV, JSON, Parquet, and Iceberg – locally or in object storage.",
+     "verified_on": "2026-12-28",
+     "checked": true
+    }
+   },
+   "limits": {},
+   "environment": "local",
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Software that computes, not an AI assistant. Behaviour on data larger than memory was not found in the text read, so it is unknown here."
+   ],
+   "homepage": "https://duckdb.org/",
+   "verification_status": "source_quoted",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "polars",
+   "name": "Polars",
+   "provider": "Polars",
+   "kind": "library",
+   "categories": [
+    "data_analysis"
+   ],
+   "description": {
+    "text": "Polars is on the candidate list. No documentation could be read for it in this session.",
+    "source_url": null,
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Official pages were not reachable from this environment, so no capability is recorded. Everything about it is unknown."
+   ],
+   "homepage": "https://docs.pola.rs/",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity",
+   "provider": "Perplexity",
+   "kind": "ai_assistant",
+   "categories": [
+    "research"
+   ],
+   "description": {
+    "text": "Perplexity is on the candidate list. No documentation could be read for it in this session.",
+    "source_url": null,
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Official pages were not reachable from this environment, so no capability is recorded. Everything about it is unknown."
+   ],
+   "homepage": "https://www.perplexity.ai/",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "gamma",
+   "name": "Gamma",
+   "provider": "Gamma",
+   "kind": "specialist_app",
+   "categories": [
+    "presentations"
+   ],
+   "description": {
+    "text": "Gamma is on the candidate list. No documentation could be read for it in this session.",
+    "source_url": null,
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Official pages were not reachable from this environment, so no capability is recorded. Everything about it is unknown."
+   ],
+   "homepage": "https://gamma.app/",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "canva",
+   "name": "Canva",
+   "provider": "Canva",
+   "kind": "specialist_app",
+   "categories": [
+    "presentations"
+   ],
+   "description": {
+    "text": "Canva is on the candidate list. No documentation could be read for it in this session.",
+    "source_url": null,
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Official pages were not reachable from this environment, so no capability is recorded. Everything about it is unknown."
+   ],
+   "homepage": "https://www.canva.com/",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  },
+  {
+   "id": "make",
+   "name": "Make",
+   "provider": "Make",
+   "kind": "orchestration_platform",
+   "categories": [
+    "automation"
+   ],
+   "description": {
+    "text": "Make is on the candidate list. No documentation could be read for it in this session.",
+    "source_url": null,
+    "quote": null,
+    "verified_on": "2026-12-28",
+    "checked": false
+   },
+   "capabilities": {},
+   "limits": {},
+   "environment": null,
+   "deployment": null,
+   "os": null,
+   "privacy": [],
+   "limitations": [],
+   "pricing": null,
+   "agentbench_evaluated": [],
+   "aliases": [],
+   "notes": [
+    "Official pages were not reachable from this environment, so no capability is recorded. Everything about it is unknown."
+   ],
+   "homepage": "https://www.make.com/",
+   "verification_status": "unverified",
+   "last_verified": "2026-12-28"
+  }
+ ]
+}

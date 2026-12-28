@@ -27,11 +27,11 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
     ok(!/Millennium/i.test(t), `${name}: no employer naming`);
     ok((await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${name}: no horizontal overflow`);
     ok(await pg.locator("h1").count() === 1, `${name}: exactly one h1`);
-    ok(await pg.locator("form[action]:not([action=\"/find/\"])").count() === 0 && await pg.locator("form[method=post]").count() === 0, `${name}: no form posts anywhere but a GET to this site's own /find/`);
+    ok(await pg.locator("form[action]:not([action=\"/find/\"]):not([action=\"/advise/\"])").count() === 0 && await pg.locator("form[method=post]").count() === 0, `${name}: no form posts anywhere but a GET to this site's own /find/`);
   }
   await pg.goto(`${base}/`);
   const nav = await pg.locator('nav[aria-label^="Primary"]').first().evaluate((n) => n.textContent);
-  ok(["Overview", "Find a tool", "Compare tools", "Evaluation Lab", "Product Case Study", "About Me"].every((s) => nav.includes(s)), `${tag}: six primary destinations present`);
+  ok(["Find a tool", "Explore tools", "Evaluations", "Methodology", "Product case study", "About"].every((s) => nav.includes(s)), `${tag}: six primary destinations present`);
   ok(/no agent has been evaluated yet/i.test(await pg.innerText("body")), `${tag}: overview shows neutral no-evidence copy`);
   await pg.goto(`${base}/compare/`); ok(/Nothing to compare yet/.test(await pg.innerText("body")), `${tag}: compare empty state`);
   await pg.goto(`${base}/lab/`); ok(/No runs to inspect yet/.test(await pg.innerText("body")), `${tag}: lab empty state`);

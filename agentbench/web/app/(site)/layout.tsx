@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Brand, StatusBanner } from "@/components/Chrome";
 import { loadEvidence } from "@/lib/data";
 
-const PRIMARY = [["/", "Overview"], ["/find/", "Find a tool"], ["/compare/", "Compare tools"], ["/lab/", "Evaluation Lab"], ["/case-study/", "Product Case Study"], ["/about/", "About Me"]] as const;
+const PRIMARY = [["/advise/", "Find a tool"], ["/tools/", "Explore tools"], ["/compare/", "Evaluations"], ["/methodology/", "Methodology"], ["/case-study/", "Product case study"], ["/about/", "About"]] as const;
 export default function Layout({ children }: { children: React.ReactNode }) {
   const ev = loadEvidence();
   return (
@@ -17,7 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-line bg-sunken"><div className="mx-auto max-w-[1120px] px-4 py-8 text-sm text-muted sm:px-8">
         <p className="max-w-3xl">Independent project. Not affiliated with or endorsed by any evaluated tool provider or prospective employer. This site is read-only: it cannot start an agent run.</p>
         <p className="mt-2">Michael Quansah · <Link className="underline" href="/about/">About Me</Link> · <a className="underline" href="https://michaelquansah.com/">Personal website</a></p>
-        <p className="mt-2">More: <Link className="underline" href="/methodology/">Methodology</Link> · <Link className="underline" href="/requests/">Evaluation plans</Link> · <Link className="underline" href="/backlog/">Evaluation backlog</Link></p></div></footer>
+        <p className="mt-2">More: <Link className="underline" href="/lab/">Evaluation Lab</Link> · <Link className="underline" href="/find/">Evaluated coding comparison</Link> · <Link className="underline" href="/request-evaluation/">Request an evaluation</Link> · <Link className="underline" href="/requests/">Evaluation plans</Link> · <Link className="underline" href="/backlog/">Evaluation backlog</Link></p></div></footer>
     </div>
   );
 }

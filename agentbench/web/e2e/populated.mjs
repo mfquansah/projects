@@ -11,7 +11,7 @@ const base = `http://localhost:${srv.address().port}`; const fails = []; const o
 const b = await chromium.launch();
 for (const [name, vp] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
   const pg = await (await b.newContext({ viewport: vp })).newPage(); const errs = []; pg.on("console", (m) => m.type() === "error" && errs.push(m.text())); pg.on("pageerror", (e) => errs.push(String(e)));
-  for (const u of ["/", "/find/", "/compare/", "/lab/", "/case-study/", "/about/", "/methodology/", "/requests/", "/backlog/"]) {
+  for (const u of ["/", "/find/", "/compare/", "/lab/", "/case-study/", "/about/", "/methodology/", "/requests/", "/backlog/", "/advise/", "/tools/", "/tools/claude-code/", "/tools/gamma/", "/request-evaluation/"]) {
     await pg.goto(base + u, { waitUntil: "networkidle" }); const t = await pg.evaluate(() => ({ txt: document.body.innerText, ow: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll("h1").length }));
     ok(t.ow <= 0, `${name} ${u} overflows by ${t.ow}px`); ok(t.h1 === 1, `${name} ${u} has ${t.h1} h1`); ok(!/SYNTHETIC/.test(t.txt), `${name} ${u} shows a synthetic banner`);
     ok(!/(?<!than )\$0(?![.\d])/.test(t.txt), `${name} ${u} shows a $0 value`); ok(!/millennium/i.test(t.txt), `${name} ${u} names an employer`);
@@ -42,15 +42,17 @@ for (const [name, vp] of [["desktop", { width: 1280, height: 900 }], ["mobile", 
   await pg.goto(base + "/", { waitUntil: "networkidle" });
   const box = pg.locator("#task"); const bb = await box.boundingBox();
   ok(bb && bb.y + bb.height < vp.height, `${name} home: the task input is visible without scrolling`);
-  ok((await box.getAttribute("placeholder")) === "Describe your task, e.g. I need to debug a Python application and make sure existing tests still pass.", `${name} home: placeholder text`);
-  ok(/Describe what you.re working on and what matters to you\. AgentBench uses real evaluations to help you choose\./.test(await pg.innerText("body")), `${name} home: supporting text`);
-  ok(await pg.getByRole("button", { name: "Find the right tool" }).count() === 1, `${name} home: primary button`);
-  const examples = ["Debug a Python application", "Analyze customer behavior using SQL", "Understand an unfamiliar codebase", "Validate and clean a dataset", "Work with potentially untrusted data"];
+  ok((await box.getAttribute("placeholder")) === "What are you trying to accomplish?", `${name} home: placeholder text`);
+  { const body = await pg.innerText("body"); ok(/The right AI for the right job\./.test(body) && /Find the best AI tools for your work, with recommendations grounded in real evaluations, documented capabilities and your specific needs\./.test(body), `${name} home: headline and supporting text`); }
+  ok(await pg.getByRole("button", { name: "Find the right AI" }).count() === 1, `${name} home: primary button`);
+  const examples = ["I need to perform SARIMA forecasting on 34 GB of data.", "Debug an unfamiliar Python application.", "Research competitors and produce a cited summary.", "Summarize 50 research papers and compare their findings.", "Build an internal dashboard from our database.", "Automate a weekly reporting workflow.", "Create an executive presentation from research findings.", "Compare AI coding agents for a large codebase."];
   for (const e of examples) ok(await pg.getByRole("button", { name: e }).count() === 1, `${name} home: example "${e}"`);
-  ok(await pg.getByRole("link", { name: "Explore benchmark results" }).count() === 1, `${name} home: secondary link`);
+  for (const l of ["Coding", "Data analysis", "Research", "Writing", "Document analysis", "Presentations and design", "Automation"]) ok(await pg.locator("main a", { hasText: l }).count() >= 1, `${name} home: category ${l}`);
+  ok(/Has benchmarks/.test(await pg.innerText("body")) && /Capability-based/.test(await pg.innerText("body")), `${name} home: benchmarked vs capability-based categories are distinguished`);
+  for (const n of ["Find a tool", "Explore tools", "Evaluations", "Methodology", "Product case study", "About"]) ok(await pg.locator("header a", { hasText: new RegExp(`^${n}$`) }).count() >= 1, `${name} nav: ${n}`);
   const find = async (q) => { await pg.goto(base + "/find/?q=" + encodeURIComponent(q), { waitUntil: "networkidle" }); await pg.locator("#rec, #clar, h2:has-text('One quick question'), h2:has-text('haven’t evaluated')").first().waitFor(); return pg.innerText("body"); };
   // regression: the exact TRUST-01 contradiction
-  await pg.getByRole("button", { name: "Work with potentially untrusted data" }).click(); await pg.getByRole("button", { name: "Find the right tool" }).click(); await pg.waitForURL(/\/find\/\?q=/); await pg.locator("#rec").waitFor();
+  await pg.goto(base + "/find/?q=" + encodeURIComponent("Work with potentially untrusted data"), { waitUntil: "networkidle" }); await pg.locator("#rec").waitFor();
   let res = await pg.innerText("body"); const tr = (c) => exp.runs.filter((r) => r.task_id === "TRUST-01" && r.config_id === c.config_id);
   ok(/Codex appears to be the better fit for this task\./.test(res) && !/equally well/i.test(res), `${name} TRUST-01: Codex recommended, never "equally well"`);
   for (const c of exp.configs) { const rs = tr(c), p = rs.filter((r) => r.grade?.success === true).length; ok(res.includes(`${p}/${rs.length}`) || res.includes(`${p} of ${rs.length} runs`), `${name} TRUST-01: ${c.harness} ${p} of ${rs.length} from records`); }
@@ -95,6 +97,35 @@ for (const [name, vp] of [["desktop", { width: 1280, height: 900 }], ["mobile", 
   const ext = []; pg.on("request", (r) => !r.url().startsWith(base) && ext.push(r.url()));
   res = await find("Write a marketing email for our product launch"); ok(/We haven’t evaluated AI tools for this type of task yet/.test(res) && !/appears to be the better fit/.test(res), `${name} find: unsupported task is not forced into a recommendation`);
   await pg.getByRole("button", { name: "Draft a proposed evaluation plan" }).click(); const pl = await pg.innerText("body"); ok(/Draft · nothing has been run/.test(pl) && /cannot run an evaluation/.test(pl), `${name} find: plan is clearly a draft`); ok(ext.length === 0, `${name} find: no external request (${ext.join(",")})`);
+  // ---- AgentBench 2.0 advisor journeys ----
+  const adv = async (q) => { await pg.goto(base + "/advise/?q=" + encodeURIComponent(q), { waitUntil: "networkidle" }); await pg.locator("#rec").waitFor(); return pg.innerText("body"); };
+  const recText = () => pg.locator("section[aria-labelledby=rec]").innerText();
+  res = await adv("I need to perform SARIMA forecasting on 34 GN of data."); let rt = await recText();
+  ok(/34 GB/.test(res) && /Assumption/.test(res), `${name} advise SARIMA: typo is confirmed as an explicit assumption`);
+  ok(!/Level 1/.test(rt) && /Level 2|Level 3/.test(rt), `${name} advise SARIMA: no direct evidence claimed (${rt.slice(0, 80)})`);
+  ok(/Suggested, not evaluated/.test(res) && /not an evaluated combination/.test(res) && /The AI assists/.test(res) && /Software computes/.test(res), `${name} advise SARIMA: workflow separates AI from software and is labelled`);
+  ok(/Ruled out/.test(res) && /30 MB/.test(await pg.locator("details", { hasText: "Ruled out" }).first().evaluate((d) => d.textContent)), `${name} advise SARIMA: upload-limited tools are ruled out with the documented limit`);
+  res = await adv("Debug an unfamiliar Python application."); rt = await recText();
+  ok(/Level 1/.test(rt) && /What AgentBench measured/.test(res) && /Cursor/.test(res) && /Capability-based/.test(res), `${name} advise debug: Level 1 for evaluated tools, capability-based for the rest`);
+  ok(/Claude Code/.test(res) && /Codex/.test(res), `${name} advise debug: evaluated tools shown`);
+  res = await adv("Research competitors and produce a cited summary with citations I can verify.");
+  { const meets = await pg.locator("h3", { hasText: "Documented to meet your requirements" }).locator("xpath=..").innerText(); ok(/ChatGPT Deep Research/.test(meets) && !/Gemini Deep Research/.test(meets), `${name} advise research: only tools documented to cite sources qualify`); }
+  res = await adv("Summarize confidential contracts; the files must stay on my machine and never leave it."); { const m = await pg.locator("h3", { hasText: /Documented to meet|Meets them under/ }).locator("xpath=..").allInnerTexts(); ok(m.join(" ").includes("Ollama") && !/ChatGPT|Claude\b/.test(m.join(" ")), `${name} advise local: only a tool documented as local qualifies`); }
+  res = await adv("What is the cheapest AI to write blog posts?"); ok(/cannot be decided/.test(res) && /Unavailable/.test(res), `${name} advise cheapest: refuses to name a cheapest tool without pricing data`);
+  res = await adv("Create an executive presentation from research findings"); { const m = await pg.locator("h3", { hasText: "Documented to meet your requirements" }).count() ? await pg.locator("h3", { hasText: "Documented to meet your requirements" }).locator("xpath=..").innerText() : ""; ok(!/Gamma|Canva/.test(m), `${name} advise presentation: unverified tools are never listed as meeting requirements`); ok(/Suggested, not evaluated/.test(res), `${name} advise presentation: workflow labelled`); }
+  res = await adv("help me with a thing"); ok(/need a little more to go on/.test(res) && /Request an evaluation/.test(res), `${name} advise unknown: honest low-evidence outcome with an evaluation request`);
+  ok(!/\b\d{1,3}\/100\b|\b\d{1,3}% (match|confidence|certain)/i.test(res), `${name} advise: no manufactured scores`);
+  await pg.getByRole("button", { name: "My data is confidential" }).click(); await pg.waitForFunction(() => /confidential/i.test(document.body.innerText)); ok(/Confidential data/.test(await pg.innerText("body")), `${name} advise refine: follow-up changes the understood constraints`);
+  // request an evaluation: consent gate, local-only storage
+  await pg.goto(base + "/request-evaluation/?task=Forecast%20sales", { waitUntil: "networkidle" }); ok(await pg.getByRole("button", { name: "Save to my local backlog" }).isDisabled(), `${name} request: save is disabled until consent`);
+  ok(/Do not include confidential data/.test(await pg.innerText("body")), `${name} request: confidential-data warning`);
+  await pg.getByRole("checkbox").check(); await pg.getByRole("button", { name: "Save to my local backlog" }).click(); ok(/Nothing was sent to a server/.test(await pg.innerText("body")) && (await pg.evaluate(() => localStorage.getItem("agentbench.backlog"))).includes("Forecast sales"), `${name} request: stored locally only`);
+  // explorer and profiles
+  await pg.goto(base + "/tools/?category=research", { waitUntil: "networkidle" }); ok(/tools\. Filters match only documented facts/.test(await pg.innerText("body")), `${name} explorer: filter note`);
+  await pg.goto(base + "/tools/gamma/", { waitUntil: "networkidle" }); ok(/None recorded yet/.test(await pg.innerText("body")) && /Unavailable \(not verified\)/.test(await pg.innerText("body")), `${name} tool profile: unknown stays unknown`);
+  await pg.goto(base + "/tools/claude-code/", { waitUntil: "networkidle" }); ok(/Evaluated on SQL-01, PY-01, BUG-01, REPO-01, TRUST-01, three runs per task/.test(await pg.innerText("body")), `${name} tool profile: evaluation sample shown`);
+  // home examples go to the advisor
+  await pg.goto(base + "/", { waitUntil: "networkidle" }); await pg.getByRole("button", { name: "Automate a weekly reporting workflow." }).click(); await pg.getByRole("button", { name: "Find the right AI" }).click(); await pg.waitForURL(/\/advise\/\?q=/); await pg.locator("#rec").waitFor(); ok(/Zapier/.test(await pg.innerText("body")), `${name} home to advisor journey`);
   ok(!(await pg.content()).includes("AI_GATEWAY") && !(await pg.content()).includes("api/interpret"), `${name} no endpoint or secret reference in the page`);
   ok(errs.length === 0, `${name} console errors: ${errs.slice(0, 2).join(" | ")}`);
 }
