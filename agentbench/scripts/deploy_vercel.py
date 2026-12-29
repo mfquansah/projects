@@ -11,8 +11,8 @@ def call(url, data, headers):
 WEB = os.path.join(os.path.dirname(__file__), "..", "web")
 EXTRA = []
 if "--with-interpret" in sys.argv:
-    core = open(os.path.join(WEB, "server", "interpret-core.cjs")).read().replace("../shared/catalog.json", "./_catalog.json")
-    EXTRA = [("api/_core.cjs", core.encode()), ("api/_catalog.json", open(os.path.join(WEB, "shared", "catalog.json"), "rb").read()),
+    core = open(os.path.join(WEB, "server", "interpret-core.cjs")).read().replace("../shared/catalog.json", "./_catalog.json").replace("../shared/taxonomy.json", "./_taxonomy.json")
+    EXTRA = [("api/_core.cjs", core.encode()), ("api/_catalog.json", open(os.path.join(WEB, "shared", "catalog.json"), "rb").read()), ("api/_taxonomy.json", open(os.path.join(WEB, "shared", "taxonomy.json"), "rb").read()),
              ("api/interpret.js", open(os.path.join(WEB, "server", "vercel-entry.cjs")).read().replace("./interpret-core.cjs", "./_core.cjs").encode())]
 files = []
 for d, _, fs in os.walk(OUT):
