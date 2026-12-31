@@ -1,0 +1,572 @@
+{
+  "_note": "Fictional sample recordings. Every script below was written for this demo. Segments are [speaker, text]; each one is spoken as its own audio clip, so segment start/end times are exact, not estimated. Titles, summaries and tags were written for the demo (not produced live by a model).",
+  "recordings": [
+    {
+      "id": "r01",
+      "file": "New Recording 14.m4a",
+      "title": "Idea: community solar co-ops for Ghana's energy future",
+      "recordedAt": "2026-02-03T07:42:00",
+      "topic": "Ideas",
+      "tags": [
+        "energy",
+        "solar",
+        "ghana",
+        "idea",
+        "mobile money"
+      ],
+      "summary": "An idea for village-owned solar systems shared by a clinic, a school and cold storage, paid for in small amounts through mobile money. Open questions are who maintains the panels and how the payments would work.",
+      "segments": [
+        [
+          "A",
+          "Okay, recording this before I lose the thought. It's about Ghana's energy future."
+        ],
+        [
+          "A",
+          "I keep coming back to how much of our power still depends on the big dam and on gas."
+        ],
+        [
+          "A",
+          "The grid is only as strong as its weakest stretch, and a lot of power is lost between the plant and the house."
+        ],
+        [
+          "A",
+          "So what if the next step isn't more big plants at all? What if villages owned small solar systems together, like a co-op?"
+        ],
+        [
+          "A",
+          "A clinic, a school and a cold storage room could share one system, and the whole village pays in small amounts."
+        ],
+        [
+          "A",
+          "The batteries are the expensive part, so the co-op would start with daytime power only."
+        ],
+        [
+          "A",
+          "Then the vaccine fridge never loses power at noon, which is exactly when the clinic is busiest."
+        ],
+        [
+          "A",
+          "The money question is the real one. People already pay for airtime in tiny amounts, so paying for power the same way seems natural."
+        ],
+        [
+          "A",
+          "I should talk to Efua about how the mobile money side would work."
+        ],
+        [
+          "A",
+          "And I want to find out who maintains these panels after the first year."
+        ],
+        [
+          "A",
+          "That's the idea. Community solar, owned locally, paid in small pieces. Let me write it down properly tomorrow."
+        ]
+      ]
+    },
+    {
+      "id": "r02",
+      "file": "Voice 0312.m4a",
+      "title": "Launch timeline meeting: pricing page, beta and the new public date",
+      "recordedAt": "2026-03-12T14:05:00",
+      "topic": "Work & projects",
+      "tags": [
+        "launch",
+        "timeline",
+        "meeting",
+        "pricing",
+        "beta"
+      ],
+      "summary": "The team agreed to move the public launch from the second to the sixteenth of April. Pricing sign-off is the blocker, beta continues until then, a test pass runs in early April, beta users get a short update, and no new features are added before launch.",
+      "segments": [
+        [
+          "A",
+          "Okay, this is the launch sync. The goal is to agree on the timeline and leave with one date."
+        ],
+        [
+          "B",
+          "The current plan says public launch on the second of April. I don't think we can hold that."
+        ],
+        [
+          "A",
+          "Tell me why. What is the part that's slipping?"
+        ],
+        [
+          "B",
+          "Two things. The pricing page still isn't signed off, and support hasn't been trained on the new onboarding."
+        ],
+        [
+          "A",
+          "Support training is a day and a half. We can do that next week."
+        ],
+        [
+          "B",
+          "Then the real blocker is pricing. Efua wants one more round with finance."
+        ],
+        [
+          "A",
+          "Can we launch with a simple pricing page and improve it after launch?"
+        ],
+        [
+          "B",
+          "I'd rather not. Changing prices in the first month confuses people, and it costs us trust."
+        ],
+        [
+          "A",
+          "Fair. So what if we move the public launch to the sixteenth, and keep the beta going until then?"
+        ],
+        [
+          "B",
+          "That works. Beta users get two more weeks, and we fix the export bug while we wait."
+        ],
+        [
+          "A",
+          "What about the press list? Do we need to tell them about the new date?"
+        ],
+        [
+          "B",
+          "Not yet. We tell them once pricing is signed off, so we only say it once."
+        ],
+        [
+          "A",
+          "Before we lock this, what about engineering? Is the export bug the only open item?"
+        ],
+        [
+          "B",
+          "There's also slow loading on older phones. The team says two days of work, but they want a full test pass afterwards."
+        ],
+        [
+          "A",
+          "That should fit inside the two extra weeks. Let's start the test pass in the first week of April."
+        ],
+        [
+          "B",
+          "And customer communications? Beta users will want to know what changed."
+        ],
+        [
+          "A",
+          "We should send them a short note this week. Say what's new, say what's coming, and thank them for the feedback."
+        ],
+        [
+          "B",
+          "I can draft that. Should it mention the new launch date?"
+        ],
+        [
+          "A",
+          "Yes, but only as mid April. We'll give the exact date once pricing is final."
+        ],
+        [
+          "B",
+          "Understood. One risk: if finance asks for a third round, we slip again."
+        ],
+        [
+          "A",
+          "Then we cap it. One round, one decision, and I'll book the meeting now so it can't drift."
+        ],
+        [
+          "A",
+          "Good. Let me say it back. Beta continues, pricing is signed off by the ninth, support is trained by the tenth, and public launch is on the sixteenth of April."
+        ],
+        [
+          "B",
+          "Agreed. I'll update the timeline and send it to everyone today."
+        ],
+        [
+          "A",
+          "And I'll tell the board about the two week delay. One more thing. Let's not add any new features before launch."
+        ],
+        [
+          "B",
+          "Completely agree. Anything new goes on the after-launch list."
+        ],
+        [
+          "A",
+          "Perfect. Thank you both."
+        ]
+      ]
+    },
+    {
+      "id": "r03",
+      "file": "New Recording 31.m4a",
+      "title": "Teaching the kids Twi: ten minutes a night",
+      "recordedAt": "2026-04-19T19:30:00",
+      "topic": "Family",
+      "tags": [
+        "twi",
+        "children",
+        "language",
+        "family",
+        "parenting"
+      ],
+      "summary": "What is working for teaching the children Twi: ten minutes every evening, songs, listening before speaking, and Sunday video calls where their grandmother only speaks Twi. Next step is a small picture book of words used at home.",
+      "segments": [
+        [
+          "C",
+          "Quick note about the kids and Twi, because it's been on my mind all week."
+        ],
+        [
+          "C",
+          "Ten minutes every evening has worked better than long weekend lessons."
+        ],
+        [
+          "C",
+          "We start with greetings, Akwaaba, Maakye, Maadwo, and they say them back to the cat."
+        ],
+        [
+          "C",
+          "Songs are what really stick. Ama knew the whole counting song after three nights."
+        ],
+        [
+          "C",
+          "I was worried about my own pronunciation, but my mother says the kids should hear me try."
+        ],
+        [
+          "C",
+          "She joins by video call on Sundays and only speaks Twi to them, which is the best practice they get."
+        ],
+        [
+          "C",
+          "The big lesson is to listen first. Don't quiz them. Let them hear it, laugh at it, and copy it when they're ready."
+        ],
+        [
+          "C",
+          "Next I want a small picture book with the words we use at home. Food, family, and the weather."
+        ]
+      ]
+    },
+    {
+      "id": "r04",
+      "file": "Untitled 8.m4a",
+      "title": "Weekend trip idea: Cape Coast and the Kakum canopy walk",
+      "recordedAt": "2026-05-24T21:10:00",
+      "topic": "Ideas",
+      "tags": [
+        "travel",
+        "weekend",
+        "cape coast",
+        "kakum",
+        "family"
+      ],
+      "summary": "A plan for the long weekend in July: drive to Cape Coast on Friday, canopy walk early on Saturday, slow breakfast by the sea on Sunday. Still to do: book the room and check whether tickets are needed.",
+      "segments": [
+        [
+          "B",
+          "Travel idea for the long weekend in July."
+        ],
+        [
+          "B",
+          "Drive down to Cape Coast on Friday after work, stay near the castle, and see it properly in the morning."
+        ],
+        [
+          "B",
+          "Saturday we do the canopy walk at Kakum. Go early, before it gets hot and crowded."
+        ],
+        [
+          "B",
+          "Sunday, a slow breakfast by the sea and then back before the evening traffic."
+        ],
+        [
+          "B",
+          "It could also be a good first trip for the kids to hear Twi spoken outside the house."
+        ],
+        [
+          "B",
+          "I need to book the room soon, and check whether the canopy walk needs tickets in advance."
+        ]
+      ]
+    },
+    {
+      "id": "r05",
+      "file": "New Recording 52.m4a",
+      "title": "Reflections on fintech: mobile money, trust and what comes next",
+      "recordedAt": "2026-06-30T17:55:00",
+      "topic": "Reflections",
+      "tags": [
+        "fintech",
+        "mobile money",
+        "trust",
+        "payments",
+        "reflection"
+      ],
+      "summary": "Thoughts on why mobile money worked (it fit how people already lived), why trust comes from a visible agent, and why the next step is wallets that talk to each other. Warns against products that hide fees, and links back to the solar co-op idea.",
+      "segments": [
+        [
+          "A",
+          "Some thoughts on financial technology while I'm on the bus."
+        ],
+        [
+          "A",
+          "Mobile money changed everything because it fit how people already lived. It didn't ask anyone to change their habits."
+        ],
+        [
+          "A",
+          "The agent on the corner was the real product. Trust is built by a person you can see, not by an app."
+        ],
+        [
+          "A",
+          "The next step isn't another wallet. It's making the wallets talk to each other, so sending money across networks feels like sending a text."
+        ],
+        [
+          "A",
+          "Savings and credit are where the opportunity is, but only if people understand the terms."
+        ],
+        [
+          "A",
+          "I keep thinking of the solar co-op idea. If people can already pay for airtime in small amounts, paying for power the same way is the obvious move."
+        ],
+        [
+          "A",
+          "The risk is overselling. Financial products get in trouble when they promise ease and hide the fees."
+        ],
+        [
+          "A",
+          "A good test for any product is whether a person can explain it to their grandmother in a sentence."
+        ],
+        [
+          "A",
+          "I'll collect some examples and write something short about this."
+        ]
+      ]
+    },
+    {
+      "id": "r06",
+      "file": "Voice 0708.m4a",
+      "title": "Book recommendation for Kwame: The Quiet Ledger",
+      "recordedAt": "2026-07-08T12:20:00",
+      "topic": "Reflections",
+      "tags": [
+        "books",
+        "recommendation",
+        "fiction",
+        "trust"
+      ],
+      "summary": "A reminder to recommend a novel called The Quiet Ledger (a fictional title) to Kwame. It is about a bookkeeper in a market town and, underneath, about trust and honest accounts.",
+      "segments": [
+        [
+          "C",
+          "Reminder to recommend a book to Kwame."
+        ],
+        [
+          "C",
+          "It's called The Quiet Ledger, a novel about a bookkeeper in a small market town."
+        ],
+        [
+          "C",
+          "It sounds dull, but it's really about trust, and how much of daily life is just people keeping honest accounts."
+        ],
+        [
+          "C",
+          "It made me think about how money is really a story that communities agree to believe."
+        ],
+        [
+          "C",
+          "Tell him to read the first three chapters before deciding."
+        ]
+      ]
+    },
+    {
+      "id": "r07",
+      "file": "New Recording 63.m4a",
+      "title": "Home improvement notes: leaky tap, study paint and bathroom tiles",
+      "recordedAt": "2026-08-15T09:05:00",
+      "topic": "Home & life",
+      "tags": [
+        "home",
+        "repairs",
+        "to-do",
+        "tiles",
+        "solar water heater"
+      ],
+      "summary": "A jobs list for the house: fix the dripping kitchen tap, repaint the study in a warm white after patching a crack, order lighter bathroom tiles, and look into a solar water heater. Tap and paint come first.",
+      "segments": [
+        [
+          "B",
+          "House jobs list, so I stop forgetting."
+        ],
+        [
+          "B",
+          "First, the kitchen tap is dripping again. I'll try a new washer before calling the plumber."
+        ],
+        [
+          "B",
+          "Second, the study. I want a warm white, not a cold white, and I need to patch the crack above the window first."
+        ],
+        [
+          "B",
+          "Third, the bathroom tiles. Efua suggested a lighter tile so the room feels bigger. Let's order samples."
+        ],
+        [
+          "B",
+          "I also want to look at a solar water heater. The electricity bill is higher than it should be."
+        ],
+        [
+          "B",
+          "The budget this month is small, so the tap and paint come first, and the tiles can wait."
+        ],
+        [
+          "B",
+          "Saturday plan: buy a washer, paint and brushes, and a ladder if the neighbour can't lend one."
+        ]
+      ]
+    },
+    {
+      "id": "r08",
+      "file": "Idea 3.m4a",
+      "title": "Product brainstorm: a reading buddy app for heritage languages",
+      "recordedAt": "2026-09-02T20:15:00",
+      "topic": "Ideas",
+      "tags": [
+        "product idea",
+        "children",
+        "language",
+        "twi",
+        "app"
+      ],
+      "summary": "A brainstorm for a patient reading-buddy app that listens to a child read in a heritage language, using words recorded by family. Main risk is speech recognition for children and for languages with little training data. Next step is testing with five families.",
+      "segments": [
+        [
+          "C",
+          "Product brainstorm. Don't judge it yet."
+        ],
+        [
+          "C",
+          "An app that listens to a child reading a short story in a heritage language, and gently helps with pronunciation."
+        ],
+        [
+          "C",
+          "Not a game with points. More like a patient reading buddy."
+        ],
+        [
+          "C",
+          "Parents record the words themselves, so the child hears family voices, not a robot."
+        ],
+        [
+          "C",
+          "Grandparents could add stories by voice from anywhere."
+        ],
+        [
+          "C",
+          "It connects to the Twi practice we do at home. I'd love something that makes the Sunday calls count for more."
+        ],
+        [
+          "C",
+          "The biggest risk is whether speech recognition handles children, and languages with very little training data."
+        ],
+        [
+          "C",
+          "Next step: test with five families before writing any code."
+        ]
+      ]
+    },
+    {
+      "id": "r09",
+      "file": "New Recording 77.m4a",
+      "title": "Reminders for tomorrow: adapter, plumber and a Twi class",
+      "recordedAt": "2026-09-21T22:30:00",
+      "topic": "Home & life",
+      "tags": [
+        "reminders",
+        "to-do",
+        "errands"
+      ],
+      "summary": "Three short reminders: pick up the power adapter from the office, call the plumber if the washer doesn't fix the tap, and ask Efua for the name of the Twi class.",
+      "segments": [
+        [
+          "A",
+          "Reminders for tomorrow. Pick up the power adapter from the office."
+        ],
+        [
+          "A",
+          "Call the plumber if the washer doesn't fix the tap."
+        ],
+        [
+          "A",
+          "And ask Efua for the name of that Twi class."
+        ]
+      ]
+    },
+    {
+      "id": "r10",
+      "file": "New Recording 88.m4a",
+      "title": "Morning walk: slowing down and being grateful",
+      "recordedAt": "2026-10-11T06:50:00",
+      "topic": "Reflections",
+      "tags": [
+        "reflection",
+        "gratitude",
+        "rest",
+        "walking"
+      ],
+      "summary": "A reflection from a morning walk: the best thinking happens when not trying to think, unfinished ideas are still worth recording, and the plan for the month is fewer meetings, more walks and one proper rest day.",
+      "segments": [
+        [
+          "C",
+          "Walking before work, and it's the first morning in weeks I haven't checked my phone."
+        ],
+        [
+          "C",
+          "I notice I do my best thinking when I'm not trying to think."
+        ],
+        [
+          "C",
+          "The ideas I record are rarely finished, but they're honest, and that's useful later."
+        ],
+        [
+          "C",
+          "My own energy has been low since the launch slipped, so I'm protecting my mornings."
+        ],
+        [
+          "C",
+          "I'm grateful for the people who answer when I call, and the ones who let me finish a sentence."
+        ],
+        [
+          "C",
+          "Goal for the month: fewer meetings, more walks, and one proper rest day."
+        ]
+      ]
+    },
+    {
+      "id": "r11",
+      "file": "Voice 0502.m4a",
+      "title": "Follow-up on solar co-ops: power losses, local skills and batteries",
+      "recordedAt": "2026-05-02T08:30:00",
+      "topic": "Ideas",
+      "tags": [
+        "energy",
+        "solar",
+        "batteries",
+        "idea",
+        "follow-up"
+      ],
+      "summary": "A follow-up to the solar co-op idea after reading about how power moves around the country: local generation means fewer losses, but villages need local repair skills. Suggests a training course and re-checking battery prices before writing a proper proposal.",
+      "segments": [
+        [
+          "A",
+          "Follow-up on the solar co-op thing, after reading more about how power moves around the country."
+        ],
+        [
+          "A",
+          "The main takeaway is that generation isn't the only bottleneck. Getting power to people reliably matters just as much."
+        ],
+        [
+          "A",
+          "That's an argument for local generation. Less distance, fewer losses, fewer places for things to fail."
+        ],
+        [
+          "A",
+          "But local systems need local skills. Someone has to fix inverters and replace batteries in the village."
+        ],
+        [
+          "A",
+          "So the co-op plan needs a training piece. Maybe the polytechnic could run a short course."
+        ],
+        [
+          "A",
+          "Also check the cost of batteries again. If prices keep falling, overnight power becomes possible sooner than I thought."
+        ],
+        [
+          "A",
+          "Put this next to the first recording and combine them into one proper proposal."
+        ]
+      ]
+    }
+  ]
+}
